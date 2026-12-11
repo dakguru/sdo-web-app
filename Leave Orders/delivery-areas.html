@@ -177,19 +177,14 @@
   .tricolour-mini{display:inline-block;width:34px;height:3px;border-radius:3px;vertical-align:middle;margin:0 6px;background:linear-gradient(90deg,#FF9933 0 33%,#cfcfcf 33% 66%,#138808 66%)}
   .hide{display:none !important}
 
-  /* ===== Developer credit ===== */
-  .da-credit{display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px auto 6px;padding:16px 26px 15px;max-width:340px;border-radius:22px;position:relative;
-    background:linear-gradient(#ffffff,#ffffff) padding-box,linear-gradient(120deg,#f97316,#ec4899,#8b5cf6,#06b6d4,#10b981) border-box;border:2px solid transparent;
-    box-shadow:0 14px 34px -12px rgba(139,92,246,.45),0 4px 12px -4px rgba(236,72,153,.25)}
-  .da-credit .dc-by{font:800 10px/1 'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:3px;text-transform:uppercase;color:#64748b}
-  .da-credit .dc-name{font:700 34px/1.1 'Dancing Script','Segoe Script',cursive;padding:0 4px 2px;
-    background:linear-gradient(90deg,#f97316,#ec4899,#8b5cf6,#3b82f6,#06b6d4,#ec4899,#f97316);background-size:250% 100%;
-    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:dcShine 6s linear infinite;
-    filter:drop-shadow(0 2px 6px rgba(236,72,153,.22))}
-  .da-credit .dc-role{display:inline-block;font:800 11.5px/1 'Sora','Plus Jakarta Sans',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#fff;
-    padding:7px 14px;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed,#db2777);box-shadow:0 6px 16px -6px rgba(124,58,237,.6)}
+  /* ===== Developer credit — one small colourful line ===== */
+  .da-credit{margin:10px auto 0;font:600 12px/1.5 'Plus Jakarta Sans','Inter',sans-serif;color:#64748b;white-space:nowrap}
+  .da-credit .dc-name,.da-credit .dc-role{font-weight:800;background:linear-gradient(90deg,#f97316,#ec4899,#8b5cf6,#3b82f6,#06b6d4,#ec4899,#f97316);background-size:250% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:dcShine 6s linear infinite}
+  .da-credit .dc-name{font:700 15px/1 'Dancing Script','Segoe Script',cursive;padding:0 1px}
   @keyframes dcShine{to{background-position:250% 0}}
-  @media (prefers-reduced-motion:reduce){.da-credit .dc-name{animation:none}}
+  @media (prefers-reduced-motion:reduce){.da-credit .dc-name,.da-credit .dc-role{animation:none}}
+  @media (max-width:360px){.da-credit{font-size:11px}.da-credit .dc-name{font-size:14px}}
 </style>
 <!-- Liquid Glass design system -->
 <script src="/leave-orders/liquid-glass.js?v=6"></script>
@@ -355,11 +350,7 @@
   <div class="foot">
     <span class="tricolour-mini"></span> Department of Posts, Karur Sub Division <span class="tricolour-mini"></span>
     <div>Postman Beats &amp; Delivery Areas</div>
-    <div class="da-credit">
-      <span class="dc-by">Developed by</span>
-      <span class="dc-name">Arun Selvaraj</span>
-      <span class="dc-role">Instructor &middot; WTC Karur</span>
-    </div>
+    <div class="da-credit">Developed by <span class="dc-name">Arun Selvaraj</span>, <span class="dc-role">Instructor, WTC Karur</span></div>
   </div>
 </main>
 
