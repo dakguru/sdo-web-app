@@ -1,6 +1,6 @@
 -- migration_v27_delivery_areas.sql
 -- Postman Beats & Delivery Areas — data collection from the Karur H.O and its
--- 13 Sub Offices (Karur Sub Division web app).
+-- 14 Sub Offices (Karur Sub Division web app).
 -- Run this once in the Supabase SQL editor (project hfzbvqpxraeoqmvhtjto).
 --
 -- Public page /deliveryareas (no login). Each office opens the shared link,
