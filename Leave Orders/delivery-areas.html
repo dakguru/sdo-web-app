@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#0a1834" />
 <!-- PUBLIC page: no auth-guard, no links to internal modules. Offices open the
      shared link, select their office and enter beat-wise delivery areas.
-     Excel / PDF downloads appear only for Admin / ASP / PA users signed in to
-     the portal in the same browser. -->
+     Excel / PDF downloads appear for any registered user signed in to the
+     portal in the same browser (any role); the public sees a sign-in note. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@600;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#0f172a; --ink2:#1e293b; --muted:#64748b; --faint:#94a3b8;
@@ -176,10 +176,59 @@
   .foot{margin:26px auto 0;text-align:center;font-size:11.5px;color:var(--muted);padding:0 18px 8px}
   .tricolour-mini{display:inline-block;width:34px;height:3px;border-radius:3px;vertical-align:middle;margin:0 6px;background:linear-gradient(90deg,#FF9933 0 33%,#cfcfcf 33% 66%,#138808 66%)}
   .hide{display:none !important}
+
+  /* ===== Developer credit ===== */
+  .da-credit{display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px auto 6px;padding:16px 26px 15px;max-width:340px;border-radius:22px;position:relative;
+    background:linear-gradient(#ffffff,#ffffff) padding-box,linear-gradient(120deg,#f97316,#ec4899,#8b5cf6,#06b6d4,#10b981) border-box;border:2px solid transparent;
+    box-shadow:0 14px 34px -12px rgba(139,92,246,.45),0 4px 12px -4px rgba(236,72,153,.25)}
+  .da-credit .dc-by{font:800 10px/1 'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:3px;text-transform:uppercase;color:#64748b}
+  .da-credit .dc-name{font:700 34px/1.1 'Dancing Script','Segoe Script',cursive;padding:0 4px 2px;
+    background:linear-gradient(90deg,#f97316,#ec4899,#8b5cf6,#3b82f6,#06b6d4,#ec4899,#f97316);background-size:250% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:dcShine 6s linear infinite;
+    filter:drop-shadow(0 2px 6px rgba(236,72,153,.22))}
+  .da-credit .dc-role{display:inline-block;font:800 11.5px/1 'Sora','Plus Jakarta Sans',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#fff;
+    padding:7px 14px;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed,#db2777);box-shadow:0 6px 16px -6px rgba(124,58,237,.6)}
+  @keyframes dcShine{to{background-position:250% 0}}
+  @media (prefers-reduced-motion:reduce){.da-credit .dc-name{animation:none}}
 </style>
 <!-- Liquid Glass design system -->
 <script src="/leave-orders/liquid-glass.js?v=6"></script>
 <link rel="stylesheet" href="/leave-orders/liquid-glass.css?v=7">
+<!-- This module is light-mode only. Lock the page to light without touching the
+     portal-wide `theme` key, so other modules keep the user's own choice. -->
+<script>
+(function(){
+  var r=document.documentElement;
+  // Only write when something is wrong: classList.add/remove re-sets the
+  // attribute even when unchanged, which would re-trigger the observer forever.
+  function lock(){
+    if(r.getAttribute('data-theme')!=='light') r.setAttribute('data-theme','light');
+    if(r.classList.contains('dark')) r.classList.remove('dark');
+    if(!r.classList.contains('light')) r.classList.add('light');
+  }
+  lock();
+  new MutationObserver(lock).observe(r,{attributes:true,attributeFilter:['data-theme','class']});
+})();
+</script>
+<style>
+  /* light-mode lock: readable ink on every surface, regardless of the glass tokens */
+  html[data-theme="light"]{color-scheme:light}
+  html body{color:#0f172a}
+  html body .card,html body .stat,html body .beat,html body .ov,html body .modal .box{background:#ffffff;color:#0f172a}
+  html body .admin-card{background:linear-gradient(180deg,#f5f7ff,#ffffff)}
+  html body .card-h h2,html body .beat-name,html body .ov .nm,html body .stat .v,html body .area .t,html body .modal h3{color:#0f172a}
+  html body .card-h .sub,html body .beat-sub,html body .ov .nm small,html body .ov .ct,html body .stat .k,html body .modal p,html body label{color:#475569}
+  html body .hint,html body .lead,html body .empty,html body .admin-note{color:#5b6779}
+  html body .hint b{color:#4338ca}
+  html body select,html body input{color:#0f172a;background-color:#f8fafc;border-color:#d8deea}
+  html body select:focus,html body input:focus{background-color:#ffffff;border-color:#818cf8}
+  html body input::placeholder{color:#8a94a6;opacity:1}
+  html body .tab{color:#475569}
+  html body .tab.active{color:#4338ca;background:#ffffff}
+  html body .hero h1{color:#0b1220}
+  html body .hero .tag{color:#334155}
+  html body .areas-empty{color:#7b8798;border-color:#d8deea}
+</style>
 <link rel="manifest" href="/manifest.webmanifest" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -282,7 +331,7 @@
   <!-- ================= OVERVIEW ================= -->
   <section class="view" id="viewOverview">
     <div class="card admin-card hide" id="adminCard">
-      <div class="card-h"><h2>&#11015; Download Data<span class="sub" id="adminWho">Admin</span></h2></div>
+      <div class="card-h"><h2>&#11015; Download Data<span class="sub" id="adminWho">Excel &amp; PDF report &middot; all offices or one office</span></h2></div>
       <div class="field">
         <label for="dlScope">Offices</label>
         <select id="dlScope"><option value="">All offices (Karur H.O + Sub Offices)</option></select>
@@ -300,12 +349,17 @@
       <div class="stat"><div class="k">Delivery Areas</div><div class="v" id="stA">—</div></div>
     </div>
     <div class="ov-list" id="ovList"></div>
-    <p class="admin-note hide" id="adminNote">Excel &amp; PDF downloads are available to Admin users signed in to the Karur SDO portal on this device.</p>
+    <p class="admin-note hide" id="adminNote">&#128274; Excel &amp; PDF downloads are available to registered users &mdash; sign in to the Karur SDO portal on this device, then reopen this page.</p>
   </section>
 
   <div class="foot">
     <span class="tricolour-mini"></span> Department of Posts, Karur Sub Division <span class="tricolour-mini"></span>
     <div>Postman Beats &amp; Delivery Areas</div>
+    <div class="da-credit">
+      <span class="dc-by">Developed by</span>
+      <span class="dc-name">Arun Selvaraj</span>
+      <span class="dc-role">Instructor &middot; WTC Karur</span>
+    </div>
   </div>
 </main>
 
@@ -330,13 +384,12 @@
   ];
   const LAST_OFFICE_KEY = 'da_last_office';
 
-  // ---------- Admin detection (portal session in this browser) ----------
+  // ---------- Registered-user detection (portal session in this browser) ----------
   const ADMIN = (function(){
     try{
       const s = JSON.parse(localStorage.getItem('sdo_session')||'null');
       if(!s || !s.username || !s.ts || Date.now()-s.ts > 7*24*60*60*1000) return null;
-      const role = String(s.role||'').toUpperCase().replace(/[^A-Z]/g,'');
-      return ['ADMIN','ASP','PA'].includes(role) ? s : null;
+      return s;   // any registered portal user may download
     }catch(_){ return null; }
   })();
 
