@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Postman Beats &amp; Delivery Areas · Karur Sub Division</title>
+<meta name="description" content="Postman Beats and Delivery Areas — Department of Posts, Karur Sub Division. Karur H.O and its Sub Offices enter each beat, its Postman and the delivery areas covered." />
+<meta name="theme-color" content="#0a1834" />
+<!-- PUBLIC page: no auth-guard, no links to internal modules. Offices open the
+     shared link, select their office and enter beat-wise delivery areas.
+     Excel / PDF downloads appear only for Admin / ASP / PA users signed in to
+     the portal in the same browser. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f172a; --ink2:#1e293b; --muted:#64748b; --faint:#94a3b8;
+    --line:#e6eaf2; --card:#ffffff; --card2:#f8fafc;
+    --brand:#4f46e5; --brand2:#7c3aed;
+    --good:#059669; --bad:#dc2626; --amber:#d97706;
+    --grad-bg:radial-gradient(1200px 620px at -10% -20%,#e6ecff 0%,transparent 60%),
+              radial-gradient(1000px 520px at 112% -4%,#fde7d0 0%,transparent 55%),
+              radial-gradient(900px 640px at 50% 128%,#e5f7ee 0%,transparent 60%),
+              linear-gradient(180deg,#eef1fb 0%,#f6f8fd 100%);
+    --shadow-md:0 12px 30px rgba(15,23,42,.10),0 3px 8px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;padding:0;color:var(--ink);font:15px/1.55 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--grad-bg);background-attachment:fixed;min-height:100vh;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto}
+  button{font-family:inherit}
+
+  /* ===== Government header ===== */
+  header{position:relative;overflow:hidden;color:#fff;box-shadow:0 16px 38px rgba(9,20,40,.30)}
+  header::before{content:"";position:absolute;inset:0;z-index:0;background:
+    radial-gradient(900px 440px at 4% -60%, rgba(129,140,248,.50), transparent 60%),
+    radial-gradient(820px 440px at 104% -20%, rgba(52,211,153,.26), transparent 55%),
+    radial-gradient(760px 520px at 62% 150%, rgba(13,148,136,.30), transparent 60%),
+    linear-gradient(120deg,#0a1834 0%,#16307a 44%,#4f46e5 80%,#7c3aed 100%)}
+  header::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;z-index:3;background:linear-gradient(90deg,#FF9933 0 33.33%,#ffffff 33.33% 66.66%,#138808 66.66% 100%)}
+  .header-inner{position:relative;z-index:1;padding:15px 18px 10px}
+  .gov-band{display:flex;align-items:center;gap:14px}
+  .gov-crest{height:54px;width:54px;flex:0 0 auto;border-radius:15px;background:#fff;padding:5px;object-fit:contain;box-shadow:0 8px 22px rgba(0,0,0,.30),0 0 0 1px rgba(255,255,255,.35)}
+  .gov-post{width:auto;max-width:128px;padding:7px 12px}
+  .gov-titles{flex:1 1 auto;min-width:0;text-align:center}
+  .gov-l1{font:800 11px/1 'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:3.2px;text-transform:uppercase;color:#fcd34d}
+  .gov-l2{font:800 clamp(18px,2.4vw,24px)/1.1 'Plus Jakarta Sans','Inter',sans-serif;margin-top:4px;color:#fff}
+  .gov-l3{font:600 12px/1.35 'Inter',sans-serif;color:rgba(255,255,255,.84);margin-top:5px}
+  .gov-l3 b{color:#fff;font-weight:800}
+  @media(max-width:640px){.gov-crest{height:44px;width:44px}.gov-l1{letter-spacing:2px;font-size:10px}.gov-l3{font-size:11px}.gov-band{gap:10px}.gov-post{max-width:96px}}
+  .hero{position:relative;z-index:1;padding:8px 18px 22px;text-align:center}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font:800 10.5px/1 'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#053d2b;background:linear-gradient(90deg,#6ee7b7,#a7f3d0 50%,#34d399);box-shadow:0 6px 18px rgba(16,185,129,.35)}
+  .hero h1{font:800 clamp(22px,5.6vw,32px)/1.1 'Sora','Plus Jakarta Sans',sans-serif;margin:12px 0 6px;color:var(--lg-ink,#fff)}
+  .hero .tag{font:600 13px/1.45 'Inter',sans-serif;color:var(--lg-ink-2,rgba(255,255,255,.86));max-width:540px;margin:0 auto}
+
+  /* ===== Tabs ===== */
+  .tabs{position:sticky;top:0;z-index:20;background:rgba(246,248,253,.9);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding:9px 14px}
+  .tabs-inner{max-width:860px;margin:0 auto;display:flex;gap:8px;background:#eceff7;padding:5px;border-radius:14px}
+  .tab{flex:1;border:none;background:transparent;color:var(--muted);font:800 13.5px/1 'Plus Jakarta Sans','Inter',sans-serif;padding:12px 8px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+  .tab.active{background:#fff;color:var(--brand);box-shadow:0 4px 12px rgba(15,23,42,.10)}
+
+  main{padding:18px 14px 70px}
+  .view{display:none}
+  .view.show{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-md);padding:20px 18px 22px}
+  .card + .card{margin-top:14px}
+  .card-h{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .card-h h2{font:800 17px/1.2 'Plus Jakarta Sans','Inter',sans-serif;margin:0;flex:1;min-width:0}
+  .card-h .sub{display:block;font:600 12px/1.3 'Inter',sans-serif;color:var(--muted);margin-top:3px}
+  .lead{font-size:13.5px;color:var(--muted);margin:0 0 16px;text-align:center}
+
+  /* ===== Form ===== */
+  .field{margin-bottom:16px}
+  label{display:block;font:800 11.5px/1.2 'Inter',sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+  label .req{color:var(--bad)}
+  label .opt{color:var(--faint);font-weight:600;text-transform:none;letter-spacing:0}
+  .step-n{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:800;margin-right:7px;vertical-align:1px}
+  select,input{width:100%;padding:14px;font:600 16px/1.2 "Inter",sans-serif;color:var(--ink);background:#f8fafc;border:1.5px solid var(--line);border-radius:13px;outline:none;transition:border-color .18s,box-shadow .18s,background .18s;-webkit-appearance:none;appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,#64748b 50%),linear-gradient(135deg,#64748b 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+  select:focus,input:focus{border-color:#a5b4fc;background-color:#fff;box-shadow:0 0 0 4px rgba(129,140,248,.16)}
+  .hint{font:500 12px/1.4 'Inter',sans-serif;color:var(--faint);margin-top:6px}
+  .row2{display:grid;grid-template-columns:110px 1fr;gap:12px}
+  @media(max-width:380px){.row2{grid-template-columns:1fr}}
+
+  .btn{width:100%;padding:15px;border:none;border-radius:14px;font:800 15px/1 'Plus Jakarta Sans','Inter',sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#a855f7);box-shadow:0 8px 22px rgba(99,102,241,.4);transition:transform .12s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .btn.green{background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 8px 22px rgba(16,185,129,.35)}
+  .btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink2);border-radius:12px;padding:11px 14px;font:800 13.5px/1 'Plus Jakarta Sans','Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn-ghost:active{background:#f1f5f9}
+  .btn-ghost.danger{color:#c0392b;border-color:#f3c6c6;background:#fff5f5}
+  .btn-ghost.brand{color:var(--brand);border-color:#c7d2fe;background:#eef2ff}
+
+  .msg{display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;font-size:13.5px;font-weight:600;gap:9px}
+  .msg.show{display:flex}
+  .msg.err{background:rgba(220,38,38,.08);color:#b91c1c;border:1px solid rgba(220,38,38,.18)}
+  .msg.info{background:rgba(79,70,229,.08);color:#4338ca;border:1px solid rgba(79,70,229,.16)}
+
+  /* ===== Beat list ===== */
+  .beats{display:flex;flex-direction:column;gap:10px}
+  .beat{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.05);transition:transform .12s,box-shadow .2s;text-align:left;width:100%;font:inherit;color:inherit}
+  .beat:active{transform:scale(.99)}
+  .beat-no{flex:0 0 auto;width:50px;height:50px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#eef2ff,#f5f3ff);color:var(--brand);border:1px solid #e0e7ff}
+  .beat-no small{font:800 8.5px/1 'Inter',sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+  .beat-no b{font:800 20px/1 'Sora','Inter',sans-serif;margin-top:3px}
+  .beat-main{flex:1 1 auto;min-width:0}
+  .beat-name{font:800 15px/1.25 'Plus Jakarta Sans','Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .beat-sub{font:600 12px/1.35 'Inter',sans-serif;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{display:inline-block;font:800 10.5px/1 'Inter',sans-serif;padding:4px 8px;border-radius:999px;background:#ecfdf5;color:#047857;margin-right:6px}
+  .pill.warn{background:#fff7ed;color:#c2410c}
+  .chev{flex:0 0 auto;color:var(--faint);font-size:20px}
+  .empty{text-align:center;padding:26px 12px;color:var(--muted);font-size:13.5px}
+  .empty .em{font-size:34px;margin-bottom:6px}
+  .skel{height:76px;border-radius:16px;background:linear-gradient(100deg,#eef1f7 30%,#f6f8fc 50%,#eef1f7 70%);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  .office-strip{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border:1px solid #e0e7ff;margin-bottom:16px}
+  .office-strip .o{flex:1;min-width:0;font:800 14px/1.3 'Plus Jakarta Sans','Inter',sans-serif;color:var(--brand)}
+  .office-strip .o small{display:block;font:600 11px/1.2 'Inter',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+
+  /* ===== Areas editor ===== */
+  .add-area{display:flex;gap:8px}
+  .add-area input{flex:1;min-width:0}
+  .add-area .btn{width:auto;padding:0 18px;flex:0 0 auto;font-size:14px}
+  .areas{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .area{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:8px 8px 8px 10px}
+  .area .n{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:#e0e7ff;color:#4338ca;font:800 12px/26px 'Inter',sans-serif;text-align:center}
+  .area .t{flex:1;min-width:0;font:600 14.5px/1.35 'Inter',sans-serif;word-break:break-word}
+  .area input{padding:9px 10px;font-size:15px;border-radius:10px}
+  .area .acts{flex:0 0 auto;display:flex;gap:4px}
+  .ib{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+  .ib:disabled{opacity:.35;cursor:default}
+  .ib.del{color:#c0392b;border-color:#f3c6c6;background:#fff5f5}
+  .ib.ok{color:#fff;background:#059669;border-color:#059669}
+  .areas-empty{margin-top:12px;padding:14px;border:1.5px dashed var(--line);border-radius:13px;text-align:center;color:var(--faint);font-size:13px}
+  .area-count{float:right;font:800 11px/1 'Inter',sans-serif;color:var(--brand);background:#eef2ff;padding:4px 8px;border-radius:999px;letter-spacing:0;text-transform:none}
+  .save-bar{position:sticky;bottom:0;z-index:15;margin:18px -18px -22px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);border-radius:0 0 20px 20px;display:flex;gap:10px}
+  .save-bar .btn{flex:1}
+  .dirty{display:none;font:700 11.5px/1 'Inter',sans-serif;color:var(--amber);margin-top:10px;text-align:center}
+  .dirty.show{display:block}
+
+  /* ===== Overview ===== */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  @media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow-md)}
+  .stat .k{font:700 10.5px/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted)}
+  .stat .v{font:800 22px/1.1 'Sora','Plus Jakarta Sans',sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:13px;color:var(--muted)}
+  .ov-list{display:flex;flex-direction:column;gap:8px}
+  .ov{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+  .ov .dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#cbd5e1}
+  .ov.done .dot{background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.15)}
+  .ov .nm{flex:1;min-width:0;font:800 14px/1.3 'Plus Jakarta Sans','Inter',sans-serif}
+  .ov .nm small{display:block;font:600 11.5px/1.3 'Inter',sans-serif;color:var(--muted);margin-top:2px}
+  .ov .ct{flex:0 0 auto;text-align:right;font:600 11.5px/1.35 'Inter',sans-serif;color:var(--muted)}
+  .ov .ct b{font:800 15px/1 'Sora','Inter',sans-serif;color:var(--ink)}
+  .admin-card{border-color:#c7d2fe;background:linear-gradient(180deg,#f5f7ff,#fff)}
+  .dl-row{display:flex;gap:10px;flex-wrap:wrap}
+  .dl-row .btn{flex:1 1 140px}
+  .admin-note{font:600 12px/1.45 'Inter',sans-serif;color:var(--muted);text-align:center;margin:14px 0 0}
+
+  /* toast + modal */
+  .da-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;z-index:100;background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;font:700 13.5px/1.3 'Inter',sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:all .25s;max-width:92vw;pointer-events:none}
+  .da-toast.show{opacity:1;transform:translate(-50%,0)}
+  .da-toast.err{background:#b91c1c}
+  .modal{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center;padding:16px}
+  .modal.show{display:flex}
+  .modal .box{background:#fff;border-radius:20px;padding:22px 20px;max-width:420px;width:100%;box-shadow:0 30px 60px rgba(0,0,0,.3);animation:fade .2s ease}
+  @media(min-width:600px){.modal{align-items:center}}
+  .modal h3{margin:0 0 8px;font:800 17px/1.3 'Plus Jakarta Sans','Inter',sans-serif}
+  .modal p{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .modal .acts{display:flex;gap:10px}
+  .modal .acts > *{flex:1;justify-content:center}
+
+  .foot{margin:26px auto 0;text-align:center;font-size:11.5px;color:var(--muted);padding:0 18px 8px}
+  .tricolour-mini{display:inline-block;width:34px;height:3px;border-radius:3px;vertical-align:middle;margin:0 6px;background:linear-gradient(90deg,#FF9933 0 33%,#cfcfcf 33% 66%,#138808 66%)}
+  .hide{display:none !important}
+</style>
+<!-- Liquid Glass design system -->
+<script src="/leave-orders/liquid-glass.js?v=6"></script>
+<link rel="stylesheet" href="/leave-orders/liquid-glass.css?v=7">
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Karur SDO" />
+<link rel="apple-touch-icon" href="/assets/pwa/icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/pwa/icon-192.png" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="header-inner">
+      <div class="gov-band">
+        <img class="gov-crest" src="/assets/app-logo.jpg" alt="Government of India — Karur Sub Division" />
+        <div class="gov-titles">
+          <div class="gov-l1">Government of India</div>
+          <div class="gov-l2">Department of Posts</div>
+          <div class="gov-l3">O/o the Asst. Superintendent of Post Offices<br><b>Karur Sub Division, Karur &mdash; 639001</b></div>
+        </div>
+        <img class="gov-crest gov-post" src="/assets/india-post-logo.png" alt="India Post" />
+      </div>
+    </div>
+    <div class="hero">
+      <span class="hero-badge">&#128238; Beat-wise Data Collection</span>
+      <h1>Postman Beats &amp; Delivery Areas</h1>
+      <div class="tag">Select your office, then enter each Postman Beat, the Postman&rsquo;s name and the delivery areas it covers. You can edit or add areas any time.</div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" id="tabEntry" type="button">&#9998; Data Entry</button>
+    <button class="tab" id="tabOverview" type="button">&#128202; Overview</button>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ================= DATA ENTRY ================= -->
+  <section class="view show" id="viewEntry">
+    <div class="msg err" id="setupMsg"></div>
+
+    <!-- Step 1 : office -->
+    <div class="card" id="cardOffice">
+      <div class="field" style="margin:0">
+        <label for="fOffice"><span class="step-n">1</span>Select Your Office <span class="req">*</span></label>
+        <select id="fOffice"><option value="">— Select office —</option></select>
+      </div>
+    </div>
+
+    <!-- Beats of the office -->
+    <div class="card hide" id="cardBeats">
+      <div class="card-h">
+        <h2 id="beatsTitle">Beats<span class="sub" id="beatsSub"></span></h2>
+        <button class="btn-ghost" id="btnReload" type="button" title="Refresh">&#8635;</button>
+      </div>
+      <div class="beats" id="beatList"></div>
+      <button class="btn" id="btnNewBeat" type="button" style="margin-top:14px">&#65291; Add New Beat</button>
+    </div>
+
+    <!-- Beat editor -->
+    <div class="card hide" id="cardEditor">
+      <div class="office-strip">
+        <div class="o"><small id="edMode">New Beat</small><span id="edOffice">—</span></div>
+        <button class="btn-ghost" id="btnBack" type="button">&larr; Beats</button>
+      </div>
+      <div class="msg err" id="edMsg"></div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="fBeat"><span class="step-n">2</span>Beat No. <span class="req">*</span></label>
+          <input id="fBeat" type="text" inputmode="numeric" maxlength="2" placeholder="e.g. 3" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="fPostman"><span class="step-n">3</span>Postman Name <span class="req">*</span></label>
+          <input id="fPostman" type="text" placeholder="Name of the Postman" autocomplete="off" autocapitalize="characters" maxlength="80" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="fArea"><span class="step-n">4</span>Delivery Areas <span class="opt">(one by one)</span><span class="area-count" id="areaCount">0 areas</span></label>
+        <div class="add-area">
+          <input id="fArea" type="text" placeholder="Street / Area / Village name" autocomplete="off" maxlength="150" enterkeyhint="done" />
+          <button class="btn green" id="btnAddArea" type="button">Add</button>
+        </div>
+        <div class="hint">Type an area and tap <b>Add</b> (or press Enter). Repeat for every area in this beat. Areas can also be added later.</div>
+        <ul class="areas" id="areaList"></ul>
+        <div class="areas-empty" id="areasEmpty">No delivery areas added yet.</div>
+      </div>
+
+      <div class="dirty" id="dirty">&#9679; Unsaved changes</div>
+      <div class="save-bar">
+        <button class="btn-ghost danger hide" id="btnDelBeat" type="button">&#128465; Delete</button>
+        <button class="btn" id="btnSave" type="button">&#10003; Save Beat</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section class="view" id="viewOverview">
+    <div class="card admin-card hide" id="adminCard">
+      <div class="card-h"><h2>&#11015; Download Data<span class="sub" id="adminWho">Admin</span></h2></div>
+      <div class="field">
+        <label for="dlScope">Offices</label>
+        <select id="dlScope"><option value="">All offices (Karur H.O + Sub Offices)</option></select>
+      </div>
+      <div class="dl-row">
+        <button class="btn green" id="btnXlsx" type="button">&#128215; Excel</button>
+        <button class="btn" id="btnPdf" type="button">&#128213; PDF</button>
+      </div>
+    </div>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><div class="k">Offices Entered</div><div class="v" id="stO">—</div></div>
+      <div class="stat"><div class="k">Beats</div><div class="v" id="stB">—</div></div>
+      <div class="stat"><div class="k">Postmen</div><div class="v" id="stP">—</div></div>
+      <div class="stat"><div class="k">Delivery Areas</div><div class="v" id="stA">—</div></div>
+    </div>
+    <div class="ov-list" id="ovList"></div>
+    <p class="admin-note hide" id="adminNote">Excel &amp; PDF downloads are available to Admin users signed in to the Karur SDO portal on this device.</p>
+  </section>
+
+  <div class="foot">
+    <span class="tricolour-mini"></span> Department of Posts, Karur Sub Division <span class="tricolour-mini"></span>
+    <div>Postman Beats &amp; Delivery Areas</div>
+  </div>
+</main>
+
+<div class="modal" id="modal"><div class="box">
+  <h3 id="mTitle">Confirm</h3><p id="mText"></p>
+  <div class="acts"><button class="btn-ghost" id="mNo" type="button">Cancel</button><button class="btn-ghost danger" id="mYes" type="button">Delete</button></div>
+</div></div>
+<div class="da-toast" id="toast"></div>
+
+<script src="/leave-orders/supabase-sync.js"></script>
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const cln = v => (v==null?'':String(v)).replace(/\s+/g,' ').trim();
+  const esc = s => cln(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TABLE = 'app_delivery_beats';
+  const OFFICES = [
+    'Karur H.O','Andankoil S.O','Kagithapuram S.O','Karur Collectorate S.O','Mayanur S.O',
+    'Pasupathipalayam S.O','Pugalur Sugar Factory S.O','Puliyur Cement Factory S.O','Sengunthapuram S.O',
+    'Thanthonimalai S.O','Tirumanilaiyur S.O','Vangal S.O','Velayuthampalayam S.O','Vengamedu S.O'
+  ];
+  const LAST_OFFICE_KEY = 'da_last_office';
+
+  // ---------- Admin detection (portal session in this browser) ----------
+  const ADMIN = (function(){
+    try{
+      const s = JSON.parse(localStorage.getItem('sdo_session')||'null');
+      if(!s || !s.username || !s.ts || Date.now()-s.ts > 7*24*60*60*1000) return null;
+      const role = String(s.role||'').toUpperCase().replace(/[^A-Z]/g,'');
+      return ['ADMIN','ASP','PA'].includes(role) ? s : null;
+    }catch(_){ return null; }
+  })();
+
+  // ---------- State ----------
+  let ALL = [];            // every beat row across offices
+  let office = '';
+  let editing = null;      // existing row being edited (null = new)
+  let areas = [];          // working copy of areas
+  let editIdx = -1;        // area index in inline-edit mode
+  let dirty = false;
+
+  // ---------- UI helpers ----------
+  let toastT;
+  function toast(t, err){ const el=$('toast'); el.textContent=t; el.className='da-toast show'+(err?' err':''); clearTimeout(toastT); toastT=setTimeout(()=>el.className='da-toast',2600); }
+  function confirmBox(title, text, yes){
+    return new Promise(res=>{
+      $('mTitle').textContent=title; $('mText').textContent=text; $('mYes').textContent=yes||'Delete';
+      $('modal').classList.add('show');
+      const done=v=>{ $('modal').classList.remove('show'); $('mYes').onclick=$('mNo').onclick=null; res(v); };
+      $('mYes').onclick=()=>done(true); $('mNo').onclick=()=>done(false);
+    });
+  }
+  function showMsg(id, text){ const el=$(id); el.textContent=text||''; el.classList.toggle('show', !!text); }
+  function setDirty(v){ dirty=v; $('dirty').classList.toggle('show', v); }
+  function friendlyErr(e){
+    const m = String(e && e.message || e);
+    if(/app_delivery_beats/.test(m) && /(404|does not exist|schema cache|PGRST205)/i.test(m))
+      return 'The Delivery Areas table is not set up yet. Please ask the administrator to run migration_v27.';
+    if(/23505|duplicate key|app_delivery_beats_office_beat_uq/i.test(m))
+      return 'This Beat No. is already entered for this office. Open it from the list to edit.';
+    if(/Failed to fetch|NetworkError/i.test(m)) return 'No internet connection. Please check and try again.';
+    return 'Something went wrong: ' + m.slice(0,160);
+  }
+  function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36)+Math.random().toString(36).slice(2))); }
+  function sortBeats(rows){ return rows.slice().sort((a,b)=> (+a.beat_no)-(+b.beat_no)); }
+  function areasOf(r){ return Array.isArray(r.areas) ? r.areas : []; }
+  function fmtTime(ms){ if(!ms) return ''; const d=new Date(+ms); return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }
+
+  // ---------- Data ----------
+  async function loadAll(){
+    try{
+      ALL = await SB.select(TABLE, 'select=*&order=office_name.asc,beat_no.asc') || [];
+      showMsg('setupMsg','');
+      return true;
+    }catch(e){
+      ALL = [];
+      showMsg('setupMsg', friendlyErr(e));
+      return false;
+    }
+  }
+  const beatsOf = o => sortBeats(ALL.filter(r => r.office_name === o));
+
+  // ---------- Office select ----------
+  function fillOffices(){
+    const opts = OFFICES.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
+    $('fOffice').insertAdjacentHTML('beforeend', opts);
+    $('dlScope').insertAdjacentHTML('beforeend', opts);
+  }
+  $('fOffice').addEventListener('change', async ()=>{
+    if(dirty && !(await confirmBox('Discard changes?','You have unsaved changes in this beat.','Discard'))){ $('fOffice').value=office; return; }
+    office = $('fOffice').value;
+    try{ localStorage.setItem(LAST_OFFICE_KEY, office); }catch(_){}
+    showList();
+  });
+
+  // ---------- Beats list ----------
+  async function showList(refresh){
+    setDirty(false); editing=null;
+    $('cardEditor').classList.add('hide');
+    if(!office){ $('cardBeats').classList.add('hide'); return; }
+    $('cardOffice').classList.remove('hide');
+    $('cardBeats').classList.remove('hide');
+    if(refresh){ $('beatList').innerHTML='<div class="skel"></div><div class="skel"></div>'; await loadAll(); }
+    renderList();
+  }
+  function renderList(){
+    const rows = beatsOf(office);
+    const nA = rows.reduce((s,r)=>s+areasOf(r).length,0);
+    $('beatsTitle').firstChild.nodeValue = office + ' — Beats';
+    $('beatsSub').textContent = rows.length ? `${rows.length} beat${rows.length>1?'s':''} · ${nA} delivery area${nA!==1?'s':''}` : 'No beats entered yet';
+    if(!rows.length){
+      $('beatList').innerHTML = '<div class="empty"><div class="em">&#128238;</div>No beats entered for this office yet.<br>Tap <b>Add New Beat</b> to begin.</div>';
+      return;
+    }
+    $('beatList').innerHTML = rows.map(r=>{
+      const a = areasOf(r);
+      const preview = a.slice(0,3).join(', ') + (a.length>3?` +${a.length-3} more`:'');
+      return `<button class="beat" type="button" data-id="${esc(r.id)}">
+        <div class="beat-no"><small>Beat</small><b>${+r.beat_no}</b></div>
+        <div class="beat-main">
+          <div class="beat-name">${esc(r.postman_name)}</div>
+          <div class="beat-sub"><span class="pill ${a.length?'':'warn'}">${a.length} area${a.length!==1?'s':''}</span>${esc(preview)||'Add delivery areas'}</div>
+        </div>
+        <div class="chev">&rsaquo;</div>
+      </button>`;
+    }).join('');
+  }
+  $('beatList').addEventListener('click', e=>{
+    const b = e.target.closest('.beat'); if(!b) return;
+    const row = ALL.find(r=>r.id===b.dataset.id); if(row) openEditor(row);
+  });
+  $('btnNewBeat').addEventListener('click', ()=>openEditor(null));
+  $('btnReload').addEventListener('click', ()=>showList(true));
+
+  // ---------- Editor ----------
+  function openEditor(row){
+    editing = row; editIdx = -1;
+    areas = row ? areasOf(row).slice() : [];
+    $('edOffice').textContent = office;
+    $('edMode').textContent = row ? 'Editing Beat '+row.beat_no : 'New Beat';
+    $('fBeat').value = row ? row.beat_no : suggestBeatNo();
+    $('fPostman').value = row ? row.postman_name : '';
+    $('fArea').value = '';
+    $('btnDelBeat').classList.toggle('hide', !row);
+    showMsg('edMsg','');
+    setDirty(false);
+    renderAreas();
+    $('cardBeats').classList.add('hide');
+    $('cardOffice').classList.add('hide');
+    $('cardEditor').classList.remove('hide');
+    window.scrollTo({top: $('cardEditor').getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth'});
+    if(!row) setTimeout(()=>$('fPostman').focus(), 250);
+  }
+  function suggestBeatNo(){
+    const used = new Set(beatsOf(office).map(r=>+r.beat_no));
+    for(let i=1;i<=99;i++) if(!used.has(i)) return i;
+    return '';
+  }
+  $('btnBack').addEventListener('click', async ()=>{
+    if(dirty && !(await confirmBox('Discard changes?','You have unsaved changes in this beat.','Discard'))) return;
+    setDirty(false); showList();
+  });
+  $('fBeat').addEventListener('input', ()=>{ $('fBeat').value = $('fBeat').value.replace(/\D/g,'').slice(0,2); setDirty(true); });
+  $('fPostman').addEventListener('input', ()=>setDirty(true));
+
+  function renderAreas(){
+    $('areaCount').textContent = areas.length + ' area' + (areas.length!==1?'s':'');
+    $('areasEmpty').classList.toggle('hide', areas.length>0);
+    $('areaList').innerHTML = areas.map((a,i)=>{
+      if(i===editIdx) return `<li class="area" data-i="${i}"><span class="n">${i+1}</span>
+        <input type="text" class="ed" value="${esc(a)}" maxlength="150" enterkeyhint="done" />
+        <span class="acts"><button class="ib ok" data-act="ok" type="button" title="Save">&#10003;</button><button class="ib" data-act="cancel" type="button" title="Cancel">&#10005;</button></span></li>`;
+      return `<li class="area" data-i="${i}"><span class="n">${i+1}</span><span class="t">${esc(a)}</span>
+        <span class="acts">
+          <button class="ib" data-act="up" type="button" title="Move up" ${i===0?'disabled':''}>&#8593;</button>
+          <button class="ib" data-act="edit" type="button" title="Edit">&#9998;</button>
+          <button class="ib del" data-act="del" type="button" title="Delete">&#128465;</button>
+        </span></li>`;
+    }).join('');
+    const ed = $('areaList').querySelector('input.ed');
+    if(ed){ ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length);
+      ed.addEventListener('keydown', ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); commitEdit(ed.value); } else if(ev.key==='Escape'){ editIdx=-1; renderAreas(); } }); }
+  }
+  function isDup(text, skip){ const k=cln(text).toLowerCase(); return areas.some((a,i)=>i!==skip && a.toLowerCase()===k); }
+  function addArea(){
+    const t = cln($('fArea').value);
+    if(!t){ $('fArea').focus(); return; }
+    if(isDup(t,-1)){ toast('"'+t+'" is already in this beat', true); return; }
+    areas.push(t); $('fArea').value=''; setDirty(true); renderAreas(); $('fArea').focus();
+  }
+  function commitEdit(v){
+    const t = cln(v);
+    if(!t){ toast('Area name cannot be empty', true); return; }
+    if(isDup(t, editIdx)){ toast('"'+t+'" is already in this beat', true); return; }
+    if(areas[editIdx]!==t){ areas[editIdx]=t; setDirty(true); }
+    editIdx=-1; renderAreas();
+  }
+  $('btnAddArea').addEventListener('click', addArea);
+  $('fArea').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addArea(); } });
+  $('areaList').addEventListener('click', async e=>{
+    const b = e.target.closest('button[data-act]'); if(!b) return;
+    const i = +b.closest('.area').dataset.i, act=b.dataset.act;
+    if(act==='edit'){ editIdx=i; renderAreas(); }
+    else if(act==='cancel'){ editIdx=-1; renderAreas(); }
+    else if(act==='ok'){ commitEdit(b.closest('.area').querySelector('input.ed').value); }
+    else if(act==='up' && i>0){ [areas[i-1],areas[i]]=[areas[i],areas[i-1]]; setDirty(true); renderAreas(); }
+    else if(act==='del'){
+      if(!(await confirmBox('Delete area?', '"'+areas[i]+'" will be removed from this beat.'))) return;
+      areas.splice(i,1); editIdx=-1; setDirty(true); renderAreas();
+    }
+  });
+
+  // ---------- Save / delete beat ----------
+  $('btnSave').addEventListener('click', async ()=>{
+    showMsg('edMsg','');
+    if(editIdx>=0){ const ed=$('areaList').querySelector('input.ed'); if(ed) commitEdit(ed.value); if(editIdx>=0) return; }
+    const pending = cln($('fArea').value);
+    if(pending){ if(!isDup(pending,-1)) areas.push(pending); $('fArea').value=''; renderAreas(); }
+    const beat = parseInt($('fBeat').value,10);
+    const pm = cln($('fPostman').value);
+    if(!office){ showMsg('edMsg','Please select your office.'); return; }
+    if(!beat || beat<1 || beat>99){ showMsg('edMsg','Please enter a valid Beat No. (1 – 99).'); $('fBeat').focus(); return; }
+    if(!pm){ showMsg('edMsg','Please enter the Postman name.'); $('fPostman').focus(); return; }
+    const clash = beatsOf(office).find(r=>+r.beat_no===beat && (!editing || r.id!==editing.id));
+    if(clash){ showMsg('edMsg',`Beat ${beat} is already entered for ${office} (Postman: ${clash.postman_name}). Use a different Beat No. or edit that beat.`); return; }
+    if(!areas.length && !(await confirmBox('Save without delivery areas?','No delivery areas are added to this beat. You can add them later.','Save'))) return;
+
+    const now = Date.now();
+    const row = {
+      id: editing ? editing.id : uid(),
+      office_name: office, beat_no: beat, postman_name: pm.toUpperCase(),
+      areas: areas.slice(),
+      updated_by: ADMIN ? ('web:'+ADMIN.username) : 'public',
+      created_at_ms: editing ? (editing.created_at_ms||now) : now,
+      updated_at_ms: now
+    };
+    const btn=$('btnSave'); btn.disabled=true; btn.textContent='Saving…';
+    try{
+      await SB.upsert(TABLE, row);
+      const i = ALL.findIndex(r=>r.id===row.id);
+      if(i>=0) ALL[i]=row; else ALL.push(row);
+      setDirty(false);
+      toast(`Beat ${beat} saved · ${areas.length} area${areas.length!==1?'s':''}`);
+      showList();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }catch(e){ showMsg('edMsg', friendlyErr(e)); }
+    finally{ btn.disabled=false; btn.innerHTML='&#10003; Save Beat'; }
+  });
+  $('btnDelBeat').addEventListener('click', async ()=>{
+    if(!editing) return;
+    if(!(await confirmBox('Delete Beat '+editing.beat_no+'?', `Beat ${editing.beat_no} (${editing.postman_name}) and all its ${areasOf(editing).length} delivery areas will be deleted from ${office}.`))) return;
+    try{
+      await SB.del(TABLE, 'id=eq.'+encodeURIComponent(editing.id));
+      ALL = ALL.filter(r=>r.id!==editing.id);
+      toast('Beat '+editing.beat_no+' deleted');
+      setDirty(false); showList();
+    }catch(e){ showMsg('edMsg', friendlyErr(e)); }
+  });
+  window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+
+  // ---------- Tabs ----------
+  function tab(which){
+    $('tabEntry').classList.toggle('active', which==='entry');
+    $('tabOverview').classList.toggle('active', which==='ov');
+    $('viewEntry').classList.toggle('show', which==='entry');
+    $('viewOverview').classList.toggle('show', which==='ov');
+    if(which==='ov') renderOverview(true);
+  }
+  $('tabEntry').addEventListener('click', ()=>tab('entry'));
+  $('tabOverview').addEventListener('click', ()=>tab('ov'));
+
+  // ---------- Overview ----------
+  async function renderOverview(refresh){
+    if(refresh && !dirty) await loadAll();
+    let nO=0,nB=0,nA=0; const pm=new Set();
+    $('ovList').innerHTML = OFFICES.map(o=>{
+      const rows = beatsOf(o);
+      const a = rows.reduce((s,r)=>s+areasOf(r).length,0);
+      const last = rows.reduce((m,r)=>Math.max(m,+r.updated_at_ms||0),0);
+      if(rows.length) nO++;
+      nB+=rows.length; nA+=a; rows.forEach(r=>pm.add(o+'|'+cln(r.postman_name).toUpperCase()));
+      return `<button class="ov ${rows.length?'done':''}" type="button" data-o="${esc(o)}">
+        <span class="dot"></span>
+        <span class="nm">${esc(o)}<small>${rows.length?'Updated '+fmtTime(last):'Not entered yet'}</small></span>
+        <span class="ct"><b>${rows.length}</b> beats<br><b>${a}</b> areas</span>
+      </button>`;
+    }).join('');
+    $('stO').innerHTML = `${nO}<small> / ${OFFICES.length}</small>`;
+    $('stB').textContent = nB; $('stP').textContent = pm.size; $('stA').textContent = nA;
+  }
+  $('ovList').addEventListener('click', async e=>{
+    const b=e.target.closest('.ov'); if(!b) return;
+    if(dirty && !(await confirmBox('Discard changes?','You have unsaved changes in this beat.','Discard'))) return;
+    office=b.dataset.o; $('fOffice').value=office; tab('entry'); showList();
+  });
+
+  // ---------- Downloads (admin) ----------
+  const libCache={};
+  function loadScript(src){
+    if(!libCache[src]) libCache[src]=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>{ delete libCache[src]; rej(new Error('Could not load '+src)); }; document.head.appendChild(s); });
+    return libCache[src];
+  }
+  function scopeOffices(){ const v=$('dlScope').value; return v ? [v] : OFFICES; }
+  function stamp(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}`; }
+  function fileBase(){ const v=$('dlScope').value; return 'Delivery_Areas_' + (v ? v.replace(/[^A-Za-z0-9]+/g,'_').replace(/_+$/,'') : 'Karur_SubDivision') + '_' + stamp(); }
+  function saveBlob(blob, name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+
+  async function downloadXlsx(){
+    const btn=$('btnXlsx'); btn.disabled=true; const lbl=btn.innerHTML; btn.textContent='Preparing…';
+    try{
+      await loadAll();
+      await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+      const wb = new ExcelJS.Workbook(); wb.creator='Karur Sub Division'; wb.created=new Date();
+      const offs = scopeOffices();
+      const thin = {style:'thin',color:{argb:'FF94A3B8'}};
+      const border = {top:thin,left:thin,bottom:thin,right:thin};
+      const head = (ws, cols, title) => {
+        const last = String.fromCharCode(64+cols);
+        [['DEPARTMENT OF POSTS — KARUR SUB DIVISION',14],[title,12],['Generated on '+stamp(),10]].forEach(([t,sz],i)=>{
+          ws.mergeCells(`A${i+1}:${last}${i+1}`);
+          const c=ws.getCell(`A${i+1}`); c.value=t; c.alignment={horizontal:'center',vertical:'middle'};
+          c.font={bold:i<2,size:sz,color:{argb: i===2?'FF64748B':'FF0F172A'}};
+        });
+        ws.getRow(1).height=22; ws.addRow([]);
+      };
+      const hdrRow = (ws, vals) => {
+        const r=ws.addRow(vals);
+        r.eachCell(c=>{ c.font={bold:true,color:{argb:'FFFFFFFF'}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF4338CA'}}; c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; c.border=border; });
+        r.height=22;
+      };
+
+      // Sheet 1 — beat-wise delivery areas (one row per area)
+      const ws = wb.addWorksheet('Delivery Areas', {views:[{state:'frozen',ySplit:5}], pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+      ws.columns=[{width:7},{width:28},{width:9},{width:28},{width:8},{width:48}];
+      head(ws, 6, 'Postman Beats & Delivery Areas' + (offs.length===1?' — '+offs[0]:''));
+      hdrRow(ws, ['Sl. No.','Office','Beat No.','Postman Name','Area Sl.','Delivery Area']);
+      let sl=0;
+      offs.forEach((o,oi)=>{
+        const beats=beatsOf(o);
+        const oStart=ws.rowCount+1;
+        if(!beats.length){
+          const r=ws.addRow([++sl,o,'—','Not entered','','']);
+          r.eachCell({includeEmpty:true},c=>{ c.border=border; c.font={italic:true,color:{argb:'FF94A3B8'}}; c.alignment={vertical:'middle'}; });
+          return;
+        }
+        beats.forEach(b=>{
+          const a=areasOf(b).length?areasOf(b):['—'];
+          const bStart=ws.rowCount+1;
+          a.forEach((ar,i)=>{
+            const r=ws.addRow([++sl,o,+b.beat_no,b.postman_name,areasOf(b).length?i+1:'',ar]);
+            r.eachCell({includeEmpty:true},(c,col)=>{ c.border=border; c.alignment={vertical:'middle',horizontal:[1,3,5].includes(col)?'center':'left',wrapText:true};
+              if(oi%2) c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF5F7FF'}}; });
+          });
+          const bEnd=ws.rowCount;
+          if(bEnd>bStart){ ws.mergeCells(`C${bStart}:C${bEnd}`); ws.mergeCells(`D${bStart}:D${bEnd}`); }
+          ws.getCell(`C${bStart}`).font={bold:true}; ws.getCell(`D${bStart}`).font={bold:true};
+        });
+        const oEnd=ws.rowCount;
+        if(oEnd>oStart) ws.mergeCells(`B${oStart}:B${oEnd}`);
+        ws.getCell(`B${oStart}`).font={bold:true,color:{argb:'FF3730A3'}};
+      });
+
+      // Sheet 2 — beat summary (one row per beat, areas in one cell)
+      const wb2 = wb.addWorksheet('Beat Summary', {views:[{state:'frozen',ySplit:5}], pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+      wb2.columns=[{width:7},{width:28},{width:9},{width:28},{width:10},{width:80}];
+      head(wb2, 6, 'Beat-wise Summary');
+      hdrRow(wb2, ['Sl. No.','Office','Beat No.','Postman Name','No. of Areas','Delivery Areas']);
+      let s2=0;
+      offs.forEach(o=>beatsOf(o).forEach(b=>{
+        const a=areasOf(b);
+        const r=wb2.addRow([++s2,o,+b.beat_no,b.postman_name,a.length,a.map((x,i)=>(i+1)+'. '+x).join('\n')]);
+        r.eachCell({includeEmpty:true},(c,col)=>{ c.border=border; c.alignment={vertical:'top',horizontal:[1,3,5].includes(col)?'center':'left',wrapText:true}; });
+      }));
+
+      // Sheet 3 — office summary
+      const ws3 = wb.addWorksheet('Office Summary');
+      ws3.columns=[{width:7},{width:30},{width:12},{width:14},{width:16},{width:22}];
+      head(ws3, 6, 'Office-wise Summary');
+      hdrRow(ws3, ['Sl. No.','Office','No. of Beats','No. of Postmen','No. of Areas','Last Updated']);
+      let tB=0,tA=0,tP=0;
+      offs.forEach((o,i)=>{
+        const b=beatsOf(o), a=b.reduce((s,r)=>s+areasOf(r).length,0), p=new Set(b.map(r=>cln(r.postman_name).toUpperCase())).size;
+        const last=b.reduce((m,r)=>Math.max(m,+r.updated_at_ms||0),0);
+        tB+=b.length; tA+=a; tP+=p;
+        const r=ws3.addRow([i+1,o,b.length,p,a,last?fmtTime(last):'Not entered']);
+        r.eachCell({includeEmpty:true},(c,col)=>{ c.border=border; c.alignment={horizontal:col===2?'left':'center',vertical:'middle'}; });
+      });
+      const tr=ws3.addRow(['','TOTAL',tB,tP,tA,'']);
+      tr.eachCell({includeEmpty:true},(c,col)=>{ c.border=border; c.font={bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE0E7FF'}}; c.alignment={horizontal:col===2?'left':'center'}; });
+
+      const buf = await wb.xlsx.writeBuffer();
+      saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), fileBase()+'.xlsx');
+      toast('Excel downloaded');
+    }catch(e){ toast(friendlyErr(e), true); }
+    finally{ btn.disabled=false; btn.innerHTML=lbl; }
+  }
+
+  async function downloadPdf(){
+    const btn=$('btnPdf'); btn.disabled=true; const lbl=btn.innerHTML; btn.textContent='Preparing…';
+    try{
+      await loadAll();
+      await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({unit:'mm', format:'a4', orientation:'portrait'});
+      const W = doc.internal.pageSize.getWidth(), M=12;
+      const offs = scopeOffices();
+      const title = 'POSTMAN BEATS & DELIVERY AREAS' + (offs.length===1 ? ' - ' + offs[0].toUpperCase() : '');
+      const headed=new Set();
+      function pageHead(){
+        const pg=doc.internal.getCurrentPageInfo().pageNumber;
+        if(headed.has(pg)) return; headed.add(pg);
+        doc.setFont('helvetica','bold'); doc.setFontSize(12.5); doc.setTextColor(15,23,42);
+        doc.text('DEPARTMENT OF POSTS', W/2, 13, {align:'center'});
+        doc.setFontSize(10); doc.text('O/o the Asst. Superintendent of Post Offices, Karur Sub Division, Karur - 639001', W/2, 18.5, {align:'center'});
+        doc.setFontSize(11); doc.setTextColor(67,56,202); doc.text(title, W/2, 25, {align:'center'});
+        doc.setDrawColor(255,153,51); doc.setLineWidth(.8); doc.line(M,28,W/3,28);
+        doc.setDrawColor(200,200,200); doc.line(W/3,28,2*W/3,28);
+        doc.setDrawColor(19,136,8); doc.line(2*W/3,28,W-M,28);
+        doc.setTextColor(0);
+      }
+      pageHead();
+      let y = 33;
+
+      // Summary table
+      let tB=0,tA=0;
+      const sumRows = offs.map((o,i)=>{ const b=beatsOf(o), a=b.reduce((s,r)=>s+areasOf(r).length,0); tB+=b.length; tA+=a; return [i+1,o,b.length,a]; });
+      if(offs.length>1){
+        doc.autoTable({
+          startY:y, margin:{left:M,right:M,top:33}, head:[['Sl.','Office','No. of Beats','No. of Delivery Areas']],
+          body:sumRows, foot:[['','TOTAL',tB,tA]], theme:'grid',
+          styles:{fontSize:9,cellPadding:1.8,lineColor:[148,163,184],lineWidth:.15},
+          headStyles:{fillColor:[67,56,202],textColor:255,halign:'center'},
+          footStyles:{fillColor:[224,231,255],textColor:[15,23,42],fontStyle:'bold',halign:'center'},
+          columnStyles:{0:{halign:'center',cellWidth:12},2:{halign:'center',cellWidth:32},3:{halign:'center',cellWidth:44}},
+          didDrawPage:()=>pageHead()
+        });
+        y = doc.lastAutoTable.finalY + 8;
+      }
+
+      offs.forEach(o=>{
+        const beats=beatsOf(o);
+        if(y > 262){ doc.addPage(); pageHead(); y=33; }
+        doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(55,48,163);
+        const a=beats.reduce((s,r)=>s+areasOf(r).length,0);
+        doc.text(`${o}`, M, y); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(100,116,139);
+        doc.text(`${beats.length} beat${beats.length!==1?'s':''} · ${a} delivery area${a!==1?'s':''}`, W-M, y, {align:'right'});
+        if(!beats.length){
+          doc.setFont('helvetica','italic'); doc.setFontSize(9); doc.setTextColor(148,163,184);
+          doc.text('No beats entered yet', M, y+6); doc.setTextColor(0);
+          y += 14; return;
+        }
+        doc.setTextColor(0);
+        doc.autoTable({
+          startY:y+2, margin:{left:M,right:M,top:33}, theme:'grid',
+          head:[['Beat No.','Postman Name','Delivery Areas']],
+          body: beats.map(b=>[+b.beat_no, b.postman_name, areasOf(b).length ? areasOf(b).map((x,i)=>(i+1)+'. '+x).join('\n') : '-']),
+          rowPageBreak:'avoid',
+          styles:{fontSize:9,cellPadding:2,lineColor:[148,163,184],lineWidth:.15,valign:'top'},
+          headStyles:{fillColor:[67,56,202],textColor:255,halign:'center'},
+          columnStyles:{0:{halign:'center',cellWidth:18,fontStyle:'bold'},1:{cellWidth:50,fontStyle:'bold'}},
+          didDrawPage:()=>pageHead()
+        });
+        y = doc.lastAutoTable.finalY + 9;
+      });
+
+      const n = doc.internal.getNumberOfPages();
+      for(let i=1;i<=n;i++){
+        doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120);
+        doc.text('Generated on '+stamp(), M, 290);
+        doc.text(`Page ${i} of ${n}`, W-M, 290, {align:'right'});
+      }
+      doc.save(fileBase()+'.pdf');
+      toast('PDF downloaded');
+    }catch(e){ toast(friendlyErr(e), true); }
+    finally{ btn.disabled=false; btn.innerHTML=lbl; }
+  }
+  $('btnXlsx').addEventListener('click', downloadXlsx);
+  $('btnPdf').addEventListener('click', downloadPdf);
+
+  // ---------- Boot ----------
+  (async function boot(){
+    fillOffices();
+    if(ADMIN){
+      $('adminCard').classList.remove('hide');
+      $('adminWho').textContent = 'Signed in as ' + (ADMIN.displayName || ADMIN.username) + ' · ' + String(ADMIN.role||'').toUpperCase();
+    } else $('adminNote').classList.remove('hide');
+    const qs = new URLSearchParams(location.search).get('office');
+    let last=''; try{ last=localStorage.getItem(LAST_OFFICE_KEY)||''; }catch(_){}
+    const pre = OFFICES.find(o=>o===qs) || OFFICES.find(o=>o===last) || '';
+    await loadAll();
+    if(pre){ office=pre; $('fOffice').value=pre; showList(); }
+    if(SB.init) SB.init();
+  })();
+})();
+</script>
+</body>
+</html>

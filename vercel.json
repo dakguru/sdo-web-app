@@ -110,6 +110,10 @@
       "destination": "/Leave Orders/update-mobile.html"
     },
     {
+      "source": "/deliveryareas",
+      "destination": "/Leave Orders/delivery-areas.html"
+    },
+    {
       "source": "/pli",
       "destination": "/Leave Orders/pli.html"
     },

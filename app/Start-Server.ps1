@@ -361,6 +361,7 @@ try {
       if ($path -eq '/test-letters' -or $path -eq '/test-letters/')         { Send-File $ctx (Join-Path $root 'Leave Orders\test-letters.html') (MimeOf 'index.html'); continue }
       if ($path -eq '/performance' -or $path -eq '/performance/')           { Send-File $ctx (Join-Path $root 'Leave Orders\performance.html') (MimeOf 'index.html'); continue }
       if ($path -eq '/user-management' -or $path -eq '/user-management/')   { Send-File $ctx (Join-Path $root 'Leave Orders\user-management.html') (MimeOf 'index.html'); continue }
+      if ($path -eq '/deliveryareas' -or $path -eq '/deliveryareas/') { Send-File $ctx (Join-Path $root 'Leave Orders\delivery-areas.html') (MimeOf 'index.html'); continue }
       if ($path -eq '/pli' -or $path -eq '/pli/')                           { Send-File $ctx (Join-Path $root 'Leave Orders\pli.html') (MimeOf 'index.html'); continue }
       if ($path -eq '/format-corrector' -or $path -eq '/format-corrector/') { Send-File $ctx (Join-Path $root 'Leave Orders\format-corrector.html') (MimeOf 'index.html'); continue }
       if ($path -eq '/messages' -or $path -eq '/messages/')                 { Send-File $ctx (Join-Path $root 'Leave Orders\messages.html') (MimeOf 'index.html'); continue }
