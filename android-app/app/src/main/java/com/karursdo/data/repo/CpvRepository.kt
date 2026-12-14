@@ -223,13 +223,22 @@ class CpvRepository @Inject constructor(
             ?: throw CpvException("List not found.")
 
         // Verifications are optional — a missing table just means nothing is verified yet.
+        // Paged: a big list (e.g. 1,800+ RD accounts) has more verification rows than one
+        // PostgREST response carries (1000); the dropped ones would show as unverified.
         val verifs: Map<String, CpvVerifDto> = runCatching {
-            val vTxt = client.selectAll(
-                "app_cpv_verification",
-                "office_key=eq.$enc&select=acct,verified,remarks,verified_by,verified_at_ms"
-            )
-            if (vTxt == null) emptyMap()
-            else json.decodeFromString<List<CpvVerifDto>>(vTxt).associateBy { it.acct }
+            val map = HashMap<String, CpvVerifDto>()
+            val page = 1000; var from = 0
+            while (true) {
+                val vTxt = client.selectAll(
+                    "app_cpv_verification",
+                    "office_key=eq.$enc&select=acct,verified,remarks,verified_by,verified_at_ms&order=acct.asc&limit=$page&offset=$from"
+                ) ?: break
+                val rows = json.decodeFromString<List<CpvVerifDto>>(vTxt)
+                rows.forEach { map[it.acct] = it }
+                if (rows.size < page) break
+                from += page
+            }
+            map as Map<String, CpvVerifDto>
         }.getOrDefault(emptyMap())
 
         val accounts = full.records.map { rec ->
@@ -338,7 +347,7 @@ class CpvRepository @Inject constructor(
         while (true) {
             val txt = client.selectAll(
                 "app_cpv_verification",
-                "verified=eq.true&select=office_key&limit=$page&offset=$from"
+                "verified=eq.true&select=office_key&order=office_key.asc,acct.asc&limit=$page&offset=$from"
             ) ?: break
             val rows = runCatching { json.decodeFromString<List<OfficeKeyDto>>(txt) }.getOrElse { emptyList() }
             if (rows.isEmpty()) break
@@ -374,7 +383,7 @@ class CpvRepository @Inject constructor(
         while (true) {
             val vTxt = client.selectAll(
                 "app_cpv_verification",
-                "office_key=in.($keysEnc)&select=office_key,acct,verified,remarks,verified_by,verified_at_ms&limit=$page&offset=$from"
+                "office_key=in.($keysEnc)&select=office_key,acct,verified,remarks,verified_by,verified_at_ms&order=office_key.asc,acct.asc&limit=$page&offset=$from"
             ) ?: break
             val vr = runCatching { json.decodeFromString<List<CpvVerifDto>>(vTxt) }.getOrElse { emptyList() }
             if (vr.isEmpty()) break
@@ -398,7 +407,7 @@ class CpvRepository @Inject constructor(
         while (true) {
             val txt = client.selectAll(
                 "app_cpv_extra",
-                "office_key=in.($keysEnc)&select=office_key,policy,name,address,doe,sum_assured,verified,remarks,verified_by,verified_at_ms&limit=$page&offset=$from"
+                "office_key=in.($keysEnc)&select=office_key,policy,name,address,doe,sum_assured,verified,remarks,verified_by,verified_at_ms&order=office_key.asc,policy.asc&limit=$page&offset=$from"
             ) ?: break   // pool not set up on this deployment — the offices' own lists still export
             val rows = runCatching { json.decodeFromString<List<CpvExtraDto>>(txt) }.getOrElse { emptyList() }
             if (rows.isEmpty()) break
@@ -504,7 +513,7 @@ class CpvRepository @Inject constructor(
         val tot = HashMap<String, Int>(); val ver = HashMap<String, Int>()
         val page = 1000; var from = 0
         while (true) {
-            val txt = client.selectAll("app_cpv_extra", "select=office_key,verified&limit=$page&offset=$from") ?: break
+            val txt = client.selectAll("app_cpv_extra", "select=office_key,verified&order=office_key.asc,policy.asc&limit=$page&offset=$from") ?: break
             val rows = runCatching { json.decodeFromString<List<CpvExtraDto>>(txt) }.getOrElse { emptyList() }
             if (rows.isEmpty()) break
             rows.forEach { tot[it.office_key] = (tot[it.office_key] ?: 0) + 1; if (it.verified) ver[it.office_key] = (ver[it.office_key] ?: 0) + 1 }
