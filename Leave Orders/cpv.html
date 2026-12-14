@@ -1286,6 +1286,8 @@ async function openEditStored(key){
 // ─────────────────────────────────────────────────────────────
 // PostgREST caps each response (typically 1000 rows), so page through with limit/offset
 // until a short page comes back. Used wherever the row count can exceed the cap.
+// Always pass an `order=` on a unique key: without one, Postgres may return pages in
+// different orders, so offset paging can skip or repeat rows.
 async function selectAllRows(table,selectAndFilter){
   const page=1000; let from=0,out=[];
   while(true){
@@ -1300,7 +1302,7 @@ async function selectAllRows(table,selectAndFilter){
 // Verified-account counts per office_key (one lightweight row per verified acct).
 async function loadVerifiedCounts(){
   try{
-    const rows=await selectAllRows('app_cpv_verification','verified=eq.true&select=office_key');
+    const rows=await selectAllRows('app_cpv_verification','verified=eq.true&select=office_key&order=office_key.asc,acct.asc');
     const m={}; (rows||[]).forEach(r=>{const k=r.office_key; m[k]=(m[k]||0)+1;});
     state.vCounts=m;
   }catch(e){ state.vCounts={}; }
@@ -1308,7 +1310,7 @@ async function loadVerifiedCounts(){
 // Extra (from-master) policies per office — counted into each office's total & verified figures.
 async function loadExtraCounts(){
   try{
-    const rows=await selectAllRows('app_cpv_extra','select=office_key,verified');
+    const rows=await selectAllRows('app_cpv_extra','select=office_key,verified&order=office_key.asc,policy.asc');
     const tot={},ver={}; (rows||[]).forEach(r=>{const k=r.office_key;tot[k]=(tot[k]||0)+1;if(r.verified)ver[k]=(ver[k]||0)+1;});
     state.extraTot=tot; state.extraVer=ver;
   }catch(e){ state.extraTot={}; state.extraVer={}; }   // table missing → simply no extras
@@ -1515,7 +1517,9 @@ async function openDetail(key){
 // Load the per-account verification rows for a stored batch into state.verif (keyed by acct).
 async function loadVerifications(key){
   try{
-    const rows=await SB.select('app_cpv_verification',`office_key=eq.${encodeURIComponent(key)}&select=acct,verified,remarks,verified_by,verified_at_ms`);
+    // Paged: a big list (e.g. 1,800+ RD accounts) has more verification rows than one
+    // PostgREST response carries (1000); the dropped ones would show as unverified.
+    const rows=await selectAllRows('app_cpv_verification',`office_key=eq.${encodeURIComponent(key)}&select=acct,verified,remarks,verified_by,verified_at_ms&order=acct.asc`);
     const map={};
     (rows||[]).forEach(r=>{map[String(r.acct)]={verified:!!r.verified,remarks:r.remarks||'',verified_by:r.verified_by||'',verified_at_ms:r.verified_at_ms||null};});
     state.verif=map;
@@ -2373,7 +2377,7 @@ async function verifFor(keys){
   const vmap={};
   if(!keys.length)return vmap;
   const inList=keys.map(k=>`"${k.replace(/"/g,'""')}"`).join(',');
-  const ver=await selectAllRows('app_cpv_verification',`office_key=in.(${encodeURIComponent(inList)})&select=office_key,acct,verified,remarks,verified_by,verified_at_ms`);
+  const ver=await selectAllRows('app_cpv_verification',`office_key=in.(${encodeURIComponent(inList)})&select=office_key,acct,verified,remarks,verified_by,verified_at_ms&order=office_key.asc,acct.asc`);
   (ver||[]).forEach(r=>{(vmap[r.office_key]=vmap[r.office_key]||{})[String(r.acct)]=r;});
   return vmap;
 }
@@ -2384,7 +2388,7 @@ async function extrasFor(keys){
   if(!keys.length)return by;
   const inList=keys.map(k=>`"${k.replace(/"/g,'""')}"`).join(',');
   try{
-    const ex=await selectAllRows('app_cpv_extra',`office_key=in.(${encodeURIComponent(inList)})&select=office_key,policy,name,address,doe,sum_assured,verified,remarks,verified_by,verified_at_ms`);
+    const ex=await selectAllRows('app_cpv_extra',`office_key=in.(${encodeURIComponent(inList)})&select=office_key,policy,name,address,doe,sum_assured,verified,remarks,verified_by,verified_at_ms&order=office_key.asc,policy.asc`);
     (ex||[]).forEach(r=>{(by[r.office_key]=by[r.office_key]||[]).push(r);});
   }catch(e){ /* pool not set up on this deployment — the office's own list still exports */ }
   return by;
