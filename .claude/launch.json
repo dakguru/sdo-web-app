@@ -12,6 +12,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["-y", "http-server", ".", "-p", "8099", "-c-1", "--silent"],
       "port": 8099
+    },
+    {
+      "name": "wtckarur",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:/Users/admin/Desktop/wtckarur", "run", "dev", "--", "-p", "3100"],
+      "port": 3100
     }
   ]
 }
