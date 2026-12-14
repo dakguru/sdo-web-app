@@ -33,8 +33,8 @@ android {
         applicationId = "com.karursdo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 37
-        versionName = "2.19.0"
+        versionCode = 38
+        versionName = "2.19.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", "\"${secret("SUPABASE_URL")}\"")
