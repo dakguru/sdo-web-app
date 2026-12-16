@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- map pin -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,26c-10.5,0 -19,8.3 -19,18.6c0,13.6 19,33.4 19,33.4s19,-19.8 19,-33.4C73,34.3 64.5,26 54,26z" />
+    <!-- envelope inside the pin -->
+    <path android:fillColor="#C8102E" android:pathData="M44,38h20a2,2 0,0 1,2 2v11a2,2 0,0 1,-2 2h-20a2,2 0,0 1,-2 -2v-11a2,2 0,0 1,2 -2z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M43.5,40l10.5,7.5l10.5,-7.5" />
+</vector>
