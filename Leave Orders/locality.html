@@ -927,7 +927,7 @@ function officeItem(o, raw, sim){
   const par = o.pa && OFF.get(o.pa);
   const n = (OLOC.get(o.id)||[]).length;
   const ic = o.t === 'HO' ? 'r' : o.t === 'SO' ? 'n' : 'g';
-  return `<a class="ritem" href="#/office/${encodeURIComponent(o.id)}"><span class="ric qi ${ic}">${ico('office')}</span><span class="rmain"><span class="rt">${raw?hl(o.n, raw):esc(o.n)} ${typeBadge(o.t)}${o.dl==='ND'?'<span class="b nd">Non-delivery</span>':''}${sim?'<span class="b sim">Similar spelling</span>':''}</span><span class="rs">${dvOf(o)?`Delivered by <b>${esc(dvOf(o).n)}</b> · `:''}${par?`A/w <b>${esc(par.n)}</b> · `:''}${esc(o.sd)} Sub Division${n?` · ${n} localities`:''}</span></span><span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(o.p)}</span></span></a>`;
+  return `<a class="ritem" href="#/office/${encodeURIComponent(o.id)}"><span class="ric qi ${ic}">${ico('office')}</span><span class="rmain"><span class="rt">${raw?hl(o.n, raw):esc(o.n)} ${typeBadge(o.t)}${o.dl==='ND'?'<span class="b nd">Non-delivery</span>':''}${sim?'<span class="b sim">Similar spelling</span>':''}</span><span class="rs">${dvOf(o)?`Delivered by <b>${esc(dvOf(o).n)}</b> · `:''}${par?`A/w <b>${esc(par.n)}</b> · `:''}${esc(o.sd)} Sub Division${n?` · ${plural(n, 'locality', 'localities')}`:''}</span></span><span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(o.p)}</span></span></a>`;
 }
 function locItem({l, sim, alias}, raw){
   const live = l.live; const offs = l.offices.map(id => OFF.get(id));
