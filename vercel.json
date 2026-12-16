@@ -15,7 +15,7 @@
       "source": "/locality/android",
       "headers": [
         { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
-        { "key": "Content-Disposition", "value": "attachment; filename=\"KarurPinDirectory-v1.0.1.apk\"" },
+        { "key": "Content-Disposition", "value": "attachment; filename=\"KarurPinDirectory-v1.0.2.apk\"" },
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     }
@@ -23,7 +23,7 @@
   "rewrites": [
     {
       "source": "/locality/android",
-      "destination": "/locality-app/release/KarurPinDirectory-v1.0.1.apk"
+      "destination": "/locality-app/release/KarurPinDirectory-v1.0.2.apk"
     },
     {
       "source": "/api/(.*)",

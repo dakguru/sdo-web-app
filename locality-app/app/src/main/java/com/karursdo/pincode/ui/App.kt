@@ -288,14 +288,49 @@ fun DetailTopBar(title: String, nav: Nav, sub: String? = null, actions: @Composa
 
 @Composable
 fun Credit(modifier: Modifier = Modifier) {
+    var disclaimer by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("Department of Posts · Karur Postal Division", style = MaterialTheme.typography.bodySmall, color = C.Faint)
-        Spacer(Modifier.height(4.dp))
+        Text(
+            "Disclaimer", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = C.Navy3,
+            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { disclaimer = true }.padding(horizontal = 8.dp, vertical = 6.dp),
+        )
         Text(
             "Developed by Arun Selvaraj, Instructor, WTC Karur",
-            style = TextStyle(brush = Brush.horizontalGradient(listOf(C.Red, Color(0xFFD97706), C.Gold)), fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp),
+            style = TextStyle(brush = Brush.horizontalGradient(listOf(C.Red, Color(0xFFD97706), C.Gold)), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, letterSpacing = 0.2.sp),
         )
     }
+    if (disclaimer) DisclaimerDialog { disclaimer = false }
+}
+
+/** Same text as the website's footer Disclaimer. */
+@Composable
+fun DisclaimerDialog(onDismiss: () -> Unit) {
+    val points = listOf(
+        "For reference only." to " This directory is an internal working aid for postal staff of Karur Postal Division, to help identify the Post Office and PIN Code for a locality. It is not an official publication of the Department of Posts.",
+        "Source of the data." to " Office, PIN Code and locality details are compiled from departmental office lists, village sorting lists and delivery-area lists, and from additions approved by registered users. They may contain errors or be out of date.",
+        "Verify before acting." to " Where a name is listed under more than one office, or anything looks doubtful, confirm with the concerned Post Office before sorting or delivering. Departmental orders and instructions always prevail over this directory.",
+        "No liability." to " The developer and the Division are not responsible for any mis-sorting, delay or loss arising from the use of this information.",
+        "Corrections welcome." to " If you find a wrong or missing entry, use Add/Modify Area. Every change is reviewed by a registered user before it is published.",
+        "Privacy." to " No personal details of staff or customers are shown. The name you give when sending a change is kept only to record who submitted it.",
+    )
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss, containerColor = Color.White,
+        title = { Text("Disclaimer", style = MaterialTheme.typography.titleLarge, color = C.Ink) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Please read before relying on this directory.", style = MaterialTheme.typography.bodyMedium, color = C.Muted)
+                points.forEachIndexed { i, (h, b) ->
+                    Row(Modifier.padding(top = 10.dp)) {
+                        Text("${i + 1}.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.width(22.dp))
+                        Text(bold(h to true, b to false), style = MaterialTheme.typography.bodyMedium, color = C.Ink2)
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onDismiss) { Text("I understand", color = C.Red, fontWeight = FontWeight.Bold) } },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
