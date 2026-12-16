@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Karur Postal PIN Code Directory · Karur Postal Division</title>
+<meta name="description" content="Find the right Post Office and PIN Code for any village, street or area in Karur Postal Division, Tamil Nadu Circle. Find the Right Office. Verify the Right PIN. Sort Mail Correctly." />
+<meta name="theme-color" content="#0f1f3d" />
+<!-- PUBLIC page (/locality): no auth-guard. Anyone can search; anyone can send a
+     correction, which an ADMIN / ASP / PA portal user must approve before it is
+     published. The master data is bundled as locality-data.json, built from the
+     official lists by "PINCODE Area/build-locality-data.js". Supabase tables come
+     from android-app/supabase/migration_v28_locality_directory.sql. -->
+<link rel="manifest" href="/leave-orders/locality.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="PIN Directory" />
+<link rel="apple-touch-icon" href="/assets/pwa/icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/pwa/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#c8102e; --red-d:#9b0c23; --red-50:#fff1f2;
+  --navy:#0f1f3d; --navy-2:#1a2f57; --navy-3:#2b4372;
+  --gold:#c9a227; --gold-l:#f3e3a6;
+  --bg:#f4f5f8; --card:#fff; --line:#e6e8ee; --line-2:#eef0f4;
+  --ink:#101828; --ink-2:#344054; --muted:#667085; --faint:#98a2b3;
+  --ok:#0e9f6e; --ok-50:#ecfdf3; --warn:#d97706; --warn-50:#fffaeb; --bad:#d92d20; --bad-50:#fef3f2;
+  --blue:#1d4ed8; --blue-50:#eff4ff;
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --sh-1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --sh-2:0 10px 28px -6px rgba(16,24,40,.12),0 4px 10px -4px rgba(16,24,40,.06);
+  --sh-3:0 24px 48px -12px rgba(16,24,40,.22);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --nav-h:66px; --safe-b:env(safe-area-inset-bottom,0px);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-h:"Plus Jakarta Sans","Inter",sans-serif;
+  --font-m:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(var(--nav-h) + var(--safe-b))}
+@media(min-width:960px){body{padding-bottom:0}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px;border-radius:8px}
+
+/* ========== top app bar ========== */
+.appbar{position:sticky;top:0;z-index:40;background:rgba(15,31,61,.92);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.appbar::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--red) 0 60%,var(--gold) 60% 100%);opacity:.95}
+.appbar .wrap{display:flex;align-items:center;gap:12px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.brand-mark img{width:26px;height:26px;object-fit:contain}
+.brand-t{min-width:0}
+.brand-t b{display:block;font:800 14px/1.15 var(--font-h);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-t span{display:block;font:600 11px/1.2 var(--font);color:rgba(255,255,255,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topnav{display:none;gap:4px}
+@media(min-width:960px){.topnav{display:flex}}
+.topnav a{padding:8px 13px;border-radius:10px;font:700 13px/1 var(--font);color:rgba(255,255,255,.78);transition:background .2s,color .2s}
+.topnav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.topnav a.on{background:rgba(255,255,255,.14);color:#fff}
+.iconbtn{position:relative;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;transition:background .2s}
+.iconbtn:hover{background:rgba(255,255,255,.16)}
+.iconbtn .dot{position:absolute;top:7px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:800 10px/16px var(--font);text-align:center;box-shadow:0 0 0 2px var(--navy)}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+svg.i.sm{width:16px;height:16px}
+
+/* ========== hero (home) ========== */
+.hero{position:relative;color:#fff;overflow:hidden;background:
+  radial-gradient(900px 420px at 0% -30%,rgba(200,16,46,.42),transparent 60%),
+  radial-gradient(800px 420px at 110% 0%,rgba(201,162,39,.20),transparent 55%),
+  linear-gradient(160deg,#0f1f3d 0%,#16294e 55%,#1d3563 100%)}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000 0%,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 85%)}
+.hero .wrap{position:relative;padding-top:26px;padding-bottom:86px;text-align:center}
+.hero-logos{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:16px}
+.hero-logos img{height:46px;background:#fff;border-radius:12px;padding:5px 8px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font:700 11px/1 var(--font);letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-l)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+.hero h1{font:800 clamp(25px,6.2vw,44px)/1.08 var(--font-h);letter-spacing:-.6px;margin:14px 0 8px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#fff 0%,var(--gold-l) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font:600 13.5px/1.4 var(--font);color:rgba(255,255,255,.74);margin:0}
+.hero .tagline{font:600 13px/1.5 var(--font);color:rgba(255,255,255,.92);margin:12px auto 0;max-width:620px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
+.hero .tagline span{display:inline-flex;align-items:center;gap:6px}
+.hero .tagline span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.3)}
+
+/* ========== search ========== */
+.search-shell{position:relative;z-index:5;margin-top:-58px}
+.search-card{background:var(--card);border-radius:22px;box-shadow:var(--sh-3);padding:10px;border:1px solid rgba(16,24,40,.04)}
+.search-box{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 14px;border-radius:16px;background:#f6f7fa;border:1.5px solid transparent;transition:border-color .2s,background .2s,box-shadow .2s}
+.search-box:focus-within{background:#fff;border-color:var(--navy-3);box-shadow:0 0 0 4px rgba(43,67,114,.12)}
+.search-box svg.i{color:var(--muted);width:22px;height:22px}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:15px 0;font:600 17px/1.2 var(--font);color:var(--ink)}
+.search-box input::placeholder{color:var(--faint);font-weight:500}
+.search-box .clear{width:38px;height:38px;border-radius:12px;border:0;background:transparent;color:var(--muted);display:none;place-items:center}
+.search-box .clear.show{display:grid}
+.search-box .clear:hover{background:var(--line-2)}
+.search-box .go{height:46px;padding:0 18px;border-radius:13px;border:0;background:linear-gradient(180deg,#d4173a,var(--red-d));color:#fff;font:800 14px/1 var(--font);box-shadow:0 6px 16px rgba(200,16,46,.32);display:none}
+@media(min-width:640px){.search-box .go{display:block}}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 4px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:8px 14px;border-radius:999px;font:700 13px/1 var(--font);transition:all .18s var(--ease);white-space:nowrap}
+.chip:hover{border-color:#cfd4dc}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(15,31,61,.25)}
+.chip .n{opacity:.6;margin-left:5px;font-weight:600}
+
+/* ========== layout ========== */
+main{min-height:60vh}
+.view{display:none;animation:in .32s var(--ease)}
+.view.show{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.section{margin-top:26px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.sec-h h2{margin:0;font:800 13px/1 var(--font);letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center;gap:9px}
+.sec-h h2::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--red),var(--gold))}
+.sec-h .aside{font:600 12.5px/1 var(--font);color:var(--muted)}
+.sec-h a.aside{color:var(--navy-3);font-weight:700}
+.page-head{padding:22px 0 6px}
+.page-head .crumb{font:700 12px/1 var(--font);color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.page-head .crumb a{color:var(--navy-3)}
+.page-head h1{margin:0;font:800 clamp(22px,4.6vw,30px)/1.15 var(--font-h);letter-spacing:-.4px}
+.page-head p{margin:6px 0 0;color:var(--muted);font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+.pad{padding:18px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:760px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.muted{color:var(--muted)}
+.empty{text-align:center;padding:34px 18px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font:800 16px/1.3 var(--font-h);margin:10px 0 4px}
+.empty .em-ic{width:54px;height:54px;border-radius:16px;margin:0 auto;display:grid;place-items:center;background:var(--line-2);color:var(--muted)}
+
+/* quick cards */
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.qcard{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);text-align:left;transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s}
+.qcard:hover{transform:translateY(-2px);box-shadow:var(--sh-2);border-color:#d9dde5}
+.qcard:active{transform:scale(.98)}
+.qcard .qi{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.qcard b{font:800 14.5px/1.25 var(--font-h);color:var(--ink)}
+.qcard span{font:500 12.5px/1.4 var(--font);color:var(--muted);margin-top:-6px}
+.qi.r{background:var(--red-50);color:var(--red)} .qi.n{background:#eef2fb;color:var(--navy-3)} .qi.g{background:#fdf7e3;color:#9a7a12} .qi.o{background:var(--warn-50);color:var(--warn)}
+
+/* stats */
+.stat{padding:15px 16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);position:relative;overflow:hidden}
+.stat .k{font:700 11.5px/1.2 var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.stat .v{font:800 26px/1.1 var(--font-h);margin-top:6px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat .s{font:600 12px/1.3 var(--font);color:var(--faint);margin-top:3px}
+.stat::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:var(--tone,#eef2fb);opacity:.7}
+.stat.ok{--tone:var(--ok-50)} .stat.ok .v{color:var(--ok)}
+.stat.warn{--tone:var(--warn-50)} .stat.warn .v{color:var(--warn)}
+.stat.red{--tone:var(--red-50)} .stat.red .v{color:var(--red)}
+.meter{height:8px;border-radius:6px;background:var(--line-2);overflow:hidden;margin-top:12px;display:flex}
+.meter i{display:block;height:100%}
+
+/* results */
+.res-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 10px;font:600 13px/1.3 var(--font);color:var(--muted)}
+.res-meta b{color:var(--ink)}
+.rgroup{margin-top:14px}
+.rgroup h3{margin:0 2px 8px;font:800 11.5px/1 var(--font);letter-spacing:1.3px;text-transform:uppercase;color:var(--muted)}
+.rlist{display:flex;flex-direction:column;gap:9px}
+.ritem{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-1);transition:transform .18s var(--ease),box-shadow .18s,border-color .18s;text-align:left;width:100%}
+.ritem:hover{border-color:#cdd3dd;box-shadow:var(--sh-2)}
+.ritem:active{transform:scale(.99)}
+.ritem .rmain{flex:1;min-width:0}
+.ritem .rt{font:800 15.5px/1.3 var(--font-h);color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ritem .rs{font:500 13px/1.45 var(--font);color:var(--muted);margin-top:3px}
+.ritem .rs b{color:var(--ink-2);font-weight:700}
+.ritem .rpin{flex:0 0 auto;text-align:right}
+.pin{font:800 19px/1 var(--font-m);letter-spacing:.5px;color:var(--red);font-variant-numeric:tabular-nums}
+.pin small{display:block;font:700 10px/1 var(--font);letter-spacing:1px;color:var(--faint);text-transform:uppercase;margin-bottom:4px;text-align:right}
+.ritem .ric{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto}
+.mrow{display:flex;align-items:center;gap:8px;font:600 13px/1.35 var(--font);color:var(--ink-2);margin-top:5px}
+.mrow .pin{font-size:13.5px}
+mark{background:#fff3c4;color:inherit;border-radius:3px;padding:0 1px}
+.more{width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1px dashed #cfd4dc;background:transparent;font:700 13.5px/1 var(--font);color:var(--navy-3)}
+
+/* badges */
+.b{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;font:800 10.5px/1 var(--font);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.b.ho{background:#fdf2f4;color:var(--red-d)} .b.so{background:#eef2fb;color:var(--navy-3)} .b.bo{background:#f2f4f7;color:#475467}
+.b.ok{background:var(--ok-50);color:#067647} .b.off{background:var(--blue-50);color:var(--blue)} .b.warn{background:var(--warn-50);color:#b54708} .b.bad{background:var(--bad-50);color:#b42318}
+.b.sim{background:#f4f3ff;color:#5925dc} .b.nd{background:#f2f4f7;color:#667085}
+.b svg.i{width:12px;height:12px;stroke-width:2.6}
+
+/* detail */
+.alert{display:flex;gap:12px;padding:14px 16px;border-radius:16px;font:600 13.5px/1.5 var(--font)}
+.alert svg.i{margin-top:1px}
+.alert.warn{background:var(--warn-50);border:1px solid #fedf89;color:#93370d}
+.alert.info{background:var(--blue-50);border:1px solid #c7d7fe;color:#1e3a8a}
+.alert.bad{background:var(--bad-50);border:1px solid #fecdca;color:#912018}
+.alert.ok{background:var(--ok-50);border:1px solid #abefc6;color:#05603a}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh-2);overflow:hidden}
+.mcard + .mcard{margin-top:14px}
+.mhead{display:flex;gap:16px;align-items:center;padding:18px 18px 16px;background:linear-gradient(180deg,#fbfbfd,#fff);border-bottom:1px solid var(--line-2)}
+.mhead .pinbox{flex:0 0 auto;padding:12px 14px;border-radius:16px;background:linear-gradient(160deg,#fff5f6,#fff);border:1.5px solid #f6c9d1;text-align:center;min-width:118px}
+.mhead .pinbox small{display:block;font:800 10px/1 var(--font);letter-spacing:1.6px;color:var(--red-d);opacity:.75;margin-bottom:6px}
+.mhead .pinbox b{font:800 26px/1 var(--font-m);color:var(--red);letter-spacing:1px}
+.mhead .mo{min-width:0;flex:1}
+.mhead .mo .on{font:800 18px/1.25 var(--font-h);color:var(--ink)}
+.mhead .mo .ol{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+@media(min-width:720px){.kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kv > div{padding:12px 18px;border-bottom:1px solid var(--line-2)}
+.kv dt{font:700 10.5px/1.2 var(--font);color:var(--faint);letter-spacing:1px;text-transform:uppercase}
+.kv dd{margin:4px 0 0;font:700 14px/1.35 var(--font);color:var(--ink);word-break:break-word}
+.kv dd a{color:var(--navy-3);text-decoration:underline;text-decoration-color:#c5cee0;text-underline-offset:3px}
+.guide{margin:16px 18px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#0f1f3d,#1d3563);color:#fff;position:relative;overflow:hidden}
+.guide::after{content:"";position:absolute;right:-30px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,39,.35),transparent 70%)}
+.guide h4{margin:0 0 6px;font:800 11px/1 var(--font);letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-l);display:flex;align-items:center;gap:7px}
+.guide p{margin:0;font:600 14px/1.55 var(--font);color:rgba(255,255,255,.92);position:relative;z-index:1}
+.guide p b{color:#fff}
+.guide.caution{background:linear-gradient(135deg,#7a2e0e,#b54708)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font:700 13.5px/1 var(--font);transition:all .18s var(--ease);white-space:nowrap}
+.btn:hover{border-color:#cfd4dc;background:#fafbfc}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#d4173a,var(--red-d));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(200,16,46,.28)}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--navy-3)}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.badb{background:#fff;border-color:#fecdca;color:var(--bad)}
+.btn.block{width:100%;height:50px;font-size:15px;border-radius:14px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.src{padding:12px 18px;background:#fafbfc;border-top:1px solid var(--line-2);font:600 12px/1.5 var(--font);color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+
+/* office detail */
+.ohero{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh-2);overflow:hidden}
+.ohero .top{padding:20px 18px;display:flex;gap:16px;align-items:center;background:
+  radial-gradient(500px 200px at 100% 0%,rgba(201,162,39,.12),transparent 70%),linear-gradient(180deg,#f8f9fc,#fff)}
+.ohero .top .tic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:0 0 auto;color:#fff;background:linear-gradient(160deg,var(--navy-3),var(--navy));box-shadow:0 8px 18px rgba(15,31,61,.25)}
+.ohero .top .tic.ho{background:linear-gradient(160deg,#e11d48,var(--red-d))}
+.ohero .top .tic.bo{background:linear-gradient(160deg,#667085,#344054)}
+.ohero h1{margin:0;font:800 clamp(20px,4.4vw,27px)/1.15 var(--font-h);letter-spacing:-.3px}
+.tree{display:flex;flex-direction:column;gap:6px;padding:14px 18px}
+.tree a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#f8f9fb;font:700 13.5px/1.3 var(--font);transition:background .15s}
+.tree a:hover{background:#eef1f6}
+.tree a .pin{font-size:13px;margin-left:auto}
+.seg{display:inline-flex;background:#eceff4;padding:4px;border-radius:13px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 13px;border-radius:10px;font:700 12.5px/1 var(--font);color:var(--muted);transition:all .15s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(16,24,40,.1)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.lpill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;font:600 13.5px/1.3 var(--font);text-align:left;transition:border-color .15s,background .15s}
+.lpill:hover{border-color:#c9cfd9;background:#fafbfc}
+.lpill small{font:700 10.5px/1 var(--font);color:var(--faint);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.mini-search{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:#f4f5f8;border:1px solid var(--line);height:42px;flex:1;min-width:180px}
+.mini-search input{border:0;background:transparent;outline:0;flex:1;min-width:0;font:600 14px/1 var(--font)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+
+/* forms */
+.form .field{margin-bottom:16px}
+.form label{display:block;font:800 11.5px/1.2 var(--font);letter-spacing:.9px;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.form label .opt{color:var(--faint);font-weight:600;text-transform:none;letter-spacing:0}
+.form label .req{color:var(--red)}
+.inp{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:#f8f9fb;font:600 15.5px/1.3 var(--font);outline:0;transition:border-color .18s,box-shadow .18s,background .18s;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--navy-3);background:#fff;box-shadow:0 0 0 4px rgba(43,67,114,.1)}
+textarea.inp{min-height:96px;resize:vertical}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23667085' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.hint{font:500 12.5px/1.4 var(--font);color:var(--muted);margin-top:6px}
+.picker{position:relative}
+.picker .drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-3);max-height:280px;overflow:auto;display:none}
+.picker .drop.show{display:block}
+.picker .drop button{display:flex;width:100%;align-items:center;gap:10px;padding:11px 14px;border:0;background:#fff;text-align:left;font:600 14px/1.3 var(--font);border-bottom:1px solid var(--line-2)}
+.picker .drop button:hover,.picker .drop button.act{background:#f4f6fa}
+.picker .drop button .pin{font-size:13px;margin-left:auto}
+.diff{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.diff > div{padding:12px;border-radius:14px;border:1px solid var(--line);background:#fafbfc}
+.diff > div.new{background:var(--ok-50);border-color:#abefc6}
+.diff small{display:block;font:800 10px/1 var(--font);letter-spacing:1.2px;color:var(--faint);text-transform:uppercase;margin-bottom:6px}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font:800 10.5px/1.2 var(--font);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);padding:10px 12px;background:#f8f9fb;border-bottom:1px solid var(--line);position:sticky;top:0}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.tbl tr:hover td{background:#fafbfd}
+.tbl-wrap{overflow:auto;max-height:560px;border-radius:16px;border:1px solid var(--line);background:#fff}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+
+/* bottom nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
+@media(min-width:960px){.bnav{display:none}}
+.bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 10.5px/1 var(--font);color:var(--faint);position:relative;transition:color .2s}
+.bnav a svg.i{width:23px;height:23px;transition:transform .25s var(--ease)}
+.bnav a.on{color:var(--red)}
+.bnav a.on svg.i{transform:translateY(-1px)}
+.bnav a.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--red)}
+.bnav a .dot{position:absolute;top:8px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:800 9.5px/16px var(--font);text-align:center}
+
+/* sheet / modal */
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(10,18,36,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:90;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;box-shadow:var(--sh-3);transform:translateY(105%);transition:transform .34s var(--ease);padding:8px 18px calc(22px + var(--safe-b))}
+.sheet.show{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#d0d5dd;margin:4px auto 12px}
+@media(min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(640px,94vw);border-radius:24px;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:transform .28s var(--ease),opacity .2s}.sheet.show{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}.sheet .grab{display:none}}
+.sheet h3{margin:0 0 4px;font:800 19px/1.25 var(--font-h)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);transform:translate(-50%,20px);z-index:120;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font:700 13.5px/1.35 var(--font);box-shadow:var(--sh-3);opacity:0;pointer-events:none;transition:all .28s var(--ease);max-width:92vw;display:flex;gap:10px;align-items:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--bad)}
+.toast.ok{background:#067647}
+@media(min-width:960px){.toast{bottom:28px}}
+
+/* offline banner + sync */
+.netbar{display:none;background:#fffaeb;color:#93370d;border-bottom:1px solid #fedf89;font:700 12.5px/1.3 var(--font);padding:8px 16px;text-align:center}
+.netbar.show{display:block}
+.sync{display:inline-flex;align-items:center;gap:7px;font:600 12px/1 var(--font);color:var(--muted)}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(14,159,110,.18)}
+.sync.off i{background:var(--warn);box-shadow:0 0 0 3px rgba(217,119,6,.18)}
+
+/* skeleton */
+.skel{border-radius:16px;height:74px;background:linear-gradient(90deg,#eef0f4 0%,#f7f8fa 50%,#eef0f4 100%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* footer */
+footer{margin-top:44px;padding:26px 16px 30px;text-align:center;border-top:1px solid var(--line);background:#fff}
+footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
+.credit{display:inline-block;margin-top:10px;font:800 13.5px/1.2 var(--font-h);letter-spacing:.2px;background:linear-gradient(90deg,var(--red) 0%,#e0473d 35%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.credit-line{display:block;width:120px;height:2px;margin:8px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--red),var(--gold),transparent)}
+
+/* admin */
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:12px;font:700 13px/1 var(--font);color:var(--ink-2);display:inline-flex;gap:7px;align-items:center}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs button .n{background:var(--red);color:#fff;border-radius:8px;padding:2px 6px;font-size:11px}
+.req{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--sh-1);display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left}
+.req + .req{margin-top:9px}
+.req:hover{border-color:#cdd3dd}
+.check{width:22px;height:22px;accent-color:var(--ok)}
+.vrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line-2)}
+.vrow:last-child{border-bottom:0}
+.vrow .nm{flex:1;min-width:0;font:700 14px/1.3 var(--font)}
+.vrow .nm small{display:block;font:600 12px/1.3 var(--font);color:var(--muted);margin-top:2px}
+
+@media print{
+  .appbar,.bnav,.hero,.search-shell,footer,.actions,.toolbar,.netbar,.toast,.noprint{display:none!important}
+  body{background:#fff;padding:0}
+  .card,.mcard,.ohero{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-office" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  </defs>
+</svg>
+
+<div class="netbar" id="netbar">You are offline — showing the directory saved on this device. Corrections will be sent when you are back online.</div>
+
+<header class="appbar">
+  <div class="wrap">
+    <a class="brand" href="#/">
+      <span class="brand-mark"><img src="/assets/india-post-logo.png" alt="" /></span>
+      <span class="brand-t"><b>Karur Postal PIN Code Directory</b><span>Karur Postal Division · Tamil Nadu Circle</span></span>
+    </a>
+    <nav class="topnav" id="topnav">
+      <a href="#/" data-r="home">Home</a>
+      <a href="#/search" data-r="search">Search</a>
+      <a href="#/offices" data-r="offices">Post Offices</a>
+      <a href="#/pins" data-r="pins">PIN Codes</a>
+      <a href="#/updates" data-r="updates">Updates</a>
+    </nav>
+    <a class="iconbtn" href="#/admin" id="adminBell" title="Pending verification requests" style="display:none"><svg class="i"><use href="#i-bell"/></svg><span class="dot" id="adminDot" style="display:none"></span></a>
+    <a class="iconbtn" href="#/profile" title="Profile"><svg class="i"><use href="#i-user"/></svg></a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===================== HOME ===================== -->
+  <section class="view" id="v-home">
+    <div class="hero">
+      <div class="wrap">
+        <div class="hero-logos">
+          <img src="/assets/goi-logo.jpg" alt="Government of India" />
+          <img src="/assets/india-post-logo.png" alt="India Post" />
+        </div>
+        <span class="eyebrow"><i></i>Department of Posts</span>
+        <h1>Karur Postal <em>PIN Code</em> Directory</h1>
+        <p class="sub">Karur Postal Division &nbsp;|&nbsp; Tamil Nadu Circle</p>
+        <p class="tagline"><span>Find the Right Office</span><span>Verify the Right PIN</span><span>Sort Mail Correctly</span></p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="search-shell">
+        <div class="search-card">
+          <form class="search-box" id="searchForm" role="search" autocomplete="off">
+            <svg class="i"><use href="#i-search"/></svg>
+            <label class="sr" for="q">Search</label>
+            <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="Search Area, Village, PIN Code or Post Office..." autocomplete="off" spellcheck="false" />
+            <button type="button" class="clear" id="qClear" aria-label="Clear search"><svg class="i"><use href="#i-x"/></svg></button>
+            <button type="submit" class="go">Search</button>
+          </form>
+          <div class="chips" id="chips" role="tablist" aria-label="Search filter">
+            <button class="chip on" data-f="all">All</button>
+            <button class="chip" data-f="area">By Area</button>
+            <button class="chip" data-f="pin">By PIN Code</button>
+            <button class="chip" data-f="office">By Post Office</button>
+            <button class="chip" data-f="HO">HO</button>
+            <button class="chip" data-f="SO">SO</button>
+            <button class="chip" data-f="BO">BO</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="results" aria-live="polite"></div>
+
+      <div id="homeBody">
+        <div class="section">
+          <div class="sec-h"><h2>Quick Access</h2></div>
+          <div class="quick">
+            <button class="qcard" data-quick="pin"><span class="qi r"><svg class="i"><use href="#i-hash"/></svg></span><b>Find by PIN Code</b><span>Every office and area under a PIN</span></button>
+            <button class="qcard" data-quick="area"><span class="qi n"><svg class="i"><use href="#i-pin"/></svg></span><b>Find by Area</b><span>Village, street, colony or landmark</span></button>
+            <a class="qcard" href="#/offices"><span class="qi g"><svg class="i"><use href="#i-office"/></svg></span><b>Find a Post Office</b><span>HO, SO and BO directory</span></a>
+            <a class="qcard" href="#/report"><span class="qi o"><svg class="i"><use href="#i-flag"/></svg></span><b>Report Incorrect Information</b><span>Send a correction for review</span></a>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sec-h"><h2>Directory at a Glance</h2><span class="sync" id="syncChip"><i></i><span>Loading…</span></span></div>
+          <div class="grid g4" id="stats"></div>
+          <div class="card pad" style="margin-top:12px" id="accuracyCard"></div>
+        </div>
+
+        <div class="section" id="activitySec" style="display:none">
+          <div class="sec-h"><h2>Recent Updates</h2><a class="aside" href="#/updates">View all</a></div>
+          <div class="rlist" id="activity"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LOCALITY ===================== -->
+  <section class="view" id="v-loc"><div class="wrap" id="locBody"></div></section>
+
+  <!-- ===================== OFFICE ===================== -->
+  <section class="view" id="v-office"><div class="wrap" id="officeBody"></div></section>
+
+  <!-- ===================== PIN ===================== -->
+  <section class="view" id="v-pin"><div class="wrap" id="pinBody"></div></section>
+
+  <!-- ===================== OFFICES ===================== -->
+  <section class="view" id="v-offices">
+    <div class="wrap">
+      <div class="page-head"><h1>Post Office Directory</h1><p id="offCount">Head, Sub and Branch Post Offices of Karur Postal Division</p></div>
+      <div class="toolbar">
+        <label class="mini-search"><svg class="i sm"><use href="#i-search"/></svg><input id="offQ" placeholder="Filter by office name or PIN Code" /></label>
+      </div>
+      <div class="toolbar">
+        <div class="seg" id="offType"><button class="on" data-v="">All</button><button data-v="HO">HO</button><button data-v="SO">SO</button><button data-v="BO">BO</button></div>
+        <div class="seg" id="offSd"><button class="on" data-v="">All Sub Divisions</button><button data-v="Karur">Karur</button><button data-v="Aravakurichi">Aravakurichi</button><button data-v="Kulittalai">Kulittalai</button><button data-v="Manaparai">Manaparai</button></div>
+      </div>
+      <div class="rlist" id="offList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== PINS ===================== -->
+  <section class="view" id="v-pins">
+    <div class="wrap">
+      <div class="page-head"><h1>PIN Code Directory</h1><p id="pinCount"></p></div>
+      <div class="toolbar"><label class="mini-search"><svg class="i sm"><use href="#i-search"/></svg><input id="pinQ" inputmode="numeric" placeholder="Filter PIN Codes, e.g. 6391" /></label></div>
+      <div class="rlist" id="pinList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== REPORT ===================== -->
+  <section class="view" id="v-report">
+    <div class="wrap" style="max-width:720px">
+      <div class="page-head"><div class="crumb"><a href="#/">Home</a><svg class="i sm"><use href="#i-chev"/></svg>Submit</div><h1 id="repTitle">Report Incorrect Information</h1><p>Your submission goes to the Division / Office Administrator. Nothing in the directory changes until it is verified and approved.</p></div>
+      <div class="card pad form" style="margin-top:12px">
+        <div class="field">
+          <label>What would you like to do?</label>
+          <div class="seg" id="repKind" style="display:flex">
+            <button data-v="correction" class="on">Correct a mapping</button>
+            <button data-v="new">Add new locality</button>
+            <button data-v="missing">Report missing area</button>
+            <button data-v="alias">Add alternative name</button>
+          </div>
+        </div>
+        <div class="field"><label for="rLoc">Locality / Area / Village name <span class="req">*</span></label><input class="inp" id="rLoc" maxlength="120" placeholder="e.g. Kaliyappanur" /></div>
+        <div class="field" id="fCur">
+          <label>Currently shown under <span class="opt">(as in the directory)</span></label>
+          <div class="picker" data-pick="cur"><input class="inp" id="rCur" placeholder="Search office…" autocomplete="off" /><div class="drop"></div></div>
+          <div class="hint" id="rCurHint"></div>
+        </div>
+        <div class="field" id="fNew">
+          <label><span id="lblNew">Correct Post Office</span> <span class="req">*</span></label>
+          <div class="picker" data-pick="new"><input class="inp" id="rNew" placeholder="Search office by name or PIN…" autocomplete="off" /><div class="drop"></div></div>
+          <div class="hint" id="rNewHint">The PIN Code is taken from the office you choose.</div>
+        </div>
+        <div class="field" id="fAlias"><label for="rAlias">Alternative / local names <span class="opt">(comma separated)</span></label><input class="inp" id="rAlias" maxlength="200" placeholder="e.g. Kaliyapanoor, K.Nur" /></div>
+        <div class="field" id="fCat"><label for="rCat">Locality category</label>
+          <select class="inp" id="rCat"><option value="">Select…</option><option>Village</option><option>Town</option><option>Street</option><option>Residential Area</option><option>Colony</option><option>Landmark / Institution</option><option>Other</option></select>
+        </div>
+        <div class="field"><label for="rWhy">Explanation <span class="req">*</span></label><textarea class="inp" id="rWhy" maxlength="1000" placeholder="e.g. Kaliyappanur is delivered by Karur Collectorate S.O beat 1, not by Emur B.O."></textarea></div>
+        <div class="grid g2">
+          <div class="field"><label for="rName">Your name <span class="req">*</span></label><input class="inp" id="rName" maxlength="80" autocomplete="name" /></div>
+          <div class="field"><label>Your office <span class="req">*</span></label><div class="picker" data-pick="mine"><input class="inp" id="rMine" placeholder="Search office…" autocomplete="off" /><div class="drop"></div></div></div>
+        </div>
+        <div class="alert info" style="margin-bottom:16px"><svg class="i"><use href="#i-info"/></svg><div>Submissions are reviewed by an authorised administrator before anything is published. You will get a reference number to track the status.</div></div>
+        <button class="btn pri block" id="rSubmit"><svg class="i"><use href="#i-mail"/></svg>Submit for verification</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== UPDATES ===================== -->
+  <section class="view" id="v-updates">
+    <div class="wrap" style="max-width:820px">
+      <div class="page-head"><h1>Updates &amp; My Requests</h1><p>Track your submissions and see what has recently been verified.</p></div>
+      <div class="card pad">
+        <div class="toolbar" style="margin:0"><label class="mini-search"><svg class="i sm"><use href="#i-hash"/></svg><input id="trackId" placeholder="Track by reference no., e.g. LR-7Q2K9C" style="text-transform:uppercase" /></label><button class="btn navy" id="trackGo">Track</button></div>
+      </div>
+      <div class="section"><div class="sec-h"><h2>My Requests</h2><span class="aside" id="myCount"></span></div><div id="myReqs"></div></div>
+      <div class="section"><div class="sec-h"><h2>Recently Verified &amp; Corrected</h2></div><div class="rlist" id="recentRecs"></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== PROFILE ===================== -->
+  <section class="view" id="v-profile"><div class="wrap" style="max-width:760px" id="profileBody"></div></section>
+
+  <!-- ===================== ADMIN ===================== -->
+  <section class="view" id="v-admin"><div class="wrap" id="adminBody"></div></section>
+
+</main>
+
+<footer>
+  <div class="f1">Department of Posts · Karur Postal Division · Tamil Nadu Circle<br>One search. One verified postal reference. Better sorting. Fewer misrouted articles.</div>
+  <span class="credit">Developed by Arun Selvaraj, Instructor, WTC Karur</span>
+  <span class="credit-line"></span>
+</footer>
+
+<nav class="bnav" id="bnav">
+  <a href="#/" data-r="home"><svg class="i"><use href="#i-home"/></svg>Home</a>
+  <a href="#/search" data-r="search"><svg class="i"><use href="#i-search"/></svg>Search</a>
+  <a href="#/offices" data-r="offices"><svg class="i"><use href="#i-office"/></svg>Offices</a>
+  <a href="#/updates" data-r="updates"><svg class="i"><use href="#i-bell"/></svg>Updates</a>
+  <a href="#/profile" data-r="profile"><svg class="i"><use href="#i-user"/></svg>Profile<span class="dot" id="navDot" style="display:none"></span></a>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/leave-orders/supabase-sync.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   0. helpers
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clean = v => (v == null ? '' : String(v)).replace(/\s+/g, ' ').trim();
+const esc = s => clean(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = (n, cls) => `<svg class="i ${cls||''}"><use href="#i-${n}"/></svg>`;
+const key = s => clean(s).toLowerCase().replace(/\(lb\)/g, '').replace(/[^a-z0-9]+/g, '');
+function phon(s){
+  let k = key(s).replace(/[0-9]/g, '');
+  return k.replace(/zh/g,'l').replace(/th/g,'t').replace(/dh/g,'d').replace(/sh/g,'s').replace(/ch/g,'c')
+    .replace(/w/g,'v').replace(/y/g,'i').replace(/ee/g,'i').replace(/oo/g,'u').replace(/aa/g,'a')
+    .replace(/ph/g,'p').replace(/kh/g,'k').replace(/gh/g,'g').replace(/bh/g,'b')
+    .replace(/(.)\1+/g,'$1').replace(/ai/g,'a').replace(/ei/g,'e')
+    // common Tamil place-name spelling variants
+    .replace(/pudur|puthur|pudhur|putur/g,'putur').replace(/palaiyam|palayam|palaym/g,'palayam')
+    .replace(/pati$/,'pati').replace(/kovil|koil/g,'kovil').replace(/nur$|noor$/,'nur');
+}
+const fmtPin = p => p ? String(p).replace(/^(\d{3})(\d{3})$/, '$1 $2') : '—';
+const fmtDate = ms => ms ? new Date(+ms).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '';
+const fmtDT = ms => ms ? fmtDate(ms) + ', ' + new Date(+ms).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+const uid = p => p + '-' + Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+const typeLabel = { HO:'Head Post Office', SO:'Sub Post Office', BO:'Branch Post Office' };
+const KIND = {
+  office:   { t:'Post office village', d:'The village / area the post office is named after' },
+  fixed:    { t:'Fixed village', d:'Fixed village in the BO village sorting list' },
+  unfixed:  { t:'Unfixed village', d:'Unfixed village in the BO village sorting list' },
+  village:  { t:'Village', d:'Village in the sub division sorting list' },
+  delivery: { t:'Delivery area', d:'Delivery area in the SO delivery list' },
+  beat:     { t:'Postman beat area', d:'Delivery area of a postman beat' },
+  added:    { t:'Verified addition', d:'Added after verification by an administrator' },
+};
+let toastT;
+function toast(msg, kind){ const t=$('toast'); t.innerHTML=(kind==='ok'?ico('check'):kind==='err'?ico('alert'):'')+'<span>'+esc(msg)+'</span>'; t.className='toast show '+(kind||''); clearTimeout(toastT); toastT=setTimeout(()=>t.className='toast', 2800); }
+function copy(text, label){
+  const done = () => toast((label||'Copied') + ': ' + text, 'ok');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  function fallback(){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); done();}catch(_){toast('Copy failed', 'err');} ta.remove(); }
+}
+function friendly(e){
+  const m = String(e && e.message || e);
+  if (/app_locality/.test(m) && /(404|does not exist|schema cache|PGRST205|42P01)/i.test(m)) return 'Corrections are not switched on yet — the administrator needs to run migration_v28 in Supabase.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No internet connection. Please try again.';
+  return 'Something went wrong: ' + m.slice(0, 140);
+}
+const loaders = {};
+function loadScript(src){ return loaders[src] || (loaders[src] = new Promise((res, rej) => { const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>{ delete loaders[src]; rej(new Error('Could not load '+src)); }; document.head.appendChild(s); })); }
+
+/* =====================================================================
+   1. session (portal sign-in in this browser) — read only
+   ===================================================================== */
+const ME = (function(){
+  try{ const s = JSON.parse(localStorage.getItem('sdo_session')||'null'); if (!s || !s.username || !s.ts || Date.now()-s.ts > 7*864e5) return null; return s; }catch(_){ return null; }
+})();
+const IS_ADMIN = !!(ME && ['ADMIN','ASP','PA'].includes(String(ME.role||'').toUpperCase()));
+const ACTOR = ME ? (ME.displayName || ME.username) + ' (' + (ME.role||'') + ')' : '';
+
+/* =====================================================================
+   2. data model
+   ===================================================================== */
+let D = null;                     // bundled dataset
+const OFF = new Map();            // id -> office
+const KIDS = new Map();           // parent id -> [office]
+const PINS = new Map();           // pin -> [office]
+let LOCS = [];                    // [{n, k, p, w, m:[mapping], al:[]}]
+const LBK = new Map();            // key -> loc
+const OLOC = new Map();           // office id -> [{loc, m}]
+let RECORDS = [];                 // app_locality_records (published layer)
+let liveBeats = false, cloudOK = null, lastSync = 0;
+
+function officeKey(n){ return phon(clean(n).replace(/\(.*?\)/g,'').replace(/\b[HSB]\.?O\.?$/i,'')); }
+
+function indexData(){
+  OFF.clear(); KIDS.clear(); PINS.clear(); LBK.clear(); OLOC.clear();
+  for (const o of D.offices){
+    o.k = key(o.n); o.pk = officeKey(o.n); OFF.set(o.id, o);
+    if (o.pa){ if(!KIDS.has(o.pa)) KIDS.set(o.pa, []); KIDS.get(o.pa).push(o); }
+    if (o.p){ if(!PINS.has(o.p)) PINS.set(o.p, []); PINS.get(o.p).push(o); }
+  }
+  // bundle + published layer
+  const map = new Map();
+  for (const L of D.loc){
+    const l = { n:L.n, k:key(L.n), al:[], m:L.m.map(x => Object.assign({}, x)) };
+    map.set(l.k, l);
+  }
+  for (const r of RECORDS){
+    if (!r.active) continue;
+    let l = map.get(r.loc_key);
+    if (!l && (r.action === 'add' || r.action === 'alias')){ l = { n:r.locality, k:r.loc_key, al:[], m:[] }; map.set(l.k, l); }
+    if (!l) continue;
+    (r.aliases||[]).forEach(a => { a = clean(a); if (a && !l.al.includes(a)) l.al.push(a); });
+    if (r.category) l.cat = r.category;
+    if (r.remarks && r.action !== 'retire') l.rem = r.remarks;
+    if (r.action === 'add' && r.office_id && OFF.has(r.office_id)){
+      let m = l.m.find(x => x.o === r.office_id && !x.ret);
+      if (!m){ m = { o:r.office_id, k:'added', s:'APP', r:'Request '+(r.request_id||'') }; l.m.push(m); }
+      m.v = { by:r.verified_by, at:r.verified_at_ms };
+    } else if (r.action === 'verify' && r.office_id){
+      l.m.filter(x => x.o === r.office_id).forEach(m => m.v = { by:r.verified_by, at:r.verified_at_ms });
+    } else if (r.action === 'retire' && r.office_id){
+      l.m.filter(x => x.o === r.office_id).forEach(m => { m.ret = { by:r.verified_by, at:r.verified_at_ms, why:r.remarks }; delete m.v; });
+    }
+  }
+  LOCS = [...map.values()].filter(l => l.m.some(m => !m.ret));
+  for (const l of LOCS){
+    l.m = l.m.filter(m => OFF.has(m.o));
+    l.live = l.m.filter(m => !m.ret);
+    l.ph = phon(l.n);
+    l.ak = l.al.map(a => ({ k:key(a), p:phon(a) }));
+    l.w = clean(l.n).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    l.offices = [...new Set(l.live.map(m => m.o))];
+    l.pins = [...new Set(l.offices.map(id => OFF.get(id).p))];
+    LBK.set(l.k, l);
+    // one entry per locality per office: prefer the most specific link (beat / village) over the office's own name
+    const best = new Map(), rank = m => (m.v ? 0 : 10) + (m.k === 'office' ? 5 : 0);
+    for (const m of l.live){ const b = best.get(m.o); if (!b || rank(m) < rank(b)) best.set(m.o, m); }
+    for (const [oid, m] of best){ if(!OLOC.has(oid)) OLOC.set(oid, []); OLOC.get(oid).push({ loc:l, m }); }
+  }
+}
+
+/* Live postman-beat areas from /deliveryareas replace the bundled snapshot. */
+async function overlayLiveBeats(){
+  try{
+    const rows = await SB.select('app_delivery_beats', 'select=office_name,beat_no,areas&order=office_name,beat_no');
+    if (!rows || !rows.length) return;
+    const offByKey = new Map(); D.offices.filter(o => o.t !== 'BO').forEach(o => offByKey.set(officeKey(o.n), o));
+    const fresh = [];
+    for (const r of rows){
+      const o = offByKey.get(officeKey(r.office_name)); if (!o) continue;
+      (Array.isArray(r.areas) ? r.areas : []).forEach((a, i) => fresh.push({ name:clean(a), o:o.id, b:'Postman Beat '+r.beat_no, r:'Beat '+r.beat_no+', area '+(i+1) }));
+    }
+    if (!fresh.length) return;
+    // drop bundled DA links, add live ones
+    const byK = new Map(D.loc.map(L => [key(L.n), L]));
+    D.loc.forEach(L => { L.m = L.m.filter(m => m.s !== 'DA'); });
+    for (const f of fresh){
+      if (!f.name) continue;
+      const k = key(f.name); if (!k) continue;
+      let L = byK.get(k);
+      if (!L){ L = { n:niceName(f.name), m:[] }; byK.set(k, L); D.loc.push(L); }
+      if (!L.m.some(m => m.o === f.o && m.b === f.b)) L.m.push({ o:f.o, k:'beat', b:f.b, s:'DA', r:f.r });
+    }
+    D.loc = D.loc.filter(L => L.m.length);
+    D.sources.DA.note = 'Live from the Postman Beats & Delivery Areas register (/deliveryareas)';
+    liveBeats = true;
+  }catch(_){ /* keep the bundled snapshot */ }
+}
+function niceName(s){ s = clean(s); return (s === s.toUpperCase() || s === s.toLowerCase()) ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s.replace(/^[a-z]/, c => c.toUpperCase()); }
+
+async function loadData(force){
+  const CK = 'loc_data_v1', TK = 'loc_data_t';
+  let text = null;
+  try{
+    const res = await fetch('/leave-orders/locality-data.json' + (force ? '?t=' + Date.now() : ''), { cache: force ? 'reload' : 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    text = await res.text();
+    try{ localStorage.setItem(CK, text); localStorage.setItem(TK, String(Date.now())); }catch(_){}
+    lastSync = Date.now();
+  }catch(e){
+    text = localStorage.getItem(CK); lastSync = +localStorage.getItem(TK) || 0;
+    if (!text) throw e;
+  }
+  D = JSON.parse(text);
+  // published records + live beats (best effort, both optional)
+  const recP = SB.select('app_locality_records', 'select=*&order=verified_at_ms.asc').then(r => { RECORDS = r || []; cloudOK = true; try{ localStorage.setItem('loc_recs', JSON.stringify(RECORDS)); }catch(_){} })
+    .catch(e => { cloudOK = /app_locality/.test(String(e.message)) ? 'nosetup' : false; try{ RECORDS = JSON.parse(localStorage.getItem('loc_recs')||'[]'); }catch(_){ RECORDS = []; } });
+  await Promise.all([recP, overlayLiveBeats()]);
+  indexData();
+}
+
+/* =====================================================================
+   3. search
+   ===================================================================== */
+let FILTER = 'all';
+function scoreStr(k, p, q, pq){
+  if (!k) return 0;
+  if (k === q) return 100;
+  if (k.startsWith(q)) return 86 - Math.min(10, (k.length - q.length) / 3);
+  if (k.includes(q)) return 58 - Math.min(8, k.indexOf(q) / 3);
+  if (pq.length >= 4){
+    if (p === pq) return 47;
+    if (p.startsWith(pq)) return 40;
+    if (pq.length >= 5 && p.includes(pq)) return 30;
+  }
+  return 0;
+}
+function search(raw){
+  const q = key(raw); if (!q) return null;
+  const out = { q, pins:[], offices:[], locs:[] };
+  const digits = /^\d+$/.test(q);
+  if (digits){
+    if (FILTER === 'area' || FILTER === 'office') return out;
+    out.pins = [...PINS.keys()].filter(p => p.startsWith(q)).sort();
+    if (q.length === 6 && !PINS.has(q)) out.unknownPin = q;
+    return out;
+  }
+  const pq = phon(raw);
+  const words = clean(raw).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (FILTER !== 'area' && FILTER !== 'pin'){
+    for (const o of OFF.values()){
+      if (['HO','SO','BO'].includes(FILTER) && o.t !== FILTER) continue;
+      let s = scoreStr(o.k, o.pk, q, pq);
+      if (s){ out.offices.push({ o, s, sim: s < 50 && !o.k.includes(q) }); }
+    }
+    out.offices.sort((a,b) => b.s - a.s || ({HO:0,SO:1,BO:2}[a.o.t] - {HO:0,SO:1,BO:2}[b.o.t]) || a.o.n.localeCompare(b.o.n));
+  }
+  if (FILTER !== 'office' && FILTER !== 'pin'){
+    for (const l of LOCS){
+      let s = scoreStr(l.k, l.ph, q, pq);
+      if (s < 86 && words.length > 1 && words.every(w => l.w.some(x => x.startsWith(w)))) s = Math.max(s, 64);
+      else if (s < 58 && words.length === 1 && l.w.some(x => x.startsWith(q))) s = Math.max(s, 62);
+      let viaAlias = '';
+      for (const a of l.ak){ const sa = scoreStr(a.k, a.p, q, pq) - 2; if (sa > s){ s = sa; viaAlias = l.al[l.ak.indexOf(a)]; } }
+      if (!s) continue;
+      if (['HO','SO','BO'].includes(FILTER) && !l.live.some(m => OFF.get(m.o).t === FILTER)) continue;
+      out.locs.push({ l, s, sim: s < 50 && !l.k.includes(q) && !viaAlias, alias: viaAlias });
+    }
+    out.locs.sort((a,b) => b.s - a.s || a.l.n.length - b.l.n.length || a.l.n.localeCompare(b.l.n));
+  }
+  return out;
+}
+function hl(text, raw){
+  const t = esc(text); const q = clean(raw); if (!q || q.length < 2) return t;
+  const parts = q.split(/\s+/).filter(w => w.length > 1).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!parts.length) return t;
+  try{ return t.replace(new RegExp('(' + parts.join('|') + ')', 'ig'), '<mark>$1</mark>'); }catch(_){ return t; }
+}
+function statusBadge(m){
+  if (m.ret) return `<span class="b nd">Inactive</span>`;
+  if (m.v) return `<span class="b ok">${ico('check')}Verified</span>`;
+  return `<span class="b off">${ico('log')}Official list</span>`;
+}
+function typeBadge(t){ return `<span class="b ${t.toLowerCase()}">${t}</span>`; }
+
+let LIMIT = 30;
+function renderResults(){
+  const raw = $('q').value;
+  $('qClear').classList.toggle('show', !!raw);
+  const box = $('results'), home = $('homeBody');
+  const r = search(raw);
+  if (!r){ box.innerHTML = ''; home.style.display = ''; return; }
+  home.style.display = 'none';
+  let html = '';
+  const total = r.pins.length + r.offices.length + r.locs.length;
+  if (r.pins.length){
+    html += `<div class="rgroup"><h3>PIN Codes</h3><div class="rlist">` + r.pins.slice(0, 12).map(p => {
+      const offs = PINS.get(p) || []; const main = offs.find(o => o.t !== 'BO') || offs[0];
+      const nLoc = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0);
+      return `<a class="ritem" href="#/pin/${p}"><span class="ric qi r">${ico('hash')}</span><span class="rmain"><span class="rt">${esc(main ? main.n : '')}${offs.length>1?` <span class="b so">+${offs.length-1} offices</span>`:''}</span><span class="rs">${offs.filter(o=>o.t!=='BO').map(o=>esc(o.n)).join(' · ') || 'Branch offices'} — <b>${nLoc}</b> mapped localities</span></span><span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(p)}</span></span></a>`;
+    }).join('') + `</div></div>`;
+  }
+  if (r.unknownPin){
+    html += `<div class="alert bad" style="margin-top:16px">${ico('alert')}<div><b>${fmtPin(r.unknownPin)}</b> is not a PIN Code of any Post Office in Karur Postal Division.</div></div>`;
+  }
+  if (r.offices.length){
+    const show = r.offices.slice(0, r.locs.length ? 5 : LIMIT);
+    html += `<div class="rgroup"><h3>Post Offices · ${r.offices.length}</h3><div class="rlist">` + show.map(({o, sim}) => officeItem(o, raw, sim)).join('') + `</div></div>`;
+  }
+  if (r.locs.length){
+    const multi = r.locs.filter(x => x.l.offices.length > 1).length;
+    html += `<div class="rgroup"><h3>Localities &amp; Areas · ${r.locs.length}${multi?` <span class="b warn" style="margin-left:6px">${multi} with multiple offices</span>`:''}</h3><div class="rlist">` +
+      r.locs.slice(0, LIMIT).map(x => locItem(x, raw)).join('') + `</div>` +
+      (r.locs.length > LIMIT ? `<button class="more" id="moreBtn">Show ${Math.min(30, r.locs.length - LIMIT)} more of ${r.locs.length - LIMIT}</button>` : '') + `</div>`;
+  }
+  if (!total || (!r.pins.length && !r.offices.length && !r.locs.length && !r.unknownPin)){
+    html = emptyResult(raw);
+  }
+  const top = `<div class="res-meta"><span>${total ? `<b>${total}</b> result${total>1?'s':''} for “${esc(raw)}”` : ''}</span>${FILTER!=='all'?`<button class="btn ghost" id="clrFilter" style="height:30px">Clear filter</button>`:''}</div>`;
+  box.innerHTML = top + html;
+  const mb = $('moreBtn'); if (mb) mb.onclick = () => { LIMIT += 30; renderResults(); };
+  const cf = $('clrFilter'); if (cf) cf.onclick = () => setFilter('all');
+}
+function emptyResult(raw){
+  return `<div class="card" style="margin-top:16px"><div class="empty"><div class="em-ic">${ico('search')}</div><b>No verified postal mapping found for this search.</b><div>Check the spelling, try part of the name, or tell us about it.</div>
+    <div class="actions" style="justify-content:center;padding:16px 0 0">
+      <a class="btn pri" href="#/report?kind=new&loc=${encodeURIComponent(clean(raw))}">${ico('plus')}Suggest a New Locality</a>
+      <a class="btn" href="#/report?kind=missing&loc=${encodeURIComponent(clean(raw))}">${ico('flag')}Report Missing Area</a>
+      <a class="btn" href="#/report?kind=correction&loc=${encodeURIComponent(clean(raw))}">${ico('log')}Submit Correction</a>
+    </div></div></div>`;
+}
+function officeItem(o, raw, sim){
+  const par = o.pa && OFF.get(o.pa);
+  const n = (OLOC.get(o.id)||[]).length;
+  const ic = o.t === 'HO' ? 'r' : o.t === 'SO' ? 'n' : 'g';
+  return `<a class="ritem" href="#/office/${encodeURIComponent(o.id)}"><span class="ric qi ${ic}">${ico('office')}</span><span class="rmain"><span class="rt">${raw?hl(o.n, raw):esc(o.n)} ${typeBadge(o.t)}${o.dl==='ND'?'<span class="b nd">Non-delivery</span>':''}${sim?'<span class="b sim">Similar spelling</span>':''}</span><span class="rs">${par?`A/w <b>${esc(par.n)}</b> · `:''}${esc(o.sd)} Sub Division${n?` · ${n} localities`:''}</span></span><span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(o.p)}</span></span></a>`;
+}
+function locItem({l, sim, alias}, raw){
+  const live = l.live; const offs = l.offices.map(id => OFF.get(id));
+  const multi = offs.length > 1;
+  const pinConf = l.pins.length > 1;
+  const first = offs[0];
+  const verified = live.some(m => m.v);
+  let sub;
+  if (!multi){
+    const m = live[0]; const par = first.pa && OFF.get(first.pa);
+    sub = `<span class="rs"><b>${esc(first.n)}</b>${first.t==='BO'&&par?` · a/w ${esc(par.n)}`:''} · ${esc((KIND[m.k]||{}).t||'')}${m.b?` · ${esc(m.b)}`:''}</span>`;
+  } else {
+    sub = offs.slice(0, 3).map(o => `<span class="mrow"><span class="pin">${fmtPin(o.p)}</span>${esc(o.n)}</span>`).join('') + (offs.length > 3 ? `<span class="rs">+ ${offs.length-3} more offices</span>` : '');
+  }
+  return `<a class="ritem" href="#/loc/${encodeURIComponent(l.k)}"><span class="ric qi ${multi?'o':'n'}">${ico(multi?'layers':'pin')}</span><span class="rmain"><span class="rt">${raw?hl(l.n, raw):esc(l.n)}${verified?`<span class="b ok">${ico('check')}Verified</span>`:''}${multi?`<span class="b ${pinConf?'bad':'warn'}">${pinConf?l.pins.length+' PIN Codes':offs.length+' offices'}</span>`:''}${sim?'<span class="b sim">Similar spelling</span>':''}${alias?`<span class="b sim">Also known as ${esc(alias)}</span>`:''}</span>${sub}</span>${!multi?`<span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(first.p)}</span></span>`:''}</a>`;
+}
+
+/* =====================================================================
+   4. views
+   ===================================================================== */
+function crumb(items){ return `<div class="crumb">${items.map((x,i) => (i?ico('chev','sm'):'') + (x[1] ? `<a href="${x[1]}">${esc(x[0])}</a>` : `<span>${esc(x[0])}</span>`)).join('')}</div>`; }
+function srcLine(m){
+  const ids = String(m.s||'').split(',');
+  const names = ids.map(id => id === 'APP' ? 'Verified submission in this directory' : (D.sources[id] ? D.sources[id].name : id));
+  return `${ico('log','sm')}<span><b>Source:</b> ${names.map(esc).join('; ')}${m.r?` <span class="muted">(${esc(m.r)})</span>`:''}${m.sp?` · <span style="color:var(--bad)">the list shows PIN ${fmtPin(m.sp)}, the office master shows ${fmtPin(OFF.get(m.o).p)}</span>`:''}</span>`;
+}
+
+function renderLoc(k){
+  const l = LBK.get(k);
+  const body = $('locBody');
+  if (!l){ body.innerHTML = `<div class="page-head">${crumb([['Home','#/'],['Locality']])}</div>` + emptyResult(''); return; }
+  const offs = l.offices.map(id => OFF.get(id));
+  const multi = offs.length > 1, pinConf = l.pins.length > 1;
+  let h = `<div class="page-head">${crumb([['Home','#/'],['Search','#/search'],[l.n]])}<h1>${esc(l.n)}</h1>
+    <p>${multi ? `Mapped to <b>${offs.length} post offices</b>${pinConf?` with <b>${l.pins.length} different PIN Codes</b>`:''}` : `Locality information · Karur Postal Division`}${l.al.length?` · Also known as ${l.al.map(esc).join(', ')}`:''}</p></div>`;
+  if (multi) h += `<div class="alert warn" style="margin:10px 0 16px">${ico('alert')}<div><b>WARNING: Multiple or conflicting postal mappings exist.</b> Please verify with the concerned Post Office before sorting. Use the street, landmark or the other details in the address to choose the right office below.</div></div>`;
+  // group mappings by office
+  const groups = new Map();
+  l.live.forEach(m => { if (!groups.has(m.o)) groups.set(m.o, []); groups.get(m.o).push(m); });
+  [...groups.entries()].sort((a,b) => (b[1].some(m=>m.v)?1:0) - (a[1].some(m=>m.v)?1:0)).forEach(([oid, ms]) => { h += mappingCard(l, OFF.get(oid), ms, multi); });
+  const retired = l.m.filter(m => m.ret);
+  if (retired.length) h += `<div class="alert info" style="margin-top:14px">${ico('info')}<div>${retired.map(m => `No longer mapped to <b>${esc(OFF.get(m.o).n)}</b> (retired ${fmtDate(m.ret.at)}${m.ret.why?': '+esc(m.ret.why):''}).`).join('<br>')}</div></div>`;
+  h += `<div class="card pad" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font:800 15px/1.3 var(--font-h)">Is something wrong or missing?</b><div class="muted" style="font-size:13px">Send a correction. An administrator verifies it before the directory changes.</div></div><a class="btn pri" href="#/report?kind=correction&loc=${encodeURIComponent(l.n)}&o=${encodeURIComponent(offs[0].id)}">${ico('flag')}Report Incorrect Information</a></div>`;
+  body.innerHTML = h;
+  bindCardActions(body);
+}
+function mappingCard(l, o, ms, multi){
+  const par = o.pa && OFF.get(o.pa);
+  const ho = o.t === 'BO' ? (par && par.pa && OFF.get(par.pa)) : (o.t === 'SO' ? par : null);
+  const verified = ms.find(m => m.v);
+  const kinds = [...new Set(ms.map(m => (KIND[m.k]||{}).t).filter(Boolean))].join(', ');
+  const beats = [...new Set(ms.map(m => m.b).filter(Boolean))].join(', ');
+  const lb = ms.some(m => m.lb);
+  const fromSorting = ms.some(m => /VS|AV/.test(m.s));
+  const deliveryOffice = o.dl === 'ND' ? `${esc(o.n)} <span class="b nd">Non-delivery</span>` : `<a href="#/office/${encodeURIComponent(o.id)}">${esc(o.n)}</a>`;
+  let guide;
+  if (multi){
+    guide = `<div class="guide caution"><h4>${ico('alert','sm')}Sorting guidance</h4><p>This name is also mapped to other offices. Confirm the street / landmark in the address before sorting to <b>${esc(o.n)}</b> (PIN <b>${fmtPin(o.p)}</b>).</p></div>`;
+  } else if (o.t === 'BO'){
+    guide = `<div class="guide"><h4>${ico('mail','sm')}Sorting guidance</h4><p>${fromSorting?'As per the village sorting list, ':'Based on the recorded mapping, '}refer this article to <b>${esc(o.n)}</b>${par?`, in account with <b>${esc(par.n)}</b>`:''} — PIN <b>${fmtPin(o.p)}</b>.</p></div>`;
+  } else {
+    guide = `<div class="guide"><h4>${ico('mail','sm')}Sorting guidance</h4><p>Based on the recorded delivery area, refer this article to the delivery channel of <b>${esc(o.n)}</b>${beats?` (${esc(beats)})`:''} — PIN <b>${fmtPin(o.p)}</b>.</p></div>`;
+  }
+  const shareTxt = `${l.n}\nPIN Code: ${o.p}\nPost Office: ${o.n} (${o.t})${par?`\nAccount Office: ${par.n}`:''}\nKarur Postal Division, Tamil Nadu Circle`;
+  return `<article class="mcard">
+    <div class="mhead"><div class="pinbox"><small>PIN CODE</small><b>${fmtPin(o.p)}</b></div>
+      <div class="mo"><div class="on">${esc(o.n)}</div><div class="ol">${typeBadge(o.t)}${verified?`<span class="b ok">${ico('check')}Verified</span>`:`<span class="b off">${ico('log')}Official list</span>`}${multi?'<span class="b warn">One of several</span>':''}${lb?'<span class="b so">Letter box</span>':''}</div></div></div>
+    <dl class="kv">
+      <div><dt>Locality / Area</dt><dd>${esc(l.n)}</dd></div>
+      <div><dt>Office Type</dt><dd>${typeLabel[o.t]} (${o.t})</dd></div>
+      <div><dt>Parent / Account Office</dt><dd>${par?`<a href="#/office/${encodeURIComponent(par.id)}">${esc(par.n)}</a>`:'—'}</dd></div>
+      <div><dt>Delivery Office</dt><dd>${deliveryOffice}</dd></div>
+      ${ho && ho !== par ? `<div><dt>Head Office</dt><dd><a href="#/office/${encodeURIComponent(ho.id)}">${esc(ho.n)}</a></dd></div>` : ''}
+      <div><dt>Mapping</dt><dd>${esc(kinds)}${beats?` · ${esc(beats)}`:''}</dd></div>
+      <div><dt>Postal Division</dt><dd>Karur · ${esc(o.sd)} Sub Dn</dd></div>
+      <div><dt>Postal Circle</dt><dd>Tamil Nadu</dd></div>
+      <div><dt>Revenue District / Taluk</dt><dd>${esc(o.d||'—')}${o.tk?' / '+esc(o.tk):''}</dd></div>
+      <div><dt>Verification Status</dt><dd>${verified?`<span style="color:var(--ok)">VERIFIED</span>`:`<span style="color:var(--blue)">OFFICIAL LIST</span> <span class="muted" style="font-weight:600">· pending field verification</span>`}</dd></div>
+      <div><dt>Last Verified</dt><dd>${verified?`${fmtDate(verified.v.at)} · ${esc(verified.v.by)}`:'—'}</dd></div>
+      ${l.al.length?`<div><dt>Additional Names</dt><dd>${l.al.map(esc).join(', ')}</dd></div>`:''}
+      ${l.cat?`<div><dt>Category</dt><dd>${esc(l.cat)}</dd></div>`:''}
+      ${l.rem || ms.some(m=>m.x)?`<div><dt>Remarks</dt><dd>${esc(l.rem || ms.map(m=>m.x).filter(Boolean).join('; '))}</dd></div>`:''}
+    </dl>
+    ${guide}
+    <div class="actions">
+      <button class="btn" data-copy="${esc(o.p)}" data-label="PIN Code copied">${ico('copy')}Copy PIN</button>
+      <button class="btn" data-copy="${esc(o.n)}" data-label="Office copied">${ico('copy')}Copy Office</button>
+      <button class="btn" data-share="${esc(shareTxt)}" data-url="#/loc/${encodeURIComponent(l.k)}">${ico('share')}Share</button>
+      <a class="btn badb" href="#/report?kind=correction&loc=${encodeURIComponent(l.n)}&o=${encodeURIComponent(o.id)}">${ico('flag')}Report incorrect</a>
+    </div>
+    ${ms.map(m => `<div class="src">${srcLine(m)}</div>`).join('')}
+  </article>`;
+}
+function bindCardActions(root){
+  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy, b.dataset.label));
+  root.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
+    const url = location.origin + '/locality' + b.dataset.url;
+    const text = b.dataset.share;
+    if (navigator.share){ try{ await navigator.share({ title:'Karur Postal PIN Code Directory', text, url }); return; }catch(e){ if (e && e.name === 'AbortError') return; } }
+    copy(text + '\n' + url, 'Details copied');
+  });
+}
+
+function renderOffice(id){
+  const o = OFF.get(id); const body = $('officeBody');
+  if (!o){ body.innerHTML = `<div class="page-head">${crumb([['Home','#/'],['Offices','#/offices']])}<h1>Office not found</h1></div>`; return; }
+  const par = o.pa && OFF.get(o.pa); const gpar = par && par.pa && OFF.get(par.pa);
+  const kids = (KIDS.get(o.id)||[]).slice().sort((a,b) => a.t.localeCompare(b.t) || a.n.localeCompare(b.n));
+  const locs = (OLOC.get(o.id)||[]).slice();
+  const samePin = (PINS.get(o.p)||[]).filter(x => x.id !== o.id);
+  let h = `<div class="page-head">${crumb([['Home','#/'],['Post Offices','#/offices'],[o.n]])}</div>
+  <div class="ohero">
+    <div class="top"><span class="tic ${o.t.toLowerCase()}">${ico('office')}</span><div style="flex:1;min-width:0"><h1>${esc(o.n)}</h1><div class="ol" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${typeBadge(o.t)}<span class="b ok">Active</span><span class="b ${o.dl==='ND'?'nd':'so'}">${o.dl==='ND'?'Non-delivery':'Delivery'} office</span>${o.pv?`<span class="b warn">Formerly ${esc(o.pv)}</span>`:''}</div></div>
+      <div class="pinbox" style="padding:12px 14px;border-radius:16px;background:linear-gradient(160deg,#fff5f6,#fff);border:1.5px solid #f6c9d1;text-align:center"><small style="display:block;font:800 10px/1 var(--font);letter-spacing:1.6px;color:var(--red-d);opacity:.75;margin-bottom:6px">PIN CODE</small><b class="pin" style="font-size:24px">${fmtPin(o.p)}</b></div></div>
+    <dl class="kv">
+      <div><dt>Office Type</dt><dd>${typeLabel[o.t]}</dd></div>
+      <div><dt>Account Office</dt><dd>${par?`<a href="#/office/${encodeURIComponent(par.id)}">${esc(par.n)}</a>`:'Karur Division'}</dd></div>
+      ${gpar?`<div><dt>Head Office</dt><dd><a href="#/office/${encodeURIComponent(gpar.id)}">${esc(gpar.n)}</a></dd></div>`:''}
+      <div><dt>Sub Division</dt><dd>${esc(o.sd)}</dd></div>
+      <div><dt>Revenue District</dt><dd>${esc(o.d||'—')}</dd></div>
+      <div><dt>Taluk</dt><dd>${esc(o.tk||'—')}</dd></div>
+      <div><dt>Facility ID</dt><dd style="font-family:var(--font-m);font-size:13px">${esc(/^SD/.test(o.id)?o.id.slice(2):o.id)}</dd></div>
+      ${o.ad?`<div style="grid-column:1/-1"><dt>Address</dt><dd>${esc(o.ad)}</dd></div>`:''}
+    </dl>
+    <div class="actions" style="padding-top:16px">
+      <button class="btn" data-copy="${esc(o.p)}" data-label="PIN Code copied">${ico('copy')}Copy PIN</button>
+      <button class="btn" data-copy="${esc(o.n)}" data-label="Office copied">${ico('copy')}Copy Name</button>
+      ${o.ph?`<a class="btn" href="tel:${o.ph.replace(/\s/g,'')}">${ico('phone')}${esc(o.ph)}</a>`:''}
+      ${o.la?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${o.la},${o.lo}">${ico('map')}Map</a>`:''}
+      <button class="btn" data-share="${esc(o.n+'\nPIN Code: '+o.p+(par?'\nAccount Office: '+par.n:'')+'\nKarur Postal Division')}" data-url="#/office/${encodeURIComponent(o.id)}">${ico('share')}Share</button>
+    </div>
+  </div>`;
+  if (kids.length || samePin.length){
+    h += `<div class="grid ${kids.length && samePin.length?'g2':''}" style="margin-top:16px">`;
+    if (kids.length) h += `<div class="card"><div class="sec-h" style="padding:16px 18px 0;margin:0"><h2>${o.t==='HO'?'Offices under this H.O':'Branch Offices'} · ${kids.length}</h2></div><div class="tree">${kids.map(k => `<a href="#/office/${encodeURIComponent(k.id)}">${typeBadge(k.t)}<span>${esc(k.n)}</span><span class="pin">${fmtPin(k.p)}</span></a>`).join('')}</div></div>`;
+    if (samePin.length) h += `<div class="card"><div class="sec-h" style="padding:16px 18px 0;margin:0"><h2>Also PIN ${fmtPin(o.p)} · ${samePin.length}</h2></div><div class="tree">${samePin.slice(0, 40).map(k => `<a href="#/office/${encodeURIComponent(k.id)}">${typeBadge(k.t)}<span>${esc(k.n)}</span></a>`).join('')}</div></div>`;
+    h += `</div>`;
+  }
+  h += `<div class="section"><div class="sec-h"><h2>Localities served · ${locs.length}</h2><span class="aside">${locs.filter(x=>x.m.v).length} verified</span></div>`;
+  if (!locs.length){
+    h += `<div class="card"><div class="empty"><div class="em-ic">${ico('pin')}</div><b>No localities recorded yet</b><div>The supplied lists do not name any area for this office.</div><div class="actions" style="justify-content:center;padding:14px 0 0"><a class="btn pri" href="#/report?kind=new&o=${encodeURIComponent(o.id)}">${ico('plus')}Add a locality</a></div></div></div>`;
+  } else {
+    const kinds = [...new Set(locs.map(x => x.m.k))];
+    const beats = [...new Set(locs.map(x => x.m.b).filter(Boolean))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+    h += `<div class="toolbar"><label class="mini-search"><svg class="i sm"><use href="#i-search"/></svg><input id="olq" placeholder="Filter ${locs.length} localities" /></label>
+      <button class="btn" id="oXls">${ico('down')}Excel</button><button class="btn" id="oPdf">${ico('down')}PDF</button><a class="btn" href="#/report?kind=new&o=${encodeURIComponent(o.id)}">${ico('plus')}Add</a></div>
+      ${beats.length>1||kinds.length>1?`<div class="seg" id="olseg" style="margin-bottom:12px"><button class="on" data-v="">All</button>${(beats.length>1?beats:kinds.map(k=>'k:'+k)).map(b => `<button data-v="${esc(b)}">${esc(b.startsWith('k:')?KIND[b.slice(2)].t:b)}</button>`).join('')}</div>`:''}
+      <div class="lgrid" id="olist"></div>`;
+  }
+  h += `</div>`;
+  body.innerHTML = h;
+  bindCardActions(body);
+  if (!locs.length) return;
+  locs.sort((a,b) => (a.m.b||'').localeCompare(b.m.b||'', undefined, {numeric:true}) || a.loc.n.localeCompare(b.loc.n));
+  let seg = '';
+  const draw = () => {
+    const q = key($('olq').value);
+    const rows = locs.filter(x => (!q || x.loc.k.includes(q)) && (!seg || (seg.startsWith('k:') ? x.m.k === seg.slice(2) : x.m.b === seg)));
+    $('olist').innerHTML = rows.map(x => `<a class="lpill" href="#/loc/${encodeURIComponent(x.loc.k)}"><span>${esc(x.loc.n)}${x.loc.offices.length>1?' <span class="b warn" title="Also mapped elsewhere">+'+(x.loc.offices.length-1)+'</span>':''}${x.m.v?' <span class="b ok">'+ico('check')+'</span>':''}</span><small>${esc(x.m.b ? x.m.b.replace('Postman ','') : (KIND[x.m.k]||{}).t)}</small></a>`).join('') || `<div class="muted">No match.</div>`;
+  };
+  $('olq').oninput = draw;
+  const sg = $('olseg'); if (sg) sg.onclick = e => { const b = e.target.closest('button'); if (!b) return; sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); seg = b.dataset.v; draw(); };
+  draw();
+  $('oXls').onclick = () => exportOfficeXlsx(o, locs);
+  $('oPdf').onclick = () => exportOfficePdf(o, locs);
+}
+
+function renderPin(p){
+  const offs = (PINS.get(p)||[]).slice().sort((a,b) => ({HO:0,SO:1,BO:2}[a.t] - {HO:0,SO:1,BO:2}[b.t]) || a.n.localeCompare(b.n));
+  const body = $('pinBody');
+  if (!offs.length){ body.innerHTML = `<div class="page-head">${crumb([['Home','#/'],['PIN Codes','#/pins'],[fmtPin(p)]])}</div><div class="alert bad">${ico('alert')}<div><b>${fmtPin(p)}</b> is not a PIN Code of any Post Office in Karur Postal Division.</div></div>`; return; }
+  const total = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0);
+  const sd = [...new Set(offs.map(o => o.sd))].join(', ');
+  let h = `<div class="page-head">${crumb([['Home','#/'],['PIN Codes','#/pins'],[fmtPin(p)]])}</div>
+  <div class="ohero"><div class="top"><span class="tic ho">${ico('hash')}</span><div style="flex:1;min-width:0"><div class="muted" style="font:800 11px/1 var(--font);letter-spacing:1.6px">PIN CODE</div><h1 class="pin" style="font-size:clamp(30px,7vw,42px);margin-top:6px">${fmtPin(p)}</h1></div>
+    <button class="btn" data-copy="${p}" data-label="PIN Code copied">${ico('copy')}Copy</button></div>
+    <dl class="kv"><div><dt>Post Offices</dt><dd>${offs.length} (${['HO','SO','BO'].map(t => { const n = offs.filter(o=>o.t===t).length; return n?n+' '+t:''; }).filter(Boolean).join(', ')})</dd></div><div><dt>Mapped Localities</dt><dd>${total}</dd></div><div><dt>Sub Division</dt><dd>${esc(sd)}</dd></div><div><dt>Division / Circle</dt><dd>Karur · Tamil Nadu</dd></div></dl></div>
+  ${offs.length>1?`<div class="alert info" style="margin-top:14px">${ico('info')}<div>This PIN Code is shared by <b>${offs.length} post offices</b>. Use the locality to find the office that delivers it.</div></div>`:''}
+  <div class="section"><div class="sec-h"><h2>Post offices with this PIN</h2></div><div class="rlist">${offs.map(o => officeItem(o)).join('')}</div></div>`;
+  body.innerHTML = h; bindCardActions(body);
+}
+
+/* ---------- offices + pins directories ---------- */
+let offT = '', offSd = '';
+function renderOffices(){
+  const q = key($('offQ').value);
+  const rows = D.offices.map(o => OFF.get(o.id)).filter(o => (!offT || o.t === offT) && (!offSd || o.sd === offSd) && (!q || o.k.includes(q) || o.p.startsWith(q) || o.pk.includes(phon($("offQ").value))));
+  $('offCount').textContent = `${rows.length} of ${OFF.size} post offices · Karur Postal Division`;
+  $('offList').innerHTML = rows.slice(0, 400).map(o => officeItem(o, $('offQ').value)).join('') || `<div class="card"><div class="empty"><b>No office matches</b></div></div>`;
+}
+function renderPins(){
+  const q = $('pinQ').value.replace(/\D/g, '');
+  const pins = [...PINS.keys()].filter(p => !q || p.startsWith(q)).sort();
+  $('pinCount').textContent = `${PINS.size} PIN Codes in Karur Postal Division`;
+  $('pinList').innerHTML = pins.map(p => {
+    const offs = PINS.get(p); const main = offs.filter(o => o.t !== 'BO');
+    const nLoc = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0);
+    return `<a class="ritem" href="#/pin/${p}"><span class="rpin" style="text-align:left;min-width:96px"><span class="pin">${fmtPin(p)}</span></span><span class="rmain"><span class="rt">${main.map(o=>esc(o.n)).join(' · ') || esc(offs[0].n)}</span><span class="rs">${offs.length} office${offs.length>1?'s':''} · ${offs.filter(o=>o.t==='BO').length} BO · ${nLoc} localities · ${esc(offs[0].sd)}</span></span>${ico('chev')}</a>`;
+  }).join('');
+}
+
+/* ---------- home stats ---------- */
+function renderHome(){
+  const offs = [...OFF.values()];
+  const allMaps = LOCS.reduce((a,l) => a + l.live.length, 0);
+  const ver = LOCS.reduce((a,l) => a + l.live.filter(m => m.v).length, 0);
+  const multi = LOCS.filter(l => l.offices.length > 1).length;
+  const recent = RECORDS.filter(r => r.verified_at_ms > Date.now() - 30*864e5).length;
+  const S = (k, v, s, cls) => `<div class="stat ${cls||''}"><div class="k">${k}</div><div class="v">${Number(v).toLocaleString('en-IN')}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  $('stats').innerHTML =
+    S('Post Offices', offs.length, 'All types', '') + S('Head Offices', offs.filter(o=>o.t==='HO').length, 'HO', 'red') +
+    S('Sub Offices', offs.filter(o=>o.t==='SO').length, 'SO', '') + S('Branch Offices', offs.filter(o=>o.t==='BO').length, 'BO', '') +
+    S('PIN Codes', PINS.size, 'In the division', '') + S('Mapped Localities', LOCS.length, allMaps.toLocaleString('en-IN')+' office links', 'ok') +
+    S('Pending Verification', allMaps - ver, 'From official lists', 'warn') + S('Recently Updated', recent, 'Last 30 days', '');
+  const pv = allMaps ? ver / allMaps * 100 : 0, pm = allMaps ? LOCS.filter(l=>l.offices.length>1).reduce((a,l)=>a+l.live.length,0) / allMaps * 100 : 0;
+  $('accuracyCard').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="font:800 15px/1.3 var(--font-h)">Accuracy control</b><span class="muted" style="font-size:12.5px">Data as of ${fmtDate(Date.parse(D.generated))}${liveBeats?' · beat areas live':''}</span></div>
+    <div class="meter"><i style="width:${pv}%;background:var(--ok)"></i><i style="width:${Math.max(0,100-pv-pm)}%;background:#93b4f5"></i><i style="width:${pm}%;background:#f5b14c"></i></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font:600 12.5px/1.4 var(--font);color:var(--muted)">
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--ok);margin-right:6px"></i><b style="color:var(--ink)">${ver.toLocaleString('en-IN')}</b> verified</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#93b4f5;margin-right:6px"></i><b style="color:var(--ink)">${(allMaps-ver).toLocaleString('en-IN')}</b> from official lists, awaiting field verification</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#f5b14c;margin-right:6px"></i><b style="color:var(--ink)">${multi}</b> names mapped to more than one office</span></div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Every mapping comes from an official list (village sorting lists, delivery-area registers, office master) and shows its source. Nothing is assumed from spelling or distance.</p>`;
+  const sc = $('syncChip'); sc.classList.toggle('off', !navigator.onLine);
+  sc.lastElementChild.textContent = navigator.onLine ? (lastSync ? 'Synced ' + fmtDT(lastSync) : 'Online') : 'Offline · saved ' + fmtDT(lastSync);
+  const recs = RECORDS.slice().sort((a,b) => b.verified_at_ms - a.verified_at_ms).slice(0, 5);
+  $('activitySec').style.display = recs.length ? '' : 'none';
+  $('activity').innerHTML = recs.map(recordItem).join('');
+}
+function recordItem(r){
+  const o = OFF.get(r.office_id);
+  const verb = { verify:'Verified', add:'Added', retire:'Retired mapping', alias:'New alternative name' }[r.action] || r.action;
+  const ic = { verify:'check', add:'plus', retire:'x', alias:'log' }[r.action] || 'log';
+  return `<a class="ritem" href="#/loc/${encodeURIComponent(r.loc_key)}"><span class="ric qi ${r.action==='retire'?'o':'n'}">${ico(ic)}</span><span class="rmain"><span class="rt">${esc(r.locality)}</span><span class="rs">${verb}${o?` · <b>${esc(o.n)}</b> · ${fmtPin(o.p)}`:''}${(r.aliases||[]).length?' · '+r.aliases.map(esc).join(', '):''} · ${fmtDate(r.verified_at_ms)}</span></span>${ico('chev')}</a>`;
+}
+
+/* =====================================================================
+   5. report / submit
+   ===================================================================== */
+let repKind = 'correction'; const picked = { cur:null, new:null, mine:null };
+function setRepKind(k){
+  repKind = k;
+  $('repKind').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
+  $('repTitle').textContent = { correction:'Report Incorrect Information', new:'Suggest a New Locality', missing:'Report a Missing Area', alias:'Add an Alternative Name' }[k];
+  $('fCur').style.display = (k === 'correction' || k === 'alias') ? '' : 'none';
+  $('fNew').style.display = k === 'alias' ? 'none' : '';
+  $('fCat').style.display = k === 'alias' || k === 'correction' ? 'none' : '';
+  $('lblNew').textContent = k === 'correction' ? 'Correct Post Office' : 'Post Office that delivers it';
+}
+function pickerInit(el){
+  const which = el.dataset.pick, inp = el.querySelector('input'), drop = el.querySelector('.drop');
+  let items = [], act = -1;
+  const draw = () => {
+    const q = key(inp.value), pq = phon(inp.value);
+    items = [...OFF.values()].filter(o => !q || o.k.includes(q) || o.p.startsWith(q) || (pq.length > 3 && o.pk.includes(pq))).slice(0, 40);
+    act = -1;
+    drop.innerHTML = items.map((o,i) => `<button type="button" data-i="${i}">${typeBadge(o.t)}<span>${esc(o.n)}</span><span class="pin">${fmtPin(o.p)}</span></button>`).join('') || `<div style="padding:14px" class="muted">No office found</div>`;
+    drop.classList.add('show');
+  };
+  inp.addEventListener('focus', draw); inp.addEventListener('input', () => { picked[which] = null; draw(); hintFor(which); });
+  inp.addEventListener('keydown', e => {
+    if (!drop.classList.contains('show')) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); act = Math.max(0, Math.min(items.length-1, act + (e.key==='ArrowDown'?1:-1))); drop.querySelectorAll('button').forEach((b,i) => b.classList.toggle('act', i===act)); }
+    else if (e.key === 'Enter' && act >= 0){ e.preventDefault(); choose(items[act]); }
+    else if (e.key === 'Escape') drop.classList.remove('show');
+  });
+  drop.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b){ e.preventDefault(); choose(items[+b.dataset.i]); } });
+  inp.addEventListener('blur', () => setTimeout(() => drop.classList.remove('show'), 120));
+  function choose(o){ picked[which] = o; inp.value = o.n; drop.classList.remove('show'); hintFor(which); }
+  el._set = o => { picked[which] = o; inp.value = o ? o.n : ''; hintFor(which); };
+}
+function hintFor(which){
+  if (which === 'cur'){ const o = picked.cur; $('rCurHint').innerHTML = o ? `PIN <b class="pin" style="font-size:13px">${fmtPin(o.p)}</b> · ${typeLabel[o.t]}` : ''; }
+  if (which === 'new'){ const o = picked.new; $('rNewHint').innerHTML = o ? `PIN Code <b class="pin" style="font-size:13px">${fmtPin(o.p)}</b> · ${typeLabel[o.t]}${o.pa&&OFF.get(o.pa)?' · a/w '+esc(OFF.get(o.pa).n):''}` : 'The PIN Code is taken from the office you choose.'; }
+}
+function openReport(params){
+  setRepKind(params.get('kind') || 'correction');
+  const loc = params.get('loc') || ''; $('rLoc').value = loc;
+  const o = params.get('o') && OFF.get(params.get('o'));
+  document.querySelector('[data-pick="cur"]')._set(null); document.querySelector('[data-pick="new"]')._set(null);
+  if (o){ if (repKind === 'correction' || repKind === 'alias') document.querySelector('[data-pick="cur"]')._set(o); else document.querySelector('[data-pick="new"]')._set(o); }
+  else if (loc){ const l = LBK.get(key(loc)); if (l && l.offices.length === 1 && (repKind === 'correction' || repKind === 'alias')) document.querySelector('[data-pick="cur"]')._set(OFF.get(l.offices[0])); }
+  $('rWhy').value = ''; $('rAlias').value = ''; $('rCat').value = '';
+  const saved = JSON.parse(localStorage.getItem('loc_me') || '{}');
+  $('rName').value = (ME && ME.displayName) || saved.name || '';
+  if (saved.office && OFF.get(saved.office)) document.querySelector('[data-pick="mine"]')._set(OFF.get(saved.office));
+}
+async function submitReport(){
+  const loc = clean($('rLoc').value), why = clean($('rWhy').value), name = clean($('rName').value);
+  const aliases = $('rAlias').value.split(',').map(clean).filter(Boolean).slice(0, 10);
+  if (!loc) return toast('Enter the locality / area name', 'err');
+  if (repKind !== 'alias' && !picked.new) return toast('Choose the post office from the list', 'err');
+  if (repKind === 'alias' && !aliases.length) return toast('Enter at least one alternative name', 'err');
+  if (repKind === 'correction' && picked.cur && picked.new && picked.cur.id === picked.new.id) return toast('The correct office is the same as the current one', 'err');
+  if (why.length < 8) return toast('Please explain in a few words', 'err');
+  if (!name) return toast('Enter your name', 'err');
+  if (!picked.mine) return toast('Choose your office from the list', 'err');
+  try{ localStorage.setItem('loc_me', JSON.stringify({ name, office: picked.mine.id })); }catch(_){}
+  const now = Date.now();
+  const row = {
+    id: uid('LR'), kind: repKind, locality: loc, loc_key: key(loc),
+    current_office_id: picked.cur ? picked.cur.id : null, current_pin: picked.cur ? picked.cur.p : null,
+    proposed_office_id: picked.new ? picked.new.id : null, proposed_pin: picked.new ? picked.new.p : null,
+    aliases, category: $('rCat').value || null, details: why,
+    submitted_by: name, submitter_office: picked.mine.n, submitter_user: ME ? ME.username : null,
+    status: 'Submitted', created_at_ms: now, updated_at_ms: now,
+  };
+  const btn = $('rSubmit'); btn.disabled = true;
+  try{
+    await sendRequest(row);
+    rememberMine(row.id);
+    showSheet(`<div style="text-align:center;padding:6px 0 4px"><div class="em-ic" style="width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:var(--ok-50);color:var(--ok)">${ico('check')}</div><h3>Submitted for verification</h3><p class="muted" style="margin:6px 0 16px">Reference number</p><div class="pin" style="font-size:28px;letter-spacing:2px">${row.id}</div><p class="muted" style="font-size:13px;margin:14px 0 18px">An administrator will review it. Track the status any time under <b>Updates</b>.</p><div class="actions" style="justify-content:center;padding:0"><button class="btn" data-copy="${row.id}" data-label="Reference copied">${ico('copy')}Copy reference</button><a class="btn navy" href="#/updates" data-close>Track status</a></div></div>`);
+    $('rWhy').value = ''; $('rAlias').value = '';
+  }catch(e){
+    if (/Failed to fetch|NetworkError|Load failed/i.test(String(e.message)) || !navigator.onLine){
+      queueRequest(row); rememberMine(row.id);
+      toast('Saved on this device — it will be sent when you are online', 'ok');
+    } else toast(friendly(e), 'err');
+  }finally{ btn.disabled = false; }
+}
+async function sendRequest(row){
+  await SB.upsert('app_locality_requests', row);
+  audit('submit', row.submitted_by + (row.submitter_user ? ' [' + row.submitter_user + ']' : ''), { loc_key: row.loc_key, office_id: row.proposed_office_id, request_id: row.id, detail: { kind: row.kind, locality: row.locality } });
+}
+function queueRequest(row){ const q = JSON.parse(localStorage.getItem('loc_queue') || '[]'); q.push(row); localStorage.setItem('loc_queue', JSON.stringify(q)); }
+async function flushQueue(){
+  const q = JSON.parse(localStorage.getItem('loc_queue') || '[]'); if (!q.length || !navigator.onLine) return;
+  const left = [];
+  for (const row of q){ try{ await sendRequest(row); }catch(_){ left.push(row); } }
+  localStorage.setItem('loc_queue', JSON.stringify(left));
+  if (left.length < q.length) toast((q.length - left.length) + ' saved submission(s) sent', 'ok');
+}
+function rememberMine(id){ const m = JSON.parse(localStorage.getItem('loc_mine') || '[]'); if (!m.includes(id)) m.unshift(id); localStorage.setItem('loc_mine', JSON.stringify(m.slice(0, 100))); }
+function audit(action, actor, x){
+  SB.upsert('app_locality_audit', { action, actor, loc_key: x.loc_key || null, office_id: x.office_id || null, request_id: x.request_id || null, detail: x.detail || null, at_ms: Date.now() }).catch(() => {});
+}
+
+/* ---------- updates ---------- */
+const ST_CLS = { 'Submitted':'off', 'Under Review':'so', 'Clarification Required':'warn', 'Approved':'ok', 'Rejected':'bad', 'Implemented':'ok' };
+function reqItem(r, admin){
+  const cur = r.current_office_id && OFF.get(r.current_office_id), nw = r.proposed_office_id && OFF.get(r.proposed_office_id);
+  const kindT = { correction:'Correction', new:'New locality', missing:'Missing area', alias:'Alternative name' }[r.kind];
+  return `<button class="req" data-req="${esc(r.id)}"><span class="ric qi ${r.status==='Rejected'?'o':r.status==='Implemented'||r.status==='Approved'?'g':'n'}">${ico(r.kind==='correction'?'flag':'plus')}</span><span style="flex:1;min-width:0"><span class="rt" style="font:800 15px/1.3 var(--font-h);display:flex;gap:7px;flex-wrap:wrap;align-items:center">${esc(r.locality)} <span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span></span>
+    <span class="rs" style="display:block;font:500 13px/1.45 var(--font);color:var(--muted);margin-top:3px">${kindT} · ${esc(r.id)} · ${fmtDate(r.created_at_ms)}${admin?` · by <b>${esc(r.submitted_by)}</b>, ${esc(r.submitter_office||'')}`:''}</span>
+    ${cur||nw?`<span class="mrow">${cur?`<span class="pin">${fmtPin(cur.p)}</span>${esc(cur.n)}`:''}${cur&&nw?' → ':''}${nw?`<span class="pin">${fmtPin(nw.p)}</span><b>${esc(nw.n)}</b>`:''}</span>`:''}
+    ${r.review_note&&!admin?`<span class="rs" style="display:block;margin-top:6px;color:${r.status==='Rejected'?'var(--bad)':'var(--ink-2)'}"><b>Reviewer:</b> ${esc(r.review_note)}</span>`:''}</span></button>`;
+}
+async function renderUpdates(){
+  const mine = JSON.parse(localStorage.getItem('loc_mine') || '[]');
+  const queued = JSON.parse(localStorage.getItem('loc_queue') || '[]');
+  $('myCount').textContent = mine.length ? mine.length + ' on this device' : '';
+  $('recentRecs').innerHTML = RECORDS.length ? RECORDS.slice().sort((a,b) => b.verified_at_ms - a.verified_at_ms).slice(0, 25).map(recordItem).join('') : `<div class="card"><div class="empty"><div class="em-ic">${ico('shield')}</div><b>No verified changes yet</b><div>Corrections approved by administrators will appear here.</div></div></div>`;
+  if (!mine.length){ $('myReqs').innerHTML = `<div class="card"><div class="empty"><div class="em-ic">${ico('mail')}</div><b>No requests from this device</b><div>Requests you submit are listed here.</div><div class="actions" style="justify-content:center;padding:14px 0 0"><a class="btn pri" href="#/report">${ico('flag')}Report incorrect information</a></div></div></div>`; return; }
+  $('myReqs').innerHTML = `<div class="skel"></div>`;
+  let rows = [];
+  try{ rows = await SB.select('app_locality_requests', 'id=in.(' + mine.map(encodeURIComponent).join(',') + ')&select=*&order=created_at_ms.desc'); }
+  catch(e){ $('myReqs').innerHTML = `<div class="alert warn">${ico('alert')}<div>${esc(friendly(e))}</div></div>`; }
+  const q = queued.map(r => Object.assign({}, r, { status:'Submitted', review_note:'Waiting to be sent (offline)' }));
+  if (rows || q.length) $('myReqs').innerHTML = q.concat(rows||[]).map(r => reqItem(r)).join('');
+  $('myReqs').querySelectorAll('[data-req]').forEach(b => b.onclick = () => showReq((q.concat(rows||[])).find(r => r.id === b.dataset.req), false));
+}
+async function trackOne(){
+  const id = clean($('trackId').value).toUpperCase(); if (!id) return;
+  try{
+    const rows = await SB.select('app_locality_requests', 'id=eq.' + encodeURIComponent(id) + '&select=*');
+    if (!rows.length) return toast('No request with reference ' + id, 'err');
+    showReq(rows[0], false);
+  }catch(e){ toast(friendly(e), 'err'); }
+}
+function showReq(r, admin){
+  if (!r) return;
+  const cur = r.current_office_id && OFF.get(r.current_office_id), nw = r.proposed_office_id && OFF.get(r.proposed_office_id);
+  let h = `<h3>${esc(r.locality)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px"><span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span><span class="b bo">${esc(r.id)}</span><span class="b bo">${fmtDT(r.created_at_ms)}</span></div>`;
+  if (cur || nw) h += `<div class="diff" style="margin-bottom:14px"><div><small>Currently</small>${cur?`<b>${esc(cur.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(cur.p)}</div>`:'<span class="muted">Not in directory</span>'}</div>${ico('chev')}<div class="new"><small>Proposed</small>${nw?`<b>${esc(nw.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(nw.p)}</div>`:'<span class="muted">—</span>'}</div></div>`;
+  h += `<dl class="kv" style="border:1px solid var(--line-2);border-radius:14px;margin-bottom:14px">
+    <div style="grid-column:1/-1"><dt>Explanation</dt><dd style="font-weight:600">${esc(r.details||'—')}</dd></div>
+    ${(r.aliases||[]).length?`<div><dt>Alternative names</dt><dd>${r.aliases.map(esc).join(', ')}</dd></div>`:''}
+    ${r.category?`<div><dt>Category</dt><dd>${esc(r.category)}</dd></div>`:''}
+    <div><dt>Submitted by</dt><dd>${esc(r.submitted_by)}<br><span class="muted" style="font-weight:600">${esc(r.submitter_office||'')}</span></dd></div>
+    ${r.reviewed_by?`<div><dt>Reviewed by</dt><dd>${esc(r.reviewed_by)}<br><span class="muted" style="font-weight:600">${fmtDT(r.reviewed_at_ms)}</span></dd></div>`:''}
+    ${r.review_note?`<div style="grid-column:1/-1"><dt>Reviewer's note</dt><dd>${esc(r.review_note)}</dd></div>`:''}</dl>`;
+  if (r.loc_key && LBK.get(r.loc_key)) h += `<a class="btn" style="margin-bottom:12px" href="#/loc/${encodeURIComponent(r.loc_key)}" data-close>${ico('pin')}Open locality in directory</a>`;
+  if (admin && !['Implemented','Rejected'].includes(r.status)){
+    h += `<div class="form" style="border-top:1px solid var(--line);padding-top:14px"><div class="field"><label for="revNote">Note to the submitter <span class="opt">(required to reject or ask for clarification)</span></label><textarea class="inp" id="revNote" style="min-height:70px">${esc(r.review_note||'')}</textarea></div>
+      <div class="actions" style="padding:0">
+        ${r.kind!=='alias'&&!nw?'':`<button class="btn okb" data-act="approve">${ico('check')}Approve &amp; publish</button>`}
+        ${r.status!=='Under Review'?`<button class="btn" data-act="review">${ico('clock')}Under review</button>`:''}
+        <button class="btn" data-act="clarify">${ico('info')}Ask clarification</button>
+        <button class="btn badb" data-act="reject">${ico('x')}Reject</button></div></div>`;
+  }
+  showSheet(h);
+  if (admin) $('sheetBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => reviewAct(r, b.dataset.act, b));
+}
+
+/* =====================================================================
+   6. admin console
+   ===================================================================== */
+let ADM_TAB = 'requests', REQS = [], REQ_ST = 'open';
+async function renderAdmin(){
+  const body = $('adminBody');
+  if (!IS_ADMIN){
+    body.innerHTML = `<div class="page-head"><h1>Administration</h1></div><div class="card"><div class="empty"><div class="em-ic">${ico('shield')}</div><b>Administrators only</b><div>Sign in to the Karur SDO portal with an Admin, ASP or PA account in this browser to review and publish changes.</div><div class="actions" style="justify-content:center;padding:14px 0 0"><a class="btn navy" href="/login?next=/locality%23/admin">Sign in</a></div></div></div>`;
+    return;
+  }
+  body.innerHTML = `<div class="page-head"><h1>Administration</h1><p>Signed in as <b>${esc(ACTOR)}</b> · review, verify and publish the directory.</p></div>
+    <div class="tabs" id="admTabs">
+      <button data-t="requests">${ico('mail','sm')}Requests <span class="n" id="admN" style="display:none"></span></button>
+      <button data-t="verify">${ico('shield','sm')}Verify localities</button>
+      <button data-t="quality">${ico('alert','sm')}Data quality</button>
+      <button data-t="reports">${ico('down','sm')}Reports &amp; exports</button>
+      <button data-t="audit">${ico('clock','sm')}Audit history</button>
+    </div><div id="admBody"></div>`;
+  $('admTabs').onclick = e => { const b = e.target.closest('button'); if (b){ ADM_TAB = b.dataset.t; drawAdmTab(); } };
+  await loadReqs();
+  drawAdmTab();
+}
+async function loadReqs(){
+  try{ REQS = await SB.select('app_locality_requests', 'select=*&order=created_at_ms.desc&limit=1000'); }catch(e){ REQS = null; REQS_ERR = friendly(e); }
+  const open = (REQS||[]).filter(r => !['Implemented','Rejected','Approved'].includes(r.status)).length;
+  const n = $('admN'); if (n){ n.textContent = open; n.style.display = open ? '' : 'none'; }
+  ['adminDot','navDot'].forEach(id => { const d = $(id); if (d){ d.textContent = open; d.style.display = open ? '' : 'none'; } });
+}
+let REQS_ERR = '';
+function drawAdmTab(){
+  $('admTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === ADM_TAB));
+  const el = $('admBody');
+  if (ADM_TAB === 'requests'){
+    if (!REQS){ el.innerHTML = `<div class="alert warn">${ico('alert')}<div>${esc(REQS_ERR)}</div></div>`; return; }
+    const groups = { open:r => ['Submitted','Under Review','Clarification Required'].includes(r.status), done:r => ['Approved','Implemented'].includes(r.status), rejected:r => r.status === 'Rejected', all:() => true };
+    const rows = REQS.filter(groups[REQ_ST]);
+    el.innerHTML = `<div class="seg" id="reqSeg" style="margin-bottom:14px">${[['open','Open'],['done','Implemented'],['rejected','Rejected'],['all','All']].map(([v,t]) => `<button data-v="${v}" class="${REQ_ST===v?'on':''}">${t} · ${REQS.filter(groups[v]).length}</button>`).join('')}</div>` +
+      (rows.length ? rows.map(r => reqItem(r, true)).join('') : `<div class="card"><div class="empty"><div class="em-ic">${ico('check')}</div><b>Nothing here</b><div>No ${REQ_ST === 'open' ? 'pending' : ''} requests.</div></div></div>`);
+    $('reqSeg').onclick = e => { const b = e.target.closest('button'); if (b){ REQ_ST = b.dataset.v; drawAdmTab(); } };
+    el.querySelectorAll('[data-req]').forEach(b => b.onclick = () => showReq(REQS.find(r => r.id === b.dataset.req), true));
+  }
+  else if (ADM_TAB === 'verify') drawVerify(el);
+  else if (ADM_TAB === 'quality') drawQuality(el);
+  else if (ADM_TAB === 'reports') drawReports(el);
+  else if (ADM_TAB === 'audit') drawAudit(el);
+}
+async function reviewAct(r, act, btn){
+  const note = clean(($('revNote')||{}).value);
+  if ((act === 'reject' || act === 'clarify') && note.length < 4) return toast('Write a short note for the submitter', 'err');
+  btn.disabled = true;
+  const now = Date.now();
+  try{
+    if (act === 'approve'){
+      const recs = [];
+      const base = { locality: r.locality, loc_key: r.loc_key, request_id: r.id, verified_by: ACTOR, verified_at_ms: now, active: true, aliases: r.aliases || [], category: r.category || null };
+      if (r.kind === 'alias'){
+        recs.push(Object.assign({ id: uid('LV'), action:'alias', office_id: r.current_office_id || null, remarks: note || null }, base));
+      } else {
+        if (r.kind === 'correction' && r.current_office_id) recs.push(Object.assign({ id: uid('LV'), action:'retire', office_id: r.current_office_id, remarks: 'Corrected to ' + (OFF.get(r.proposed_office_id)||{}).n + (note ? ' — ' + note : '') }, base, { aliases: [] }));
+        recs.push(Object.assign({ id: uid('LV'), action:'add', office_id: r.proposed_office_id, remarks: note || null }, base));
+      }
+      await SB.upsert('app_locality_records', recs);
+      await SB.patch('app_locality_requests', 'id=eq.' + encodeURIComponent(r.id), { status:'Implemented', review_note: note || 'Approved and published', reviewed_by: ACTOR, reviewed_at_ms: now, updated_at_ms: now });
+      audit('approve', ACTOR, { loc_key: r.loc_key, office_id: r.proposed_office_id, request_id: r.id, detail: { kind: r.kind, records: recs.map(x => x.action + ':' + x.office_id) } });
+      RECORDS.push(...recs); indexData();
+      toast('Approved and published', 'ok');
+    } else {
+      const status = { reject:'Rejected', clarify:'Clarification Required', review:'Under Review' }[act];
+      await SB.patch('app_locality_requests', 'id=eq.' + encodeURIComponent(r.id), { status, review_note: note || r.review_note || null, reviewed_by: ACTOR, reviewed_at_ms: now, updated_at_ms: now });
+      audit(act, ACTOR, { loc_key: r.loc_key, request_id: r.id, detail: { status, note } });
+      toast('Marked ' + status, 'ok');
+    }
+    hideSheet(); await loadReqs(); drawAdmTab();
+  }catch(e){ toast(friendly(e), 'err'); btn.disabled = false; }
+}
+let VER_OFF = null;
+function drawVerify(el){
+  const opts = [...OFF.values()].filter(o => (OLOC.get(o.id)||[]).length).sort((a,b) => a.sd.localeCompare(b.sd) || ({HO:0,SO:1,BO:2}[a.t] - {HO:0,SO:1,BO:2}[b.t]) || a.n.localeCompare(b.n));
+  if (!VER_OFF) VER_OFF = opts[0] && opts[0].id;
+  el.innerHTML = `<div class="alert info" style="margin-bottom:14px">${ico('info')}<div>Pick an office, confirm each locality against the field position (with the postman / BPM), then mark it <b>Verified</b>. Retire a mapping only when the area is no longer served by that office — use <b>Requests</b> to move it to another office.</div></div>
+    <div class="toolbar"><select class="inp" id="verOff" style="max-width:420px">${opts.map(o => `<option value="${esc(o.id)}" ${o.id===VER_OFF?'selected':''}>${esc(o.sd)} · ${esc(o.n)} (${(OLOC.get(o.id)||[]).filter(x=>!x.m.v).length} pending)</option>`).join('')}</select>
+    <label style="display:flex;gap:8px;align-items:center;font:700 13px/1 var(--font)"><input type="checkbox" id="verPend" checked class="check" /> Pending only</label>
+    <button class="btn okb" id="verGo">${ico('check')}Mark selected verified</button></div>
+    <div class="card" id="verList"></div>`;
+  const draw = () => {
+    const pend = $('verPend').checked;
+    const rows = (OLOC.get(VER_OFF)||[]).filter(x => !pend || !x.m.v).sort((a,b) => (a.m.b||'').localeCompare(b.m.b||'', undefined, {numeric:true}) || a.loc.n.localeCompare(b.loc.n));
+    $('verList').innerHTML = rows.length ? `<div class="vrow" style="background:#f8f9fb"><input type="checkbox" class="check" id="verAll" /><span class="nm">Select all (${rows.length})</span></div>` + rows.map(x => `<div class="vrow"><input type="checkbox" class="check" data-k="${esc(x.loc.k)}" ${x.m.v?'disabled checked':''} /><span class="nm">${esc(x.loc.n)}${x.loc.offices.length>1?` <span class="b warn">${x.loc.offices.length} offices</span>`:''}<small>${esc((KIND[x.m.k]||{}).t)}${x.m.b?' · '+esc(x.m.b):''} · ${x.m.v?'Verified '+fmtDate(x.m.v.at)+' by '+esc(x.m.v.by):esc((D.sources[String(x.m.s).split(',')[0]]||{}).name||'')}</small></span><button class="btn ghost" data-ret="${esc(x.loc.k)}" title="Retire this mapping">${ico('x','sm')}</button></div>`).join('') : `<div class="empty"><div class="em-ic">${ico('check')}</div><b>All localities of this office are verified</b></div>`;
+    const all = $('verAll'); if (all) all.onchange = () => $('verList').querySelectorAll('[data-k]:not(:disabled)').forEach(c => c.checked = all.checked);
+    $('verList').querySelectorAll('[data-ret]').forEach(b => b.onclick = () => retireMapping(b.dataset.ret, VER_OFF, draw));
+  };
+  $('verOff').onchange = e => { VER_OFF = e.target.value; draw(); };
+  $('verPend').onchange = draw;
+  $('verGo').onclick = async () => {
+    const ks = [...$('verList').querySelectorAll('[data-k]:checked:not(:disabled)')].map(c => c.dataset.k);
+    if (!ks.length) return toast('Tick the localities you have verified', 'err');
+    const now = Date.now();
+    const recs = ks.map(k => ({ id: uid('LV'), action:'verify', locality: LBK.get(k).n, loc_key: k, office_id: VER_OFF, aliases: [], verified_by: ACTOR, verified_at_ms: now, active: true }));
+    try{
+      for (let i = 0; i < recs.length; i += 200) await SB.upsert('app_locality_records', recs.slice(i, i + 200));
+      audit('verify', ACTOR, { office_id: VER_OFF, detail: { count: recs.length, localities: recs.map(r => r.locality).slice(0, 300) } });
+      RECORDS.push(...recs); indexData(); draw();
+      toast(recs.length + ' localit' + (recs.length > 1 ? 'ies' : 'y') + ' marked verified', 'ok');
+    }catch(e){ toast(friendly(e), 'err'); }
+  };
+  draw();
+}
+function retireMapping(k, oid, after){
+  const l = LBK.get(k), o = OFF.get(oid);
+  showSheet(`<h3>Retire mapping</h3><p class="muted">Stop showing <b>${esc(l.n)}</b> under <b>${esc(o.n)}</b>. The source record and history are kept.</p><div class="form"><div class="field"><label for="retWhy">Reason <span class="req">*</span></label><textarea class="inp" id="retWhy" placeholder="e.g. Area transferred to Vangal S.O from 01-12-2026"></textarea></div><div class="actions" style="padding:0"><button class="btn badb" id="retGo">${ico('x')}Retire mapping</button><button class="btn" data-close>Cancel</button></div></div>`);
+  $('retGo').onclick = async () => {
+    const why = clean($('retWhy').value); if (why.length < 4) return toast('Give a reason', 'err');
+    const rec = { id: uid('LV'), action:'retire', locality: l.n, loc_key: k, office_id: oid, aliases: [], remarks: why, verified_by: ACTOR, verified_at_ms: Date.now(), active: true };
+    try{ await SB.upsert('app_locality_records', rec); audit('retire', ACTOR, { loc_key: k, office_id: oid, detail: { why } }); RECORDS.push(rec); indexData(); hideSheet(); after && after(); toast('Mapping retired', 'ok'); }
+    catch(e){ toast(friendly(e), 'err'); }
+  };
+}
+function drawQuality(el){
+  const allMaps = LOCS.reduce((a,l) => a + l.live.length, 0);
+  const ver = LOCS.reduce((a,l) => a + l.live.filter(m => m.v).length, 0);
+  const multi = LOCS.filter(l => l.offices.length > 1);
+  const pinConf = multi.filter(l => l.pins.length > 1);
+  const noLoc = [...OFF.values()].filter(o => !(OLOC.get(o.id)||[]).length);
+  const srcPin = LOCS.filter(l => l.live.some(m => m.sp));
+  const S = (k, v, cls) => `<div class="stat ${cls||''}"><div class="k">${k}</div><div class="v">${Number(v).toLocaleString('en-IN')}</div></div>`;
+  const issues = D.issues || [];
+  el.innerHTML = `<div class="grid g4">${S('Office links', allMaps)}${S('Verified', ver, 'ok')}${S('Awaiting verification', allMaps-ver, 'warn')}${S('Names under 2+ offices', multi.length, 'warn')}${S('Names with 2+ PIN Codes', pinConf.length, 'red')}${S('Offices with no localities', noLoc.length, '')}${S('Source PIN mismatches', srcPin.length, 'red')}${S('Import notes', issues.length, '')}</div>
+    <div class="section"><div class="sec-h"><h2>Import reconciliation notes</h2><span class="aside">From the last data build · ${fmtDate(Date.parse(D.generated))}</span></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Source</th><th>Ref</th><th>Detail</th></tr></thead><tbody>${issues.map(i => `<tr><td><span class="b ${/UNRESOLVED|INVALID|MISMATCH/.test(i.c)?'bad':'warn'}">${esc(i.c.replace(/_/g,' '))}</span></td><td>${esc(i.s)}</td><td>${esc(i.r)}</td><td>${esc(i.t)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No open notes.</td></tr>'}</tbody></table></div></div>
+    <div class="section"><div class="sec-h"><h2>Names mapped to more than one office · ${multi.length}</h2><button class="btn" id="qExp">${ico('down')}Export unresolved (CSV)</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Locality</th><th>Offices (PIN)</th><th>Status</th></tr></thead><tbody>${multi.sort((a,b) => b.pins.length - a.pins.length || b.offices.length - a.offices.length).map(l => `<tr><td><a href="#/loc/${encodeURIComponent(l.k)}"><b>${esc(l.n)}</b></a></td><td>${l.offices.map(id => { const o = OFF.get(id); return esc(o.n) + ' <span class="pin" style="font-size:12px">' + o.p + '</span>'; }).join('<br>')}</td><td>${l.pins.length>1?'<span class="b bad">PIN conflict</span>':'<span class="b warn">Multiple offices</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="section"><div class="sec-h"><h2>Offices with no recorded localities · ${noLoc.length}</h2></div><div class="card pad" style="font-size:13.5px;line-height:1.9">${noLoc.map(o => `<a href="#/office/${encodeURIComponent(o.id)}" style="margin-right:12px;white-space:nowrap">${typeBadge(o.t)} ${esc(o.n)}</a>`).join('') || 'Every office has at least one locality.'}</div></div>`;
+  $('qExp').onclick = () => {
+    const rows = [['Locality','Status','Office','Type','PIN','Sub Division','Source']];
+    multi.forEach(l => l.live.forEach(m => { const o = OFF.get(m.o); rows.push([l.n, l.pins.length>1?'PIN conflict':'Multiple offices', o.n, o.t, o.p, o.sd, (D.sources[String(m.s).split(',')[0]]||{}).name || m.s]); }));
+    LOCS.forEach(l => l.live.filter(m => m.sp).forEach(m => { const o = OFF.get(m.o); rows.push([l.n, 'Source PIN ' + m.sp + ' vs ' + o.p, o.n, o.t, o.p, o.sd, (D.sources[String(m.s).split(',')[0]]||{}).name]); }));
+    downloadCsv('Unresolved_Localities_Karur_Division.csv', rows);
+  };
+}
+function drawReports(el){
+  const sds = ['Karur','Aravakurichi','Kulittalai','Manaparai'];
+  const row = sd => { const offs = [...OFF.values()].filter(o => o.sd === sd); const maps = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0); const ver = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).filter(x => x.m.v).length, 0); const cov = offs.filter(o => (OLOC.get(o.id)||[]).length).length;
+    return `<tr><td><b>${sd}</b></td><td class="num">${offs.filter(o=>o.t==='HO').length}</td><td class="num">${offs.filter(o=>o.t==='SO').length}</td><td class="num">${offs.filter(o=>o.t==='BO').length}</td><td class="num">${new Set(offs.map(o=>o.p)).size}</td><td class="num">${maps}</td><td class="num">${ver}</td><td class="num">${offs.length?Math.round(cov/offs.length*100):0}%</td></tr>`; };
+  el.innerHTML = `<div class="grid g2">
+    <div class="card pad"><b style="font:800 16px/1.3 var(--font-h)">Full directory</b><p class="muted" style="font-size:13px;margin:6px 0 14px">Localities, Post Offices and PIN Codes with source and verification status.</p><div class="actions" style="padding:0"><button class="btn pri" id="xAll">${ico('down')}Excel</button><button class="btn" id="cAll">${ico('down')}CSV</button></div></div>
+    <div class="card pad"><b style="font:800 16px/1.3 var(--font-h)">Office-wise locality list</b><p class="muted" style="font-size:13px;margin:6px 0 10px">Printable jurisdiction list for an office.</p><select class="inp" id="rOff" style="margin-bottom:10px">${[...OFF.values()].filter(o => (OLOC.get(o.id)||[]).length).sort((a,b) => a.n.localeCompare(b.n)).map(o => `<option value="${esc(o.id)}">${esc(o.n)} · ${o.p}</option>`).join('')}</select><div class="actions" style="padding:0"><button class="btn pri" id="rPdf">${ico('down')}PDF</button><button class="btn" id="rXls">${ico('down')}Excel</button></div></div></div>
+    <div class="section"><div class="sec-h"><h2>Sub division coverage</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sub Division</th><th class="num">HO</th><th class="num">SO</th><th class="num">BO</th><th class="num">PINs</th><th class="num">Localities</th><th class="num">Verified</th><th class="num">Offices covered</th></tr></thead><tbody>${sds.map(row).join('')}</tbody></table></div></div>`;
+  $('xAll').onclick = exportAllXlsx;
+  $('cAll').onclick = () => downloadCsv('Karur_Division_Locality_Directory.csv', directoryRows());
+  $('rPdf').onclick = () => { const o = OFF.get($('rOff').value); exportOfficePdf(o, OLOC.get(o.id)||[]); };
+  $('rXls').onclick = () => { const o = OFF.get($('rOff').value); exportOfficeXlsx(o, OLOC.get(o.id)||[]); };
+}
+async function drawAudit(el){
+  el.innerHTML = `<div class="skel"></div>`;
+  try{
+    const rows = await SB.select('app_locality_audit', 'select=*&order=at_ms.desc&limit=300');
+    el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Action</th><th>By</th><th>Locality / Office</th><th>Detail</th></tr></thead><tbody>${rows.map(a => { const o = OFF.get(a.office_id); const l = a.loc_key && LBK.get(a.loc_key);
+      return `<tr><td style="white-space:nowrap">${fmtDT(a.at_ms)}</td><td><span class="b ${a.action==='approve'||a.action==='verify'?'ok':a.action==='reject'||a.action==='retire'?'bad':'off'}">${esc(a.action)}</span></td><td>${esc(a.actor)}</td><td>${l?`<a href="#/loc/${encodeURIComponent(l.k)}">${esc(l.n)}</a>`:esc((a.detail||{}).locality||'')}${o?'<br><span class="muted">'+esc(o.n)+'</span>':''}</td><td class="muted" style="font-size:12.5px">${esc(a.request_id||'')} ${esc(JSON.stringify(a.detail||{}).slice(0,160))}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">No activity yet.</td></tr>'}</tbody></table></div>`;
+  }catch(e){ el.innerHTML = `<div class="alert warn">${ico('alert')}<div>${esc(friendly(e))}</div></div>`; }
+}
+
+/* ---------- exports ---------- */
+function directoryRows(){
+  const rows = [['Locality / Area','PIN Code','Post Office','Office Type','Account Office','Sub Division','Mapping','Beat','Verification','Verified By','Verified On','Source','Source Ref','Other Offices']];
+  for (const l of LOCS) for (const m of l.live){
+    const o = OFF.get(m.o), par = o.pa && OFF.get(o.pa);
+    rows.push([l.n, o.p, o.n, o.t, par ? par.n : '', o.sd, (KIND[m.k]||{}).t, m.b||'', m.v?'Verified':'Official list', m.v?m.v.by:'', m.v?fmtDate(m.v.at):'', String(m.s).split(',').map(s => (D.sources[s]||{}).name || s).join('; '), m.r||'', l.offices.length > 1 ? l.offices.length - 1 : '']);
+  }
+  return rows;
+}
+function downloadCsv(name, rows){
+  const csv = '﻿' + rows.map(r => r.map(v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('Downloaded ' + name, 'ok');
+}
+async function xlsxBook(){ await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'); return new ExcelJS.Workbook(); }
+function styleSheet(ws, title, widths){
+  ws.spliceRows(1, 0, [title], [`Department of Posts · Karur Postal Division · Generated ${fmtDT(Date.now())}`], []);
+  ws.getRow(1).font = { bold:true, size:14, color:{ argb:'FF0F1F3D' } }; ws.getRow(2).font = { italic:true, size:10, color:{ argb:'FF667085' } };
+  const h = ws.getRow(4); h.font = { bold:true, color:{ argb:'FFFFFFFF' } }; h.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0F1F3D' } }; h.alignment = { vertical:'middle', wrapText:true }; h.height = 22;
+  widths.forEach((w, i) => ws.getColumn(i + 1).width = w);
+  ws.views = [{ state:'frozen', ySplit:4 }];
+  ws.autoFilter = { from:{ row:4, column:1 }, to:{ row:4, column:widths.length } };
+}
+async function saveBook(wb, name){
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('Downloaded ' + name, 'ok');
+}
+async function exportAllXlsx(){
+  try{
+    const wb = await xlsxBook();
+    const ws = wb.addWorksheet('Localities'); directoryRows().forEach(r => ws.addRow(r)); styleSheet(ws, 'Locality — Post Office — PIN Code Directory', [32,10,30,8,28,13,20,16,13,22,13,40,18,8]);
+    const wo = wb.addWorksheet('Post Offices'); wo.addRow(['Office','Type','PIN Code','Account Office','Sub Division','Delivery','District','Taluk','Facility ID','Address','Localities']);
+    D.offices.forEach(x => { const o = OFF.get(x.id), par = o.pa && OFF.get(o.pa); wo.addRow([o.n, o.t, o.p, par ? par.n : '', o.sd, o.dl === 'ND' ? 'Non-delivery' : 'Delivery', o.d, o.tk, o.id, o.ad, (OLOC.get(o.id)||[]).length]); });
+    styleSheet(wo, 'Post Office Directory', [30,7,10,28,13,12,16,16,18,46,10]);
+    const wp = wb.addWorksheet('PIN Codes'); wp.addRow(['PIN Code','Offices','HO / SO','Branch Offices','Localities']);
+    [...PINS.keys()].sort().forEach(p => { const offs = PINS.get(p); wp.addRow([p, offs.length, offs.filter(o=>o.t!=='BO').map(o=>o.n).join(', '), offs.filter(o=>o.t==='BO').map(o=>o.n).join(', '), offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0)]); });
+    styleSheet(wp, 'PIN Code Directory', [11,9,36,80,11]);
+    await saveBook(wb, 'Karur_Division_PIN_Code_Directory.xlsx');
+  }catch(e){ toast(friendly(e), 'err'); }
+}
+function officeRows(o, locs){
+  return locs.slice().sort((a,b) => (a.m.b||'').localeCompare(b.m.b||'', undefined, {numeric:true}) || a.loc.n.localeCompare(b.loc.n))
+    .map((x, i) => [i + 1, x.loc.n, (KIND[x.m.k]||{}).t, x.m.b || '', x.m.v ? 'Verified' : 'Official list', x.loc.offices.length > 1 ? 'Also: ' + x.loc.offices.filter(id => id !== o.id).map(id => OFF.get(id).n).join(', ') : '']);
+}
+async function exportOfficeXlsx(o, locs){
+  try{
+    const wb = await xlsxBook(); const ws = wb.addWorksheet('Localities');
+    ws.addRow(['Sl.','Locality / Area','Mapping','Beat','Status','Remarks']); officeRows(o, locs).forEach(r => ws.addRow(r));
+    styleSheet(ws, `${o.n} — PIN ${o.p} — Localities served`, [6,36,20,18,13,50]);
+    await saveBook(wb, `Localities_${o.n.replace(/[^A-Za-z0-9]+/g, '_')}.xlsx`);
+  }catch(e){ toast(friendly(e), 'err'); }
+}
+async function exportOfficePdf(o, locs){
+  try{
+    await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+    const doc = new jspdf.jsPDF({ unit:'pt', format:'a4' });
+    const W = doc.internal.pageSize.getWidth(), par = o.pa && OFF.get(o.pa);
+    doc.setFillColor(15,31,61); doc.rect(0, 0, W, 74, 'F'); doc.setFillColor(200,16,46); doc.rect(0, 74, W * .62, 3, 'F'); doc.setFillColor(201,162,39); doc.rect(W * .62, 74, W * .38, 3, 'F');
+    doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('DEPARTMENT OF POSTS · KARUR POSTAL DIVISION', 40, 28);
+    doc.setFontSize(17); doc.text(`${o.n}  —  PIN ${fmtPin(o.p)}`, 40, 50);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`${typeLabel[o.t]}${par ? ' · A/w ' + par.n : ''} · ${o.sd} Sub Division · ${locs.length} localities`, 40, 64);
+    doc.autoTable({ startY: 92, head: [['Sl.','Locality / Area','Mapping','Beat','Status','Remarks']], body: officeRows(o, locs),
+      styles:{ fontSize:8.5, cellPadding:4, lineColor:[230,232,238], lineWidth:.5 }, headStyles:{ fillColor:[15,31,61], textColor:255, fontStyle:'bold' }, alternateRowStyles:{ fillColor:[248,249,251] },
+      columnStyles:{ 0:{ cellWidth:26, halign:'right' }, 1:{ cellWidth:150, fontStyle:'bold' }, 2:{ cellWidth:80 }, 3:{ cellWidth:70 }, 4:{ cellWidth:60 } },
+      didDrawPage: () => { const H = doc.internal.pageSize.getHeight(); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(`Karur Postal PIN Code Directory · generated ${fmtDT(Date.now())} · Page ${doc.internal.getNumberOfPages()}`, 40, H - 20); doc.text('Developed by Arun Selvaraj, Instructor, WTC Karur', W - 40, H - 20, { align:'right' }); } });
+    doc.save(`Localities_${o.n.replace(/[^A-Za-z0-9]+/g, '_')}.pdf`);
+    toast('PDF downloaded', 'ok');
+  }catch(e){ toast(friendly(e), 'err'); }
+}
+
+/* ---------- profile ---------- */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (CUR === 'profile') renderProfile(); });
+function renderProfile(){
+  const q = JSON.parse(localStorage.getItem('loc_queue') || '[]');
+  const role = IS_ADMIN ? 'Division / Office Administrator' : ME ? 'Registered Staff' : 'Public Viewer';
+  $('profileBody').innerHTML = `<div class="page-head"><h1>Profile</h1></div>
+    <div class="card pad" style="display:flex;gap:14px;align-items:center"><span class="ric qi ${IS_ADMIN?'r':'n'}" style="width:54px;height:54px;border-radius:17px">${ico(IS_ADMIN?'shield':'user')}</span><div style="flex:1;min-width:0"><b style="font:800 17px/1.3 var(--font-h)">${ME ? esc(ME.displayName || ME.username) : 'Guest'}</b><div class="muted" style="font-size:13px">${role}${ME?' · '+esc(ME.role||''):''}</div></div>${ME?'':`<a class="btn navy" href="/login?next=/locality%23/profile">Sign in</a>`}</div>
+    ${IS_ADMIN?`<a class="ritem" href="#/admin" style="margin-top:12px"><span class="ric qi r">${ico('shield')}</span><span class="rmain"><span class="rt">Administration</span><span class="rs">Review requests, verify localities, data quality, exports, audit history</span></span>${ico('chev')}</a>`:''}
+    <div class="section"><div class="sec-h"><h2>This device</h2></div>
+      <div class="card">
+        <div class="vrow"><span class="nm">Directory data<small>Built ${fmtDT(Date.parse(D.generated))}${liveBeats?' · postman beat areas live':''}</small></span><span class="sync ${navigator.onLine?'':'off'}"><i></i>${navigator.onLine?'Online':'Offline'}</span></div>
+        <div class="vrow"><span class="nm">Last synchronised<small>${lastSync ? fmtDT(lastSync) : 'Never'} · available offline (read-only)</small></span><button class="btn" id="pfSync">${ico('refresh')}Refresh</button></div>
+        <div class="vrow"><span class="nm">Waiting to send<small>${q.length ? q.length + ' submission(s) saved offline' : 'Nothing pending'}</small></span>${q.length?`<button class="btn" id="pfFlush">Send now</button>`:''}</div>
+        ${deferredInstall?`<div class="vrow"><span class="nm">Install as an app<small>Adds the directory to your home screen</small></span><button class="btn pri" id="pfInstall">${ico('down')}Install</button></div>`:`<div class="vrow"><span class="nm">Install as an app<small>Use your browser menu → “Add to Home screen”.</small></span></div>`}
+      </div></div>
+    <div class="section"><div class="sec-h"><h2>Data sources</h2></div><div class="card">${Object.entries(D.sources).map(([k, s]) => `<div class="vrow"><span class="b so">${k}</span><span class="nm">${esc(s.name)}<small>${esc(s.note)}</small></span></div>`).join('')}</div>
+      <p class="muted" style="font-size:12.5px;margin:10px 4px 0">“Official list” means the mapping is taken from one of the lists above. “Verified” means an authorised administrator has since confirmed it. Only Karur Postal Division offices are covered.</p></div>`;
+  $('pfSync').onclick = async () => { toast('Refreshing…'); try{ await loadData(true); toast('Directory updated', 'ok'); renderProfile(); }catch(e){ toast(friendly(e), 'err'); } };
+  const f = $('pfFlush'); if (f) f.onclick = async () => { await flushQueue(); renderProfile(); };
+  const ins = $('pfInstall'); if (ins) ins.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; renderProfile(); };
+}
+
+/* =====================================================================
+   7. sheet, router, boot
+   ===================================================================== */
+function showSheet(html){ $('sheetBody').innerHTML = html; $('scrim').classList.add('show'); $('sheet').classList.add('show'); bindCardActions($('sheetBody')); $('sheetBody').querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheet)); }
+function hideSheet(){ $('scrim').classList.remove('show'); $('sheet').classList.remove('show'); }
+$('scrim').onclick = hideSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSheet(); });
+
+function setFilter(f){
+  FILTER = f; LIMIT = 30;
+  $('chips').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === f));
+  $('q').placeholder = f === 'pin' ? 'Type a PIN Code, e.g. 639001' : f === 'office' ? 'Type a Post Office name' : f === 'area' ? 'Type an area, village or street' : 'Search Area, Village, PIN Code or Post Office...';
+  $('q').inputMode = f === 'pin' ? 'numeric' : 'search';
+  renderResults();
+}
+
+let CUR = '';
+function route(){
+  if (!D) return;
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?'); const parts = path.split('/').map(decodeURIComponent);
+  const params = new URLSearchParams(qs || '');
+  let view = parts[0] || 'home';
+  hideSheet();
+  const show = v => { document.querySelectorAll('.view').forEach(s => s.classList.toggle('show', s.id === 'v-' + v)); };
+  if (view === 'search' || view === 'home'){
+    show('home');
+    if (view === 'search'){ setTimeout(() => { $('q').focus(); $('searchForm').scrollIntoView({ block:'start', behavior:'smooth' }); }, 60); }
+    renderHome(); renderResults();
+    if (params.get('q') != null){ $('q').value = params.get('q'); renderResults(); }
+  }
+  else if (view === 'loc'){ show('loc'); renderLoc(parts[1]); }
+  else if (view === 'office'){ show('office'); renderOffice(parts[1]); }
+  else if (view === 'pin'){ show('pin'); renderPin(parts[1]); }
+  else if (view === 'offices'){ show('offices'); renderOffices(); }
+  else if (view === 'pins'){ show('pins'); renderPins(); }
+  else if (view === 'report'){ show('report'); openReport(params); }
+  else if (view === 'updates'){ show('updates'); renderUpdates(); }
+  else if (view === 'profile'){ show('profile'); renderProfile(); }
+  else if (view === 'admin'){ show('admin'); renderAdmin(); }
+  else { show('home'); view = 'home'; renderHome(); }
+  CUR = view;
+  const navKey = ['loc','pin'].includes(view) ? 'search' : view === 'office' ? 'offices' : view === 'report' ? 'updates' : view === 'admin' ? 'profile' : view;
+  document.querySelectorAll('#bnav a, #topnav a').forEach(a => a.classList.toggle('on', a.dataset.r === navKey));
+  if (view !== 'home' && view !== 'search') window.scrollTo({ top:0, behavior:'instant' in window ? 'instant' : 'auto' });
+  document.title = ({ loc:'Locality', office:'Post Office', pin:'PIN ' + (parts[1]||''), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] ? ({ loc:(LBK.get(parts[1])||{}).n || 'Locality', office:(OFF.get(parts[1])||{}).n || 'Post Office', pin:'PIN ' + fmtPin(parts[1]), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] + ' · ') : '') + 'Karur Postal PIN Code Directory';
+}
+
+// search input
+let deb;
+$('q').addEventListener('input', () => { clearTimeout(deb); LIMIT = 30; deb = setTimeout(() => { renderResults(); const v = clean($('q').value); history.replaceState(null, '', v ? '#/search?q=' + encodeURIComponent(v) : (CUR === 'search' ? '#/search' : '#/')); }, 70); });
+$('searchForm').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); renderResults(); const first = $('results').querySelector('.ritem'); if (first && $('results').querySelectorAll('.ritem').length === 1) first.click(); });
+$('qClear').onclick = () => { $('q').value = ''; renderResults(); $('q').focus(); history.replaceState(null, '', '#/'); };
+$('chips').onclick = e => { const c = e.target.closest('.chip'); if (c) setFilter(c.dataset.f); };
+document.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => { setFilter(b.dataset.quick); $('q').focus(); $('searchForm').scrollIntoView({ block:'center', behavior:'smooth' }); });
+$('offQ').oninput = () => renderOffices();
+$('offType').onclick = e => { const b = e.target.closest('button'); if (!b) return; offT = b.dataset.v; $('offType').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderOffices(); };
+$('offSd').onclick = e => { const b = e.target.closest('button'); if (!b) return; offSd = b.dataset.v; $('offSd').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderOffices(); };
+$('pinQ').oninput = () => renderPins();
+$('repKind').onclick = e => { const b = e.target.closest('button'); if (b) setRepKind(b.dataset.v); };
+document.querySelectorAll('.picker').forEach(pickerInit);
+$('rSubmit').onclick = submitReport;
+$('trackGo').onclick = trackOne;
+$('trackId').addEventListener('keydown', e => { if (e.key === 'Enter') trackOne(); });
+window.addEventListener('hashchange', route);
+function netState(){ $('netbar').classList.toggle('show', !navigator.onLine); if (navigator.onLine) flushQueue(); if (CUR === 'home' && D) renderHome(); }
+window.addEventListener('online', netState); window.addEventListener('offline', netState);
+// '/' focuses search on desktop
+document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); location.hash = '#/search'; } });
+
+(async function boot(){
+  $('results').innerHTML = '<div class="rlist" style="margin-top:18px"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+  if (IS_ADMIN) $('adminBell').style.display = '';
+  try{ await loadData(false); }
+  catch(e){ $('results').innerHTML = `<div class="alert bad" style="margin-top:18px">${ico('alert')}<div>The directory could not be loaded. ${esc(friendly(e))}</div></div>`; return; }
+  $('results').innerHTML = '';
+  netState(); route();
+  if (IS_ADMIN) loadReqs();
+  flushQueue();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+})();
+})();
+</script>
+</body>
+</html>

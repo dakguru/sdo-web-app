@@ -591,13 +591,16 @@ html.light .theme-toggle .icon-moon{opacity:0;transform:rotate(90deg) scale(0.5)
   const PBKDF2_ALGO = 'PBKDF2';
   const HASH_ALGO   = 'SHA-256';
 
+  // Return page after sign-in: ?next=/locality (same-site paths only)
+  const NEXT = (function(){ try { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/(?!\/)[A-Za-z0-9\-_\/#]*$/.test(n) ? n : '/'; } catch(_) { return '/'; } })();
+
   // ── If already logged in, go straight to home ─────────────────
   try {
     const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
     if (existing && existing.username && existing.ts) {
       const TTL = 7 * 24 * 60 * 60 * 1000;
       if (Date.now() - existing.ts < TTL) {
-        window.location.replace('/');
+        window.location.replace(NEXT);
         return;
       }
     }
@@ -739,7 +742,7 @@ html.light .theme-toggle .icon-moon{opacity:0;transform:rotate(90deg) scale(0.5)
 
       // Brief pause to show success, then redirect
       setTimeout(() => {
-        window.location.replace('/');
+        window.location.replace(NEXT);
       }, 600);
 
     } catch (err) {

@@ -1,0 +1,375 @@
+/* build-locality-data.js
+ * ---------------------------------------------------------------------------
+ * Builds Leave Orders/locality-data.json — the bundled master dataset of the
+ * public Karur Postal PIN Code & Locality Directory (/locality).
+ *
+ * Sources (all in this folder unless noted):
+ *   OM  ../Office Master.xls                      Karur Division office master (facility IDs, PIN, account office…)
+ *   SD  Supabase app_datasets OFFICES snapshot    Karur Sub Division office master (2026, newer — passed as argv[2])
+ *   CL  Copy of karur_classifed_list (1).xls      Classified list of POs (2020) — gives each office's sub division
+ *   VS  village sorting List Karur Sub Division DO.docx   BO-wise fixed / unfixed villages (Karur Sub Division)
+ *   AV  Sorting list of AVK sub dvn.xlsx          Village → BO / SO / PIN (Aravakurichi Sub Division, 03.12.2026)
+ *   MN  MNR-SO Delivery area.docx                 SO-wise delivery areas (Manaparai Sub Division)
+ *   DA  Delivery_Areas_Karur_SubDivision_16-12-2026.xlsx  HO/SO beat-wise delivery areas (Karur Sub Division)
+ *
+ * Nothing is invented: every locality → office link comes from one of the
+ * lists above and keeps its source + row. Names that could not be tied to a
+ * real office are NOT published; they are listed in meta.issues for review.
+ *
+ * Run (needs `npm i xlsx mammoth` somewhere on NODE_PATH):
+ *   node "PINCODE Area/build-locality-data.js" <offices-snapshot.json>
+ * ------------------------------------------------------------------------- */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const XLSX = require('xlsx');
+const mammoth = require('mammoth');
+
+const DIR = __dirname;
+const ROOT = path.join(DIR, '..');
+const OUT = path.join(ROOT, 'Leave Orders', 'locality-data.json');
+
+// ---------- text helpers ----------
+const clean = v => (v == null ? '' : String(v)).replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+const ACRONYMS = new Set(['TNPL','KMC','LIC','PWD','EB','TNEB','GH','NH','VAO','BPCL','KCP','MGR','VOC','SKS','NKN','AKC','LRG','LGB','PKG','KG','MP','NK','AD','SP','RTO','CBCID','SBCID','TNHB','APR','AVP','VMG','VKG','KGB','OKR','VGB','SNM','MLA','AWPS','NCPM','NSK','BC','PWD','KK','CAK','AK','TVS','RS','LB','IDC','NDC','ESI','BSNL','SBI','IOB','TV','CSI','RC','PHC','GHSS','HSS','OMYA','KVSS','KVB','SS','CF','SF']);
+function nice(s) {
+  s = clean(s).replace(/\s*,\s*$/, '');
+  if (!s) return '';
+  return s.split(' ').map(w => {
+    const bare = w.replace(/[^A-Za-z]/g, '').toUpperCase();
+    if (ACRONYMS.has(bare)) return w.toUpperCase();
+    if (/^[A-Z]\.[A-Z]?\.?$/i.test(w) || /^[A-Z](\.[A-Z])+\.?$/i.test(w)) return w.toUpperCase();
+    // dotted initials glued to a word: "S.Vellalapatti" / "K.Pitchampatti"
+    return w.replace(/([A-Za-z]+)/g, (m, p, off) => {
+      const before = w.slice(0, off);
+      if (/[0-9]$/.test(before)) return m.toLowerCase();            // 1st, 2nd
+      return m.charAt(0).toUpperCase() + m.slice(1).toLowerCase();
+    });
+  }).join(' ');
+}
+// exact search key: letters+digits only
+const key = s => clean(s).toLowerCase().replace(/\(lb\)/g, '').replace(/[^a-z0-9]+/g, '');
+// sound-alike key used only to tie office names across sources
+function phon(s) {
+  let k = key(s).replace(/[0-9]/g, '');
+  k = k.replace(/zh/g, 'l').replace(/th/g, 't').replace(/dh/g, 'd').replace(/sh/g, 's').replace(/ch/g, 'c')
+       .replace(/w/g, 'v').replace(/y/g, 'i').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/aa/g, 'a')
+       .replace(/ph/g, 'p').replace(/kh/g, 'k').replace(/gh/g, 'g').replace(/bh/g, 'b')
+       .replace(/(.)\1+/g, '$1').replace(/ai/g, 'a').replace(/ei/g, 'e');
+  return k;
+}
+const stripType = s => clean(s).replace(/\s*\([^)]*\)\s*/g, ' ').trim().replace(/\b(b\.?\s?o|s\.?\s?o|h\.?\s?o|t\.?s\.?o|tbo|spo|hpo|bpo|ido|idc|ndc)\.?$/i, '').replace(/\bbo$/i, '').trim();
+
+// ---------- issue log (reconciliation report) ----------
+const issues = [];
+const issue = (cat, src, row, text) => issues.push({ c: cat, s: src, r: row, t: text });
+
+// ======================================================================
+// 1. OFFICES
+// ======================================================================
+const offices = [];          // final office records
+const byId = new Map();
+function addOffice(o) { offices.push(o); byId.set(o.id, o); return o; }
+
+// --- Classified list: sub division per office name ---
+const subdivOf = new Map();   // phon(name) -> sub division
+{
+  const wb = XLSX.readFile(path.join(DIR, 'Copy of karur_classifed_list (1).xls'));
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets.Sheet1, { header: 1, defval: '' });
+  for (const r of rows.slice(3)) {
+    const nm = clean(r[1]).replace(/^\d+\.\s*/, '').replace(/\bBO\b/i, '').trim();
+    const sd = clean(r[6]);
+    if (nm && /^(Karur|Aravakurichi|Kulittalai|Manaparai)$/i.test(sd)) subdivOf.set(phon(stripType(nm)), nice(sd));
+  }
+}
+
+// --- Office Master (division-wide) ---
+{
+  const wb = XLSX.readFile(path.join(ROOT, 'Office Master.xls'));
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+  rows.slice(1).forEach((r, i) => {
+    const id = clean(r[1]); if (!id) return;
+    const rawType = clean(r[3]).toUpperCase();
+    if (!['HO', 'PO', 'BO'].includes(rawType)) return;      // BPC / LPC / WCTC / Division / SDO are not post offices
+    const type = rawType === 'HO' ? 'HO' : rawType === 'BO' ? 'BO' : 'SO';
+    const phone = clean(r[13]).replace(/\D/g, '');
+    addOffice({
+      id, name: nice(clean(r[2]).replace('Kagtithapuram', 'Kagithapuram')),
+      type, pin: clean(r[12]).replace(/\D/g, ''),
+      acct: clean(r[4]).replace('Kagtithapuram', 'Kagithapuram'), ho: clean(r[7]),
+      district: nice(r[11]), taluk: nice(r[19]),
+      dely: /^n/i.test(clean(r[14])) ? 'ND' : 'D',
+      addr: clean(r[9]),
+      lat: +r[15] || null, lng: +r[16] || null,
+      // only office landlines (STD numbers) are published, never personal mobiles
+      phone: type !== 'BO' && /^4\d{9}$/.test(phone) ? '0' + phone.slice(0, 4) + ' ' + phone.slice(4) : '',
+      status: 'Active', src: 'OM', row: i + 2,
+    });
+  });
+}
+// tidy names: "Karur H.O", "Vangal S.O", "Athur B.O"
+for (const o of offices) o.name = o.name.replace(/\b([HSB])\.o\b/gi, (m, l) => l.toUpperCase() + '.O');
+
+// --- Karur Sub Division 2026 snapshot overlays (newer than Office Master) ---
+const snapPath = process.argv[2];
+if (snapPath && fs.existsSync(snapPath)) {
+  const raw = JSON.parse(fs.readFileSync(snapPath, 'utf8'));
+  const list = JSON.parse(raw[0].payload);
+  for (const s of list) {
+    const t = s.officeType;
+    if (!['BPO', 'SPO', 'SO', 'HPO'].includes(t)) continue;      // admin units are not post offices
+    const sName = clean(s.officeName).replace('Kagtithapuram', 'Kagithapuram');
+    const k = phon(stripType(sName));
+    const type = t === 'HPO' ? 'HO' : t === 'BPO' ? 'BO' : 'SO';
+    const cand = offices.filter(x => phon(stripType(x.name)) === k && (x.type === type || (type === 'SO' && x.type === 'BO')));
+    let o = cand.find(x => x.pin === s.pincode && !/\(/.test(x.name)) || cand.find(x => x.pin === s.pincode) || cand.find(x => !/\(/.test(x.name)) || cand[0];
+    if (!o) {
+      o = addOffice({ id: 'SD' + s.officeId, name: sName, type, pin: s.pincode, acct: clean(s.soName || s.hoName).replace('Kagtithapuram', 'Kagithapuram'),
+        ho: s.hoName, district: nice(s.city || 'Karur'), taluk: nice(s.taluk), dely: 'D', addr: clean(s.address1), lat: +s.latitude || null, lng: +s.longitude || null,
+        phone: '', status: 'Active', src: 'SD', row: 0 });
+      issue('OFFICE_ADDED', 'SD', s.officeId, `${sName} is in the 2026 Karur Sub Division office master but not in the Division Office Master — added.`);
+    }
+    if (o.type !== type) {
+      issue('OFFICE_UPGRADED', 'SD', s.officeId, `${o.name} is a ${o.type} in the Division Office Master but a ${type} in the 2026 Karur Sub Division office master — 2026 status used.`);
+      o.prevName = o.name; o.type = type; o.name = sName.replace(/\bS\.O\b/, 'S.O');
+      if (type === 'SO') o.acct = s.hoName;
+    }
+    if (s.pincode && o.pin !== s.pincode) { issue('PIN_DIFF', 'SD', s.officeId, `${o.name}: PIN ${o.pin} (Office Master) vs ${s.pincode} (2026) — 2026 used.`); o.pin = s.pincode; }
+    const acct = clean(type === 'BO' ? s.soName : s.hoName).replace('Kagtithapuram', 'Kagithapuram');
+    if (type !== 'HO' && acct && phon(stripType(acct)) !== phon(stripType(o.acct))) {
+      issue('ACCOUNT_OFFICE_DIFF', 'SD', s.officeId, `${o.name}: account office ${o.acct} (Office Master) vs ${acct} (2026) — 2026 used.`);
+      o.acct = acct;
+    }
+    o.sd = 'Karur';
+  }
+}
+
+// resolve parent ids + sub division
+const officeIndex = new Map();   // phon -> [office]
+for (const o of offices) {
+  const k = phon(stripType(o.name));
+  if (!officeIndex.has(k)) officeIndex.set(k, []);
+  officeIndex.get(k).push(o);
+}
+function findOffice(name, opts = {}) {
+  const k = phon(stripType(name));
+  let c = (officeIndex.get(k) || []).slice();
+  if (opts.type) { const t = c.filter(o => o.type === opts.type || (opts.type === 'SO' && o.type === 'HO')); if (t.length) c = t; }
+  if (opts.parent && c.length > 1) { const p = c.filter(o => o.parent === opts.parent); if (p.length) c = p; }
+  if (opts.pin && c.length > 1) { const p = c.filter(o => o.pin === opts.pin); if (p.length) c = p; }
+  return c.length === 1 ? c[0] : c.length ? c[0] : null;
+}
+for (const o of offices) {
+  if (o.type === 'HO') { o.parent = null; continue; }
+  const p = findOffice(o.acct, { type: o.type === 'BO' ? 'SO' : 'HO' });
+  o.parent = p ? p.id : null;
+  if (!p) issue('PARENT_MISSING', o.src, o.row, `${o.name}: account office "${o.acct}" not found.`);
+}
+for (const o of offices) {
+  if (o.sd) continue;
+  const so = o.type === 'BO' && o.parent ? byId.get(o.parent) : o;
+  o.sd = subdivOf.get(phon(stripType(so.name))) || subdivOf.get(phon(stripType(o.name))) || '';
+  if (!o.sd && o.type === 'HO') o.sd = /kulit/i.test(o.name) ? 'Kulittalai' : 'Karur';
+  if (!o.sd) issue('SUBDIV_MISSING', o.src, o.row, `${o.name}: sub division not found in the classified list.`);
+}
+
+// office-name aliases seen in the sorting lists
+const OFFICE_ALIASES = {
+  'pugalur sf': 'Pugalur Sugar Factory', 'puliyur cf': 'Puliyur Cement Factory', 'k paramathi': 'Paramathi (Karur)',
+  'andankovil': 'Andankoil', 'thonthonimalai': 'Thanthonimalai', 'thirumanilaiyur': 'Tirumanilaiyur', 'sanapiratti': 'Senapiratti',
+  'pujaithottakurichi': 'Punjaithottakurichi', 'vishwanathapuri': 'Viswanathapuri', 'kuppichipalayam': 'Kuppachipalayam',
+  'pallamaruthapatti': 'Pallamarudapatti', 'panchamadevi': 'Panjamadevi', 'pavithiram': 'Pavithram', 'punnam chantaram': 'Punnamchatram',
+  'velampudni': 'Velampundi', 'moolapati': 'Moolapatti', 'kagtithapuram': 'Kagithapuram', 'kanakkuvelampati': 'Kanakkuvelampatti',
+  'z alamarathupati': 'Alamarathupatti', 'santhapadi': 'Sandapadi', 'verisinamopatti': 'Verisinampatti', 'selllivalasu': 'Sellivalasu',
+  'kuriikaranvalasu': 'Kurikkaranvalasu', 'periyamathiyagudalur': 'Periamathiagudalur', 'thokkupatti pudur': 'Thokkupattipudur',
+  'chinnakariyampati': 'Chinnakkariyampatti', 'punjaikalakkurichi': 'Punjaikalakurichi', 'a meenakchivalasu': 'A.Meenakshivalasu',
+  'malaikoil': 'Malaikovil', 'velambadi': 'Velampadi', 'elangakurichi': 'Elangakurichi', 'east thavittupalayam': 'East Thavittupalayam',
+  'nanjai pugalur': 'Nanjaipugalur', 'puthampur': 'Puthambur', 'periyamanjuveli': 'Perityamanjuveli', 'punjai pugalur': 'Punjaipugalur', 'manmangalam': 'Manmangalam',
+};
+function resolveOffice(raw, opts, src, row) {
+  let n = stripType(clean(raw).replace(/\(.*?\)/g, '').replace(/\bSO\b|\bBO\b|\bBo\b/g, '')).replace(/\s+/g, ' ').trim();
+  const ak = n.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (OFFICE_ALIASES[ak]) n = OFFICE_ALIASES[ak];
+  const o = findOffice(n, opts);
+  if (!o) issue('OFFICE_UNRESOLVED', src, row, `Office "${clean(raw)}" could not be matched to the office master — its localities were not published.`);
+  return o;
+}
+
+// ======================================================================
+// 2. LOCALITIES
+// ======================================================================
+const locs = new Map();       // key -> {n, a:Set, m:[]}
+let mapCount = 0;
+function addLocality(rawName, office, m) {
+  let name = clean(rawName).replace(/^\d+\s*[.)]\s*/, '').replace(/^\.+/, '').trim();
+  const lb = /\(\s*lb\s*\)/i.test(name);
+  name = name.replace(/\(\s*lb\s*\)/ig, '').replace(/\s+/g, ' ').trim().replace(/[.,;:-]+$/, '').trim();
+  if (/^cusba$/i.test(name) || !name) name = stripType(office.name);       // "Cusba" = the office's own village
+  if (!/[a-z]/i.test(name)) return;
+  const display = nice(name);
+  const k = key(display);
+  if (!k) return;
+  let L = locs.get(k);
+  if (!L) { L = { n: display, a: new Set(), m: [] }; locs.set(k, L); }
+  const dup = L.m.find(x => x.o === office.id && x.k === m.k && (x.b || '') === (m.b || ''));
+  if (dup) { if (!dup.s.includes(m.s)) dup.s += ',' + m.s; return; }
+  const rec = { o: office.id, k: m.k, s: m.s, r: m.r };
+  if (m.b) rec.b = m.b;
+  if (lb) rec.lb = 1;
+  if (m.note) rec.x = m.note;
+  if (m.srcPin && m.srcPin !== office.pin) {
+    rec.sp = m.srcPin;
+    issue('PIN_MISMATCH', m.s, m.r, `"${display}" — source PIN ${m.srcPin} differs from ${office.name} PIN ${office.pin}.`);
+  }
+  L.m.push(rec); mapCount++;
+}
+
+// every post office's own name is a locality it serves (its "cusba")
+for (const o of offices) addLocality(stripType(o.name), o, { k: 'office', s: 'OM', r: o.row });
+
+// ---------- VS: Karur Sub Division village sorting list ----------
+async function parseVS() {
+  const { value: html } = await mammoth.convertToHtml({ path: path.join(DIR, 'village sorting List Karur Sub Division DO.docx') });
+  const tokens = html.split(/(<table>[\s\S]*?<\/table>)/);
+  let cur = null, n = 0;
+  for (const t of tokens) {
+    if (!t.startsWith('<table>')) {
+      const paras = t.split('</p>').map(p => p.replace(/<br \/>/g, '\n').replace(/<[^>]+>/g, ''));
+      for (const p of paras) {
+        if (!/VILLAGE SORTING LIST/i.test(p)) continue;
+        const lines = p.split('\n').map(clean).filter(Boolean);
+        const boLine = lines.find(l => /\bBO\b|BO$/i.test(l) && !/VILLAGE/i.test(l)) || lines[1] || '';
+        const awLine = lines.find(l => /A\\W|A\/W/i.test(l)) || '';
+        const beat = (boLine.match(/BEAT\s*(\d+)/i) || [])[1];
+        const boName = boLine.replace(/BEAT\s*\d+/i, '').replace(/BO\s*$/i, '').replace(/BO$/i, '').trim();
+        const pin = (awLine.replace(/\s/g, '').match(/(\d{6})/) || [])[1];
+        const soName = awLine.replace(/A[\\/]W/i, '').replace(/\d[\d\s]*$/, '').trim();
+        n++;
+        const so = resolveOffice(soName, { type: 'SO', pin }, 'VS', `List ${n}`);
+        const bo = resolveOffice(boName, { type: 'BO', parent: so && so.id, pin }, 'VS', `List ${n}`);
+        cur = bo ? { bo, beat: beat ? 'BO Beat ' + beat : '', pin, list: n } : null;
+      }
+      continue;
+    }
+    if (!cur) continue;
+    const rows = t.split('</tr>');
+    rows.forEach((tr, ri) => {
+      const cells = tr.split('</td>').map(c => clean(c.replace(/<[^>]+>/g, ' ')));
+      if (cells.length < 4 || /FIXED VILLAGE/i.test(cells.join(' '))) return;
+      if (cells[1]) addLocality(cells[1], cur.bo, { k: 'fixed', b: cur.beat, s: 'VS', r: `List ${cur.list} row ${ri}`, srcPin: cur.pin });
+      if (cells[3]) addLocality(cells[3], cur.bo, { k: 'unfixed', b: cur.beat, s: 'VS', r: `List ${cur.list} row ${ri}`, srcPin: cur.pin });
+    });
+  }
+}
+
+// ---------- AV: Aravakurichi Sub Division sorting list ----------
+function parseAV() {
+  const wb = XLSX.readFile(path.join(DIR, 'Sorting list of AVK sub dvn.xlsx'));
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets.Sheet1, { header: 1, defval: '' });
+  let cur = null, lastSO = null;
+  rows.forEach((r, i) => {
+    if (i < 4) return;
+    const village = clean(r[1]), boCell = clean(r[2]), soCell = clean(r[3]), pinCell = clean(r[4]).replace(/\D/g, '');
+    const startsGroup = clean(r[0]) !== '';
+    if (startsGroup && boCell) {
+      const pin = /^\d{6}$/.test(pinCell) ? pinCell : (/^\d{6}$/.test(soCell) ? soCell : '');
+      if (pinCell && !/^\d{6}$/.test(pinCell)) issue('PIN_INVALID', 'AV', i + 1, `PIN "${clean(r[4])}" for ${boCell} is not a valid 6-digit PIN Code — office master PIN used.`);
+      const isSO = /\bSO\b/i.test(boCell);
+      let off;
+      if (isSO) { off = resolveOffice(boCell, { type: 'SO' }, 'AV', i + 1); lastSO = off; }
+      else {
+        const so = soCell && !/^\d+$/.test(soCell) ? resolveOffice(soCell, { type: 'SO' }, 'AV', i + 1) : lastSO;
+        off = resolveOffice(boCell, { type: 'BO', parent: so && so.id }, 'AV', i + 1);
+      }
+      cur = off ? { off, pin, row0: i + 1 } : null;
+    } else if (boCell && cur && phon(stripType(boCell)) !== phon(stripType(cur.off.name))) {
+      // a row naming a different office mid-group
+      const o = resolveOffice(boCell, {}, 'AV', i + 1);
+      if (o) cur = { off: o, pin: cur.pin, row0: i + 1 };
+    }
+    if (!cur || !village) return;
+    addLocality(village, cur.off, { k: 'village', s: 'AV', r: `Row ${i + 1}`, srcPin: cur.pin });
+  });
+}
+
+// ---------- MN: Manaparai Sub Division SO delivery areas ----------
+async function parseMN() {
+  const { value: html } = await mammoth.convertToHtml({ path: path.join(DIR, 'MNR-SO Delivery area.docx') });
+  const trs = html.split('</tr>');
+  let cur = null;
+  trs.forEach((tr, i) => {
+    const cells = tr.split('</td>').map(c => clean(c.replace(/<br \/>/g, ' ').replace(/<[^>]+>/g, ' '))).slice(0, -1);
+    if (!cells.length || /Delivery Area/i.test(cells.join(' '))) return;
+    // find a cell that names an office (has SO / known office) and one with a PIN
+    const pinIdx = cells.findIndex(c => /^\d{6}$/.test(c.replace(/\s/g, '')));
+    let area = '';
+    if (pinIdx >= 2) {
+      const soCell = cells[pinIdx - 1];
+      area = cells[pinIdx - 2];
+      const beat = (soCell.match(/\(([^)]*beat[^)]*)\)/i) || [])[1] || '';
+      const pin = cells[pinIdx].replace(/\s/g, '');
+      const so = resolveOffice(soCell.replace(/\(.*\)/, ''), { type: 'SO', pin }, 'MN', `Row ${i + 1}`);
+      cur = so ? { so, beat: nice(beat), pin } : null;
+    } else {
+      area = cells.filter(c => c && !/^\d+$/.test(c)).pop() || '';
+    }
+    if (!cur || !area || /^\d+$/.test(area)) return;
+    // "Dindigul Road ( Abbas Pettai, Ponnagaram … )" stays one locality — search matches the bracketed names too
+    addLocality(area.replace(/\(\s*/g, '(').replace(/\s*\)/g, ')'), cur.so, { k: 'delivery', b: cur.beat, s: 'MN', r: `Row ${i + 1}`, srcPin: cur.pin });
+  });
+}
+
+// ---------- DA: Karur Sub Division beat-wise delivery areas ----------
+function parseDA() {
+  const wb = XLSX.readFile(path.join(DIR, 'Delivery_Areas_Karur_SubDivision_16-12-2026.xlsx'));
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets['Delivery Areas'], { header: 1, defval: '' });
+  let office = null, beat = '';
+  rows.forEach((r, i) => {
+    if (i < 5) return;
+    if (clean(r[1])) office = resolveOffice(clean(r[1]), { type: 'SO' }, 'DA', i + 1);
+    if (clean(r[2])) beat = 'Postman Beat ' + clean(r[2]);
+    if (!office || !clean(r[5])) return;
+    addLocality(r[5], office, { k: 'beat', b: beat, s: 'DA', r: `Row ${i + 1}` });
+  });
+}
+
+(async () => {
+  await parseVS();
+  parseAV();
+  await parseMN();
+  parseDA();
+
+  // ---------- emit ----------
+  const offOut = offices
+    .sort((a, b) => ({ HO: 0, SO: 1, BO: 2 }[a.type] - { HO: 0, SO: 1, BO: 2 }[b.type]) || a.name.localeCompare(b.name))
+    .map(o => {
+      const x = { id: o.id, n: o.name, t: o.type, p: o.pin, pa: o.parent || '', sd: o.sd, d: o.district, tk: o.taluk, dl: o.dely, ad: o.addr };
+      if (o.lat && o.lng) { x.la = +o.lat.toFixed(5); x.lo = +o.lng.toFixed(5); }
+      if (o.phone) x.ph = o.phone;
+      if (o.prevName) x.pv = o.prevName;
+      return x;
+    });
+  const locOut = [...locs.values()].sort((a, b) => a.n.localeCompare(b.n)).map(L => ({ n: L.n, m: L.m }));
+  const counts = {};
+  issues.forEach(x => counts[x.c] = (counts[x.c] || 0) + 1);
+  const data = {
+    v: 1,
+    generated: new Date().toISOString(),
+    sources: {
+      OM: { name: 'Office Master — Karur Division', note: 'Facility IDs, PIN Codes, account offices, addresses' },
+      SD: { name: 'Office Master — Karur Sub Division (2026)', note: 'Current status of Karur Sub Division offices' },
+      VS: { name: 'Village Sorting List — Karur Sub Division', note: 'BO-wise fixed and unfixed villages, issued by the ASP, Karur Sub Division' },
+      AV: { name: 'Village Sorting List — Aravakurichi Sub Division', note: 'Villages mapped to BO / SO and PIN Code, as on 03.12.2026' },
+      MN: { name: 'SO Delivery Areas — Manaparai Sub Division', note: 'SO-wise / beat-wise delivery areas' },
+      DA: { name: 'Postman Beats & Delivery Areas — Karur Sub Division', note: 'Beat-wise delivery areas of Karur H.O and its S.Os, 16-12-2026' },
+    },
+    offices: offOut,
+    loc: locOut,
+    issues,
+  };
+  fs.writeFileSync(OUT, JSON.stringify(data));
+  console.log(`offices ${offOut.length} (HO ${offOut.filter(o => o.t === 'HO').length}, SO ${offOut.filter(o => o.t === 'SO').length}, BO ${offOut.filter(o => o.t === 'BO').length})`);
+  console.log(`localities ${locOut.length}, mappings ${mapCount}, multi-office ${locOut.filter(l => new Set(l.m.map(m => m.o)).size > 1).length}`);
+  console.log('issues', counts);
+  console.log('size', (fs.statSync(OUT).size / 1024).toFixed(1) + ' KB');
+})().catch(e => { console.error(e); process.exit(1); });

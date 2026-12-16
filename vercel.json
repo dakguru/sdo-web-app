@@ -114,6 +114,14 @@
       "destination": "/Leave Orders/delivery-areas.html"
     },
     {
+      "source": "/locality",
+      "destination": "/Leave Orders/locality.html"
+    },
+    {
+      "source": "/locality/",
+      "destination": "/Leave Orders/locality.html"
+    },
+    {
       "source": "/pli",
       "destination": "/Leave Orders/pli.html"
     },
