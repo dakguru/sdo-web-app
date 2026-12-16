@@ -186,7 +186,7 @@ main{min-height:60vh}
 .ritem .ric{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto}
 .mrow{display:flex;align-items:center;gap:8px;font:600 13px/1.35 var(--font);color:var(--ink-2);margin-top:5px}
 .mrow .pin{font-size:13.5px}
-mark{background:#fff3c4;color:inherit;border-radius:3px;padding:0 1px}
+mark{background:#fff3c4;color:inherit;border-radius:3px;padding:0}
 .more{width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1px dashed #cfd4dc;background:transparent;font:700 13.5px/1 var(--font);color:var(--navy-3)}
 
 /* badges */
@@ -893,7 +893,8 @@ function hl(text, raw){
   const t = esc(text); const q = clean(raw); if (!q || q.length < 2) return t;
   const parts = q.split(/\s+/).filter(w => w.length > 1).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (!parts.length) return t;
-  try{ return t.replace(new RegExp('(' + parts.join('|') + ')', 'ig'), '<mark>$1</mark>'); }catch(_){ return t; }
+  // One wrapper span keeps the name a single item inside flex rows (otherwise the row's gap splits the word).
+  try{ return '<span class="hlw">' + t.replace(new RegExp('(' + parts.join('|') + ')', 'ig'), '<mark>$1</mark>') + '</span>'; }catch(_){ return t; }
 }
 function statusBadge(m){
   if (m.ret) return `<span class="b nd">Inactive</span>`;
