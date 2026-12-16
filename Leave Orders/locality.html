@@ -357,6 +357,19 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
 .orow:hover{border-color:#c9cfd9;background:#fafbfc}
 .orow .cnt{margin-left:auto;font:700 12px/1 var(--font);color:var(--faint);white-space:nowrap}
 .addbar{display:flex;gap:8px;flex-wrap:wrap}
+.abar{position:sticky;top:61px;z-index:30;display:flex;align-items:center;gap:10px;margin:0 -4px 10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--sh-1)}
+.abar .bk{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 8px;border-radius:11px;background:var(--navy);color:#fff;font:700 13px/1 var(--font)}
+.abar .bk .i{width:18px;height:18px}
+.abar .at{flex:1;min-width:0;font:800 14px/1.25 var(--font-h);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar .at small{display:block;font:600 11.5px/1.3 var(--font);color:var(--muted)}
+.amatch{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.amatch .mh{padding:8px 12px;font:800 10.5px/1.2 var(--font);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);background:#f8f9fb;border-bottom:1px solid var(--line-2)}
+.amatch .mr{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line-2);font:600 13.5px/1.35 var(--font);color:var(--ink)}
+.amatch .mr:last-child{border-bottom:0}
+.amatch .mr .nm{flex:1;min-width:0}
+.amatch .mr .nm small{display:block;font:500 11.5px/1.3 var(--font);color:var(--muted)}
+.amatch.exact{border-color:#fda29b;box-shadow:0 0 0 3px rgba(240,68,56,.08)}
+.amatch .ok{padding:10px 12px;font:600 13px/1.4 var(--font);color:#067647;background:var(--ok-50)}
 .addbar .inp{flex:1 1 220px}
 .addbar .beat{flex:1 1 130px}
 .arow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);min-height:52px}
@@ -1287,7 +1300,7 @@ function audit(action, actor, x){
    5b. Add / Modify Area — office-wise data entry (like /deliveryareas)
    ===================================================================== */
 let BASKET_OPEN = false;
-let AREA_OFF = null, AREA_TAB = 'area', AREA_SD = '', AREA_PENDING = [], AREA_EDIT = null;
+let AREA_OFF = null, AREA_TAB = 'area', AREA_SD = '', AREA_PENDING = [], AREA_EDIT = null, AREA_Q = '', AREA_SCROLL = 0;
 let BASKET = (function(){ try{ return JSON.parse(localStorage.getItem('area_basket') || '[]'); }catch(_){ return []; } })();
 const saveBasket = () => { try{ localStorage.setItem('area_basket', JSON.stringify(BASKET)); }catch(_){} };
 const OPEN_ST = ['Submitted','Under Review','Clarification Required'];
@@ -1316,9 +1329,12 @@ function renderArea(id){
         list.map(o => '<a class="orow" href="#/area/' + encodeURIComponent(o.id) + '">' + typeBadge(o.t) + '<span>' + (raw ? hl(o.n, raw) : esc(o.n)) + (o.dl === 'ND' ? ' <span class="b nd">Non-delivery</span>' : '') + '</span><span class="cnt">' + plural((OLOC.get(o.id)||[]).length, 'entry', 'entries') + '</span>' + ico('chev','sm') + '</a>').join('') + '</div>';
     }).join('') || '<div class="card" style="margin-top:14px"><div class="empty"><b>No office found</b><div>Try part of the name or the PIN Code.</div></div></div>';
   };
-  $('aQ').oninput = draw;
+  $('aQ').value = AREA_Q;
+  $('aQ').oninput = () => { AREA_Q = $('aQ').value; draw(); };
+  $('aList').onclick = e => { if (e.target.closest('.orow')) AREA_SCROLL = window.scrollY; };
   $('aSd').onclick = e => { const b = e.target.closest('button'); if (!b) return; AREA_SD = b.dataset.v; $('aSd').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
   draw();
+  if (AREA_SCROLL){ const y = AREA_SCROLL; AREA_SCROLL = 0; requestAnimationFrame(() => window.scrollTo(0, y)); }
 }
 
 function areaEntries(o){
@@ -1344,7 +1360,8 @@ async function drawAreaOffice(o){
     const mine = BASKET.filter(b => b.o === o.id);
     const pendFor = k => AREA_PENDING.find(r => r.loc_key === k && (r.kind === 'delete' || r.kind === 'modify'));
     const queuedFor = k => mine.find(b => b.k === k && (b.kind === 'delete' || b.kind === 'modify'));
-    let h = '<div class="page-head">' + crumb([['Home','#/'],['Add / Modify Area','#/area'],[o.n]]) + '</div>' +
+    let h = '<div class="abar"><a class="bk" href="#/area" id="aBack">' + ico('back') + 'All offices</a><div class="at">' + esc(o.n) + '<small>PIN ' + fmtPin(o.p) + ' · ' + plural(E.area.length + E.firm.length, 'entry', 'entries') + '</small></div></div>' +
+      '<div class="page-head">' + crumb([['Home','#/'],['Add / Modify Area','#/area'],[o.n]]) + '</div>' +
       '<div class="ohero"><div class="top"><span class="tic ' + o.t.toLowerCase() + '">' + ico('office') + '</span><div style="flex:1;min-width:0"><h1>' + esc(o.n) + '</h1><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + typeBadge(o.t) + (par ? '<span class="b bo">A/w ' + esc(par.n) + '</span>' : '') + '<span class="b bo">' + esc(o.sd) + '</span></div></div>' +
       '<div style="text-align:right"><small style="display:block;font:800 10px/1 var(--font);letter-spacing:1.6px;color:var(--red-d);opacity:.75;margin-bottom:6px">PIN CODE</small><b class="pin" style="font-size:22px">' + fmtPin(o.p) + '</b><div style="margin-top:8px"><a class="btn ghost" href="#/area" style="height:30px;padding:0 6px">Change office</a></div></div></div></div>';
     if (dv) h += '<div class="alert warn" style="margin-top:12px">' + ico('info') + '<div><b>' + esc(o.n) + '</b> is a non-delivery office; its area is delivered by <b>' + esc(dv.n) + '</b>. Delivery areas are usually entered under <a href="#/area/' + encodeURIComponent(dv.id) + '" style="text-decoration:underline">' + esc(dv.n) + '</a>.</div></div>';
@@ -1356,7 +1373,7 @@ async function drawAreaOffice(o){
       '<div class="card pad" style="border-color:#c7d7fe;background:linear-gradient(180deg,#f7f9ff,#fff)"><label for="aNew" style="display:block;font:800 11.5px/1.2 var(--font);letter-spacing:.9px;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px">' + (AREA_TAB === 'area' ? 'Add a new area, street, village or colony' : 'Add an addressee, office or firm name') + '</label>' +
       '<div class="addbar"><input class="inp" id="aNew" maxlength="120" placeholder="' + (AREA_TAB === 'area' ? 'e.g. Bharathi Nagar 2nd Cross' : 'e.g. Sri Murugan Textiles, Cheran Nagar') + '" autocomplete="off" enterkeyhint="done" />' +
       '<input class="inp beat" id="aBeat" list="aBeats" maxlength="30" placeholder="Beat (optional)" value="' + esc(localStorage.getItem('area_beat_' + o.id) || '') + '" /><datalist id="aBeats">' + beats.map(b => '<option value="' + esc(b) + '">').join('') + '</datalist>' +
-      '<button class="btn pri" id="aAdd" style="height:50px">' + ico('plus') + 'Add</button></div><div class="hint">Press <b>Add</b> after each one. Your list is sent together at the end.</div></div>' +
+      '<button class="btn pri" id="aAdd" style="height:50px">' + ico('plus') + 'Add</button></div><div id="aMatch"></div><div class="hint">Press <b>Add</b> after each one. Your list is sent together at the end.</div></div>' +
       '<div class="toolbar" style="margin:14px 0 8px"><label class="mini-search"><svg class="i sm"><use href="#i-search"/></svg><input id="aFilter" placeholder="Find in ' + list.length + ' existing ' + (AREA_TAB === 'area' ? 'areas' : 'names') + '" /></label></div>' +
       '<div class="card" id="aRows"></div></div>';
     if (mine.length){
@@ -1407,6 +1424,30 @@ async function drawAreaOffice(o){
       const el = LBK.get(k);
       if (el && el.offices.length) toast(nm + ' added — note: it is also listed under ' + OFF.get(el.offices[0]).n, '');
     };
+    const showMatches = () => {
+      const raw = $('aNew').value, q = key(raw), pq = phon(raw), box = $('aMatch');
+      if (q.length < 2){ box.innerHTML = ''; return; }
+      const hit = k => k.includes(q) || (pq.length > 3 && phon(k).includes(pq));
+      const out = [], seen = new Set();
+      const push = (k, html, rank) => { if (seen.has(k + rank)) return; seen.add(k + rank); out.push([rank, html]); };
+      (OLOC.get(o.id) || []).forEach(x => { if (hit(x.loc.k)) push(x.loc.k, '<div class="mr"><span class="b ' + (x.loc.k === q ? 'bad' : 'warn') + '">' + (x.loc.k === q ? 'Already here' : 'Listed here') + '</span><span class="nm">' + hl(x.loc.n, raw) + '<small>' + esc(x.m.b || (KIND[x.m.k]||{}).t || '') + '</small></span></div>', x.loc.k === q ? 0 : 1); });
+      BASKET.filter(b => b.o === o.id).forEach(b => { const k = key(b.newName || b.name); if (hit(k)) push(k, '<div class="mr"><span class="b so">In your list</span><span class="nm">' + hl(b.newName || b.name, raw) + '</span></div>', k === q ? 0 : 2); });
+      AREA_PENDING.forEach(p => { const nm = p.new_name || p.locality, k = key(nm); if (hit(k)) push(k, '<div class="mr"><span class="b warn">Awaiting approval</span><span class="nm">' + hl(nm, raw) + '<small>' + esc(p.submitted_by || '') + ' · ' + esc(p.status) + '</small></span></div>', k === q ? 0 : 2); });
+      let other = 0;
+      for (const l of LBK.values()){
+        if (other >= 4) break;
+        if (!hit(l.k) || l.offices.includes(o.id) || !l.offices.length) continue;
+        other++;
+        const ofs = l.offices.map(id => OFF.get(id)).filter(Boolean);
+        push(l.k, '<div class="mr"><span class="b bo">Other office</span><span class="nm">' + hl(l.n, raw) + '<small>' + ofs.slice(0, 2).map(x => esc(x.n) + ' · ' + fmtPin(x.p)).join(', ') + (ofs.length > 2 ? ' +' + (ofs.length - 2) : '') + '</small></span></div>', 3);
+      }
+      out.sort((a, b) => a[0] - b[0]);
+      const exact = out.some(x => x[0] === 0);
+      box.innerHTML = '<div class="amatch' + (exact ? ' exact' : '') + '">' + (out.length
+        ? '<div class="mh">' + (exact ? 'Already entered — no need to add it again' : 'Similar names already entered · ' + out.length) + '</div>' + out.slice(0, 8).map(x => x[1]).join('') + (out.length > 8 ? '<div class="mr" style="color:var(--muted)">+' + (out.length - 8) + ' more</div>' : '')
+        : '<div class="ok">✓ Not listed yet under ' + esc(o.n) + ' — you can add it.</div>') + '</div>';
+    };
+    $('aNew').addEventListener('input', showMatches);
     $('aAdd').onclick = add;
     $('aNew').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } };
     $('areaBody').querySelectorAll('[data-pend]').forEach(r => r.onclick = () => showReq(AREA_PENDING.find(x => x.id === r.dataset.pend), IS_ADMIN));
