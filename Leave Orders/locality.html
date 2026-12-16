@@ -703,8 +703,8 @@ const FIRM = 'Addressee / Firm';
 const typeLabel = { HO:'Head Post Office', SO:'Sub Post Office', BO:'Branch Post Office' };
 const KIND = {
   office:   { t:'Post office village', d:'The village / area the post office is named after' },
-  fixed:    { t:'Fixed village', d:'Fixed village in the BO village sorting list' },
-  unfixed:  { t:'Unfixed village', d:'Unfixed village in the BO village sorting list' },
+  fixed:    { t:'Village', d:'Village in the BO village sorting list' },
+  unfixed:  { t:'Village', d:'Village in the BO village sorting list' },
   village:  { t:'Village', d:'Village in the sub division sorting list' },
   delivery: { t:'Delivery area', d:'Delivery area in the SO delivery list' },
   beat:     { t:'Postman beat area', d:'Delivery area of a postman beat' },
@@ -1089,7 +1089,7 @@ function bindCardActions(root){
   root.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
     const url = location.origin + '/locality' + b.dataset.url;
     const text = b.dataset.share;
-    if (navigator.share){ try{ await navigator.share({ title:'Karur Postal PIN Code Directory', text, url }); return; }catch(e){ if (e && e.name === 'AbortError') return; } }
+    if (navigator.share){ try{ await navigator.share({ title:'Karur PIN Code Directory', text, url }); return; }catch(e){ if (e && e.name === 'AbortError') return; } }
     copy(text + '\n' + url, 'Details copied');
   });
 }
@@ -1849,7 +1849,7 @@ async function exportOfficePdf(o, locs){
     doc.autoTable({ startY: 92, head: [['Sl.','Locality / Area','Mapping','Beat','Status','Remarks']], body: officeRows(o, locs),
       styles:{ fontSize:8.5, cellPadding:4, lineColor:[230,232,238], lineWidth:.5 }, headStyles:{ fillColor:[15,31,61], textColor:255, fontStyle:'bold' }, alternateRowStyles:{ fillColor:[248,249,251] },
       columnStyles:{ 0:{ cellWidth:26, halign:'right' }, 1:{ cellWidth:150, fontStyle:'bold' }, 2:{ cellWidth:80 }, 3:{ cellWidth:70 }, 4:{ cellWidth:60 } },
-      didDrawPage: () => { const H = doc.internal.pageSize.getHeight(); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(`Karur Postal PIN Code Directory · generated ${fmtDT(Date.now())} · Page ${doc.internal.getNumberOfPages()}`, 40, H - 20); doc.text('Developed by Arun Selvaraj, Instructor, WTC Karur', W - 40, H - 20, { align:'right' }); } });
+      didDrawPage: () => { const H = doc.internal.pageSize.getHeight(); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(`Karur PIN Code Directory · generated ${fmtDT(Date.now())} · Page ${doc.internal.getNumberOfPages()}`, 40, H - 20); doc.text('Developed by Arun Selvaraj, Instructor, WTC Karur', W - 40, H - 20, { align:'right' }); } });
     doc.save(`Localities_${o.n.replace(/[^A-Za-z0-9]+/g, '_')}.pdf`);
     toast('PDF downloaded', 'ok');
   }catch(e){ toast(friendly(e), 'err'); }
