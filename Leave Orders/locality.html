@@ -739,6 +739,15 @@ async function overlayLiveBeats(){
 }
 function niceName(s){ s = clean(s); return (s === s.toUpperCase() || s === s.toLowerCase()) ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s.replace(/^[a-z]/, c => c.toUpperCase()); }
 
+// Supabase returns at most 1,000 rows per request — read in pages.
+async function selectAll(table, query){
+  const out = [];
+  for (let off = 0; ; off += 1000){
+    const rows = await SB.select(table, query + '&limit=1000&offset=' + off);
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
 async function loadData(force){
   const CK = 'loc_data_v1', TK = 'loc_data_t';
   let text = null;
@@ -754,7 +763,7 @@ async function loadData(force){
   }
   D = JSON.parse(text);
   // published records + live beats (best effort, both optional)
-  const recP = SB.select('app_locality_records', 'select=*&order=verified_at_ms.asc').then(r => { RECORDS = r || []; cloudOK = true; try{ localStorage.setItem('loc_recs', JSON.stringify(RECORDS)); }catch(_){} })
+  const recP = selectAll('app_locality_records', 'select=*&order=verified_at_ms.asc,id.asc').then(r => { RECORDS = r || []; cloudOK = true; try{ localStorage.setItem('loc_recs', JSON.stringify(RECORDS)); }catch(_){} })
     .catch(e => { cloudOK = /app_locality/.test(String(e.message)) ? 'nosetup' : false; try{ RECORDS = JSON.parse(localStorage.getItem('loc_recs')||'[]'); }catch(_){ RECORDS = []; } });
   await Promise.all([recP, overlayLiveBeats()]);
   indexData();
