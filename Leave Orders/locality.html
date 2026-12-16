@@ -661,6 +661,14 @@ function indexData(){
     if (o.pa){ if(!KIDS.has(o.pa)) KIDS.set(o.pa, []); KIDS.get(o.pa).push(o); }
     if (o.p){ if(!PINS.has(o.p)) PINS.set(o.p, []); PINS.get(o.p).push(o); }
   }
+  // A non-delivery office's area is delivered by the one delivery HO/SO that shares its PIN
+  // (e.g. Gandhigramam S.O → Pasupathipalayam S.O for 639004). Left blank if that is not unique.
+  for (const o of OFF.values()){
+    delete o.dv;
+    if (o.dl !== 'ND') continue;
+    const d = (PINS.get(o.p)||[]).filter(x => x.id !== o.id && x.t !== 'BO' && x.dl !== 'ND');
+    if (d.length === 1) o.dv = d[0].id;
+  }
   // bundle + published layer
   const map = new Map();
   for (const L of D.loc){
@@ -828,7 +836,7 @@ function renderResults(){
   const total = r.pins.length + r.offices.length + r.locs.length;
   if (r.pins.length){
     html += `<div class="rgroup"><h3>PIN Codes</h3><div class="rlist">` + r.pins.slice(0, 12).map(p => {
-      const offs = PINS.get(p) || []; const main = offs.find(o => o.t !== 'BO') || offs[0];
+      const offs = PINS.get(p) || []; const main = pinDelivery(p)[0] || offs.find(o => o.t !== 'BO') || offs[0];
       const nLoc = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0);
       return `<a class="ritem" href="#/pin/${p}"><span class="ric qi r">${ico('hash')}</span><span class="rmain"><span class="rt">${esc(main ? main.n : '')}${offs.length>1?` <span class="b so">+${offs.length-1} offices</span>`:''}</span><span class="rs">${offs.filter(o=>o.t!=='BO').map(o=>esc(o.n)).join(' · ') || 'Branch offices'} — <b>${nLoc}</b> mapped localities</span></span><span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(p)}</span></span></a>`;
     }).join('') + `</div></div>`;
@@ -862,11 +870,13 @@ function emptyResult(raw){
       <a class="btn" href="#/report?kind=correction&loc=${encodeURIComponent(clean(raw))}">${ico('log')}Submit Correction</a>
     </div></div></div>`;
 }
+const dvOf = o => o && o.dv ? OFF.get(o.dv) : null;
+const pinDelivery = p => (PINS.get(p)||[]).filter(o => o.t !== 'BO' && o.dl !== 'ND');
 function officeItem(o, raw, sim){
   const par = o.pa && OFF.get(o.pa);
   const n = (OLOC.get(o.id)||[]).length;
   const ic = o.t === 'HO' ? 'r' : o.t === 'SO' ? 'n' : 'g';
-  return `<a class="ritem" href="#/office/${encodeURIComponent(o.id)}"><span class="ric qi ${ic}">${ico('office')}</span><span class="rmain"><span class="rt">${raw?hl(o.n, raw):esc(o.n)} ${typeBadge(o.t)}${o.dl==='ND'?'<span class="b nd">Non-delivery</span>':''}${sim?'<span class="b sim">Similar spelling</span>':''}</span><span class="rs">${par?`A/w <b>${esc(par.n)}</b> · `:''}${esc(o.sd)} Sub Division${n?` · ${n} localities`:''}</span></span><span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(o.p)}</span></span></a>`;
+  return `<a class="ritem" href="#/office/${encodeURIComponent(o.id)}"><span class="ric qi ${ic}">${ico('office')}</span><span class="rmain"><span class="rt">${raw?hl(o.n, raw):esc(o.n)} ${typeBadge(o.t)}${o.dl==='ND'?'<span class="b nd">Non-delivery</span>':''}${sim?'<span class="b sim">Similar spelling</span>':''}</span><span class="rs">${dvOf(o)?`Delivered by <b>${esc(dvOf(o).n)}</b> · `:''}${par?`A/w <b>${esc(par.n)}</b> · `:''}${esc(o.sd)} Sub Division${n?` · ${n} localities`:''}</span></span><span class="rpin"><span class="pin"><small>PIN</small>${fmtPin(o.p)}</span></span></a>`;
 }
 function locItem({l, sim, alias}, raw){
   const live = l.live; const offs = l.offices.map(id => OFF.get(id));
@@ -921,16 +931,19 @@ function mappingCard(l, o, ms, multi){
   const beats = [...new Set(ms.map(m => m.b).filter(Boolean))].join(', ');
   const lb = ms.some(m => m.lb);
   const fromSorting = ms.some(m => /VS|AV/.test(m.s));
-  const deliveryOffice = o.dl === 'ND' ? `${esc(o.n)} <span class="b nd">Non-delivery</span>` : `<a href="#/office/${encodeURIComponent(o.id)}">${esc(o.n)}</a>`;
+  const dv = dvOf(o);
+  const deliveryOffice = dv ? `<a href="#/office/${encodeURIComponent(dv.id)}">${esc(dv.n)}</a><br><span class="muted" style="font-weight:600;font-size:12.5px">${esc(o.n)} is a non-delivery office</span>` : o.dl === 'ND' ? `${esc(o.n)} <span class="b nd">Non-delivery</span>` : `<a href="#/office/${encodeURIComponent(o.id)}">${esc(o.n)}</a>`;
   let guide;
   if (multi){
     guide = `<div class="guide caution"><h4>${ico('alert','sm')}Sorting guidance</h4><p>This name is also mapped to other offices. Confirm the street / landmark in the address before sorting to <b>${esc(o.n)}</b> (PIN <b>${fmtPin(o.p)}</b>).</p></div>`;
+  } else if (dv){
+    guide = `<div class="guide"><h4>${ico('mail','sm')}Sorting guidance</h4><p><b>${esc(o.n)}</b> is a non-delivery office. Refer this article to the delivery channel of <b>${esc(dv.n)}</b> — PIN <b>${fmtPin(o.p)}</b>.</p></div>`;
   } else if (o.t === 'BO'){
     guide = `<div class="guide"><h4>${ico('mail','sm')}Sorting guidance</h4><p>${fromSorting?'As per the village sorting list, ':'Based on the recorded mapping, '}refer this article to <b>${esc(o.n)}</b>${par?`, in account with <b>${esc(par.n)}</b>`:''} — PIN <b>${fmtPin(o.p)}</b>.</p></div>`;
   } else {
     guide = `<div class="guide"><h4>${ico('mail','sm')}Sorting guidance</h4><p>Based on the recorded delivery area, refer this article to the delivery channel of <b>${esc(o.n)}</b>${beats?` (${esc(beats)})`:''} — PIN <b>${fmtPin(o.p)}</b>.</p></div>`;
   }
-  const shareTxt = `${l.n}\nPIN Code: ${o.p}\nPost Office: ${o.n} (${o.t})${par?`\nAccount Office: ${par.n}`:''}\nKarur Postal Division, Tamil Nadu Circle`;
+  const shareTxt = `${l.n}\nPIN Code: ${o.p}\nPost Office: ${o.n} (${o.t})${par?`\nAccount Office: ${par.n}`:''}${dv?`\nDelivery Office: ${dv.n}`:''}\nKarur Postal Division, Tamil Nadu Circle`;
   return `<article class="mcard">
     <div class="mhead"><div class="pinbox"><small>PIN CODE</small><b>${fmtPin(o.p)}</b></div>
       <div class="mo"><div class="on">${esc(o.n)}</div><div class="ol">${typeBadge(o.t)}${verified?`<span class="b ok">${ico('check')}Verified</span>`:`<span class="b off">${ico('log')}Official list</span>`}${multi?'<span class="b warn">One of several</span>':''}${lb?'<span class="b so">Letter box</span>':''}</div></div></div>
@@ -983,6 +996,7 @@ function renderOffice(id){
       <div class="pinbox" style="padding:12px 14px;border-radius:16px;background:linear-gradient(160deg,#fff5f6,#fff);border:1.5px solid #f6c9d1;text-align:center"><small style="display:block;font:800 10px/1 var(--font);letter-spacing:1.6px;color:var(--red-d);opacity:.75;margin-bottom:6px">PIN CODE</small><b class="pin" style="font-size:24px">${fmtPin(o.p)}</b></div></div>
     <dl class="kv">
       <div><dt>Office Type</dt><dd>${typeLabel[o.t]}</dd></div>
+      ${o.dl==='ND'?`<div><dt>Delivery Office</dt><dd>${dvOf(o)?`<a href="#/office/${encodeURIComponent(o.dv)}">${esc(dvOf(o).n)}</a><br><span class="muted" style="font-weight:600;font-size:12.5px">This is a non-delivery office; its area is delivered by ${esc(dvOf(o).n)}</span>`:'Non-delivery office'}</dd></div>`:''}
       <div><dt>Account Office</dt><dd>${par?`<a href="#/office/${encodeURIComponent(par.id)}">${esc(par.n)}</a>`:'Karur Division'}</dd></div>
       ${gpar?`<div><dt>Head Office</dt><dd><a href="#/office/${encodeURIComponent(gpar.id)}">${esc(gpar.n)}</a></dd></div>`:''}
       <div><dt>Sub Division</dt><dd>${esc(o.sd)}</dd></div>
@@ -1035,7 +1049,8 @@ function renderOffice(id){
 }
 
 function renderPin(p){
-  const offs = (PINS.get(p)||[]).slice().sort((a,b) => ({HO:0,SO:1,BO:2}[a.t] - {HO:0,SO:1,BO:2}[b.t]) || a.n.localeCompare(b.n));
+  const offs = (PINS.get(p)||[]).slice().sort((a,b) => ({HO:0,SO:1,BO:2}[a.t] - {HO:0,SO:1,BO:2}[b.t]) || (a.dl==='ND') - (b.dl==='ND') || a.n.localeCompare(b.n));
+  const dels = pinDelivery(p), nds = offs.filter(o => o.dl === 'ND');
   const body = $('pinBody');
   if (!offs.length){ body.innerHTML = `<div class="page-head">${crumb([['Home','#/'],['PIN Codes','#/pins'],[fmtPin(p)]])}</div><div class="alert bad">${ico('alert')}<div><b>${fmtPin(p)}</b> is not a PIN Code of any Post Office in Karur Postal Division.</div></div>`; return; }
   const total = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0);
@@ -1044,7 +1059,7 @@ function renderPin(p){
   <div class="ohero"><div class="top"><span class="tic ho">${ico('hash')}</span><div style="flex:1;min-width:0"><div class="muted" style="font:800 11px/1 var(--font);letter-spacing:1.6px">PIN CODE</div><h1 class="pin" style="font-size:clamp(30px,7vw,42px);margin-top:6px">${fmtPin(p)}</h1></div>
     <button class="btn" data-copy="${p}" data-label="PIN Code copied">${ico('copy')}Copy</button></div>
     <dl class="kv"><div><dt>Post Offices</dt><dd>${offs.length} (${['HO','SO','BO'].map(t => { const n = offs.filter(o=>o.t===t).length; return n?n+' '+t:''; }).filter(Boolean).join(', ')})</dd></div><div><dt>Mapped Localities</dt><dd>${total}</dd></div><div><dt>Sub Division</dt><dd>${esc(sd)}</dd></div><div><dt>Division / Circle</dt><dd>Karur · Tamil Nadu</dd></div></dl></div>
-  ${offs.length>1?`<div class="alert info" style="margin-top:14px">${ico('info')}<div>This PIN Code is shared by <b>${offs.length} post offices</b>. Use the locality to find the office that delivers it.</div></div>`:''}
+  ${dels.length===1&&offs.length>1?`<div class="alert ok" style="margin-top:14px">${ico('check')}<div>Delivery office for PIN <b>${fmtPin(p)}</b>: <a href="#/office/${encodeURIComponent(dels[0].id)}" style="text-decoration:underline"><b>${esc(dels[0].n)}</b></a>${dels[0].t==='HO'?'':' — the only delivery S.O for this PIN'}.${nds.length?` ${nds.map(o=>`<b>${esc(o.n)}</b>`).join(', ')} ${nds.length>1?'are non-delivery offices whose areas are':'is a non-delivery office whose area is'} delivered by ${esc(dels[0].n)}.`:''}${offs.some(o=>o.t==='BO'&&o.dl!=='ND')?' Branch offices deliver their own villages.':''}</div></div>`:offs.length>1?`<div class="alert info" style="margin-top:14px">${ico('info')}<div>This PIN Code is shared by <b>${offs.length} post offices</b>. Use the locality to find the office that delivers it.</div></div>`:''}
   <div class="section"><div class="sec-h"><h2>Post offices with this PIN</h2></div><div class="rlist">${offs.map(o => officeItem(o)).join('')}</div></div>`;
   body.innerHTML = h; bindCardActions(body);
 }
@@ -1062,9 +1077,9 @@ function renderPins(){
   const pins = [...PINS.keys()].filter(p => !q || p.startsWith(q)).sort();
   $('pinCount').textContent = `${PINS.size} PIN Codes in Karur Postal Division`;
   $('pinList').innerHTML = pins.map(p => {
-    const offs = PINS.get(p); const main = offs.filter(o => o.t !== 'BO');
+    const offs = PINS.get(p); const main = offs.filter(o => o.t !== 'BO').sort((a,b) => (a.dl==='ND') - (b.dl==='ND'));
     const nLoc = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0);
-    return `<a class="ritem" href="#/pin/${p}"><span class="rpin" style="text-align:left;min-width:96px"><span class="pin">${fmtPin(p)}</span></span><span class="rmain"><span class="rt">${main.map(o=>esc(o.n)).join(' · ') || esc(offs[0].n)}</span><span class="rs">${offs.length} office${offs.length>1?'s':''} · ${offs.filter(o=>o.t==='BO').length} BO · ${nLoc} localities · ${esc(offs[0].sd)}</span></span>${ico('chev')}</a>`;
+    return `<a class="ritem" href="#/pin/${p}"><span class="rpin" style="text-align:left;min-width:96px"><span class="pin">${fmtPin(p)}</span></span><span class="rmain"><span class="rt">${main.map(o=>esc(o.n)+(o.dl==='ND'?' <span class="b nd">Non-delivery</span>':'')).join(' · ') || esc(offs[0].n)}</span><span class="rs">${offs.length} office${offs.length>1?'s':''} · ${offs.filter(o=>o.t==='BO').length} BO · ${nLoc} localities · ${esc(offs[0].sd)}</span></span>${ico('chev')}</a>`;
   }).join('');
 }
 
