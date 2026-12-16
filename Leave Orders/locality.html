@@ -535,7 +535,7 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
   <!-- ===================== REPORT ===================== -->
   <section class="view" id="v-report">
     <div class="wrap" style="max-width:720px">
-      <div class="page-head"><div class="crumb"><a href="#/">Home</a><svg class="i sm"><use href="#i-chev"/></svg>Submit</div><h1 id="repTitle">Report Incorrect Information</h1><p>Your submission goes to the Division / Office Administrator. Nothing in the directory changes until it is verified and approved.</p></div>
+      <div class="page-head"><div class="crumb"><a href="#/">Home</a><svg class="i sm"><use href="#i-chev"/></svg>Submit</div><h1 id="repTitle">Add/Modify Area</h1><p>Your submission goes to the Division / Office Administrator. Nothing in the directory changes until it is verified and approved.</p></div>
       <div class="card pad form" style="margin-top:12px">
         <div class="field">
           <label>What would you like to do?</label>
@@ -970,7 +970,7 @@ function renderLoc(k){
   [...groups.entries()].sort((a,b) => (b[1].some(m=>m.v)?1:0) - (a[1].some(m=>m.v)?1:0)).forEach(([oid, ms]) => { h += mappingCard(l, OFF.get(oid), ms, multi); });
   const retired = l.m.filter(m => m.ret);
   if (retired.length) h += `<div class="alert info" style="margin-top:14px">${ico('info')}<div>${retired.map(m => `No longer mapped to <b>${esc(OFF.get(m.o).n)}</b> (retired ${fmtDate(m.ret.at)}${m.ret.why?': '+esc(m.ret.why):''}).`).join('<br>')}</div></div>`;
-  h += `<div class="card pad" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font:800 15px/1.3 var(--font-h)">Is something wrong or missing?</b><div class="muted" style="font-size:13px">Send a correction. An administrator verifies it before the directory changes.</div></div><a class="btn pri" href="#/report?kind=correction&loc=${encodeURIComponent(l.n)}&o=${encodeURIComponent(offs[0].id)}">${ico('flag')}Report Incorrect Information</a></div>`;
+  h += `<div class="card pad" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font:800 15px/1.3 var(--font-h)">Is something wrong or missing?</b><div class="muted" style="font-size:13px">Send a correction. An administrator verifies it before the directory changes.</div></div><a class="btn pri" href="#/report?kind=correction&loc=${encodeURIComponent(l.n)}&o=${encodeURIComponent(offs[0].id)}">${ico('flag')}Add/Modify Area</a></div>`;
   body.innerHTML = h;
   bindCardActions(body);
 }
@@ -1019,7 +1019,7 @@ function mappingCard(l, o, ms, multi){
       <button class="btn" data-copy="${esc(o.p)}" data-label="PIN Code copied">${ico('copy')}Copy PIN</button>
       <button class="btn" data-copy="${esc(o.n)}" data-label="Office copied">${ico('copy')}Copy Office</button>
       <button class="btn" data-share="${esc(shareTxt)}" data-url="#/loc/${encodeURIComponent(l.k)}">${ico('share')}Share</button>
-      <a class="btn badb" href="#/report?kind=correction&loc=${encodeURIComponent(l.n)}&o=${encodeURIComponent(o.id)}">${ico('flag')}Report incorrect</a>
+      <a class="btn badb" href="#/report?kind=correction&loc=${encodeURIComponent(l.n)}&o=${encodeURIComponent(o.id)}">${ico('flag')}Add/Modify Area</a>
     </div>
     ${ms.map(m => `<div class="src">${srcLine(m)}</div>`).join('')}
   </article>`;
@@ -1175,7 +1175,7 @@ let repKind = 'correction'; const picked = { cur:null, new:null, mine:null };
 function setRepKind(k){
   repKind = k;
   $('repKind').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
-  $('repTitle').textContent = { correction:'Report Incorrect Information', new:'Suggest a New Locality', missing:'Report a Missing Area', alias:'Add an Alternative Name' }[k];
+  $('repTitle').textContent = { correction:'Add/Modify Area', new:'Suggest a New Locality', missing:'Report a Missing Area', alias:'Add an Alternative Name' }[k];
   $('fCur').style.display = (k === 'correction' || k === 'alias') ? '' : 'none';
   $('fNew').style.display = k === 'alias' ? 'none' : '';
   $('fCat').style.display = k === 'alias' || k === 'correction' ? 'none' : '';
@@ -1454,7 +1454,7 @@ async function renderUpdates(){
   const queued = JSON.parse(localStorage.getItem('loc_queue') || '[]');
   $('myCount').textContent = mine.length ? mine.length + ' on this device' : '';
   $('recentRecs').innerHTML = RECORDS.length ? RECORDS.slice().sort((a,b) => b.verified_at_ms - a.verified_at_ms).slice(0, 25).map(recordItem).join('') : `<div class="card"><div class="empty"><div class="em-ic">${ico('shield')}</div><b>No verified changes yet</b><div>Corrections approved by administrators will appear here.</div></div></div>`;
-  if (!mine.length){ $('myReqs').innerHTML = `<div class="card"><div class="empty"><div class="em-ic">${ico('mail')}</div><b>No requests from this device</b><div>Requests you submit are listed here.</div><div class="actions" style="justify-content:center;padding:14px 0 0"><a class="btn pri" href="#/report">${ico('flag')}Report incorrect information</a></div></div></div>`; return; }
+  if (!mine.length){ $('myReqs').innerHTML = `<div class="card"><div class="empty"><div class="em-ic">${ico('mail')}</div><b>No requests from this device</b><div>Requests you submit are listed here.</div><div class="actions" style="justify-content:center;padding:14px 0 0"><a class="btn pri" href="#/report">${ico('flag')}Add/Modify Area</a></div></div></div>`; return; }
   $('myReqs').innerHTML = `<div class="skel"></div>`;
   let rows = [];
   try{ rows = await SB.select('app_locality_requests', 'id=in.(' + mine.map(encodeURIComponent).join(',') + ')&select=*&order=created_at_ms.desc'); }
