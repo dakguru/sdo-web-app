@@ -93,6 +93,7 @@ import com.karursdo.pincode.data.clean
 import com.karursdo.pincode.data.fmtDate
 import com.karursdo.pincode.data.fmtPin
 import com.karursdo.pincode.data.key
+import com.karursdo.pincode.data.phon
 import com.karursdo.pincode.data.plural
 import kotlinx.coroutines.launch
 
@@ -199,6 +200,7 @@ fun EditOfficeScreen(nav: Nav, id: String, focus: String) {
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { add() }),
                         )
+                        MatchPanel(name, o, all, mine, pending)
                         Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
@@ -503,3 +505,61 @@ fun StatusPill(status: String) = when (status) {
 }
 
 @Suppress("unused") private val keep = mutableStateListOf<Int>()
+
+
+/** Live "already entered?" check shown under the Add field while typing. */
+@Composable
+private fun MatchPanel(raw: String, o: Office, all: List<LocAtOffice>, mine: List<Change>, pending: List<Req>) {
+    val d = Repo.dir ?: return
+    val q = key(raw); val pq = phon(raw)
+    data class Hit(val rank: Int, val label: String, val bg: Color, val fg: Color, val name: String, val sub: String)
+    val hits = remember(q, all, mine.size, pending, Repo.version) {
+        if (q.length < 2) return@remember emptyList<Hit>()
+        fun hit(k: String) = k.contains(q) || (pq.length > 3 && phon(k).contains(pq))
+        val out = ArrayList<Hit>(); val seen = HashSet<String>()
+        fun push(h: Hit, k: String) { if (seen.add(k + h.rank)) out += h }
+        all.forEach { x -> if (hit(x.loc.k)) push(
+            if (x.loc.k == q) Hit(0, "Already here", C.BadSoft, C.Bad, x.loc.n, x.m.b ?: KIND[x.m.k]?.title ?: "")
+            else Hit(1, "Listed here", C.WarnSoft, C.WarnDeep, x.loc.n, x.m.b ?: KIND[x.m.k]?.title ?: ""), x.loc.k) }
+        mine.forEach { c -> val nm = c.newName?.takeIf { it.isNotBlank() } ?: c.name; val k = key(nm)
+            if (hit(k)) push(Hit(if (k == q) 0 else 2, "In your list", Color(0xFFE8EDF7), C.Navy2, nm, ""), k) }
+        pending.forEach { p -> val nm = p.newName?.takeIf { it.isNotBlank() } ?: p.locality; val k = key(nm)
+            if (hit(k)) push(Hit(if (k == q) 0 else 2, "Awaiting approval", C.WarnSoft, C.WarnDeep, nm, "${p.submittedBy} · ${p.status}"), k) }
+        var other = 0
+        for (l in d.lbk.values) {
+            if (other >= 4) break
+            if (!hit(l.k) || o.id in l.offices || l.offices.isEmpty()) continue
+            other++
+            val ofs = l.offices.mapNotNull { d.off[it] }
+            push(Hit(3, "Other office", Color(0xFFF2F4F7), Color(0xFF475467), l.n,
+                ofs.take(2).joinToString(", ") { "${it.n} · ${fmtPin(it.p)}" } + if (ofs.size > 2) " +${ofs.size - 2}" else ""), l.k)
+        }
+        out.sortedBy { it.rank }
+    }
+    androidx.compose.animation.AnimatedVisibility(q.length >= 2, enter = fadeIn() + androidx.compose.animation.expandVertically(), exit = fadeOut() + androidx.compose.animation.shrinkVertically()) {
+        val exact = hits.any { it.rank == 0 }
+        Column(
+            Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White)
+                .border(if (exact) 1.5.dp else 1.dp, if (exact) Color(0xFFFDA29B) else C.Line, RoundedCornerShape(14.dp))
+        ) {
+            if (hits.isEmpty()) {
+                Text("✓ Not listed yet under ${o.n} — you can add it.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                    color = C.OkDeep, modifier = Modifier.fillMaxWidth().background(C.OkSoft).padding(12.dp))
+            } else {
+                Text(if (exact) "ALREADY ENTERED — NO NEED TO ADD IT AGAIN" else "SIMILAR NAMES ALREADY ENTERED · ${hits.size}",
+                    style = MaterialTheme.typography.labelSmall, letterSpacing = 0.8.sp, color = if (exact) C.Bad else C.Muted,
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFFF8F9FB)).padding(horizontal = 12.dp, vertical = 8.dp))
+                hits.take(6).forEach { h ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Pill(h.label.uppercase(), h.bg, h.fg); Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(highlight(h.name, raw), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = C.Ink)
+                            if (h.sub.isNotBlank()) Text(h.sub, style = MaterialTheme.typography.bodySmall, color = C.Muted, maxLines = 2)
+                        }
+                    }
+                }
+                if (hits.size > 6) Text("+${hits.size - 6} more", style = MaterialTheme.typography.bodySmall, color = C.Muted, modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
+            }
+        }
+    }
+}
