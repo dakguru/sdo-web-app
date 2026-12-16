@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Karur Postal PIN Code Directory · Karur Postal Division</title>
+<title>Karur PIN Code Directory · Karur Postal Division</title>
 <meta name="description" content="Find the right Post Office and PIN Code for any village, street or area in Karur Postal Division, Tamil Nadu Circle. Find the Right Office. Verify the Right PIN. Sort Mail Correctly." />
 <meta name="theme-color" content="#0f1f3d" />
 <!-- PUBLIC page (/locality): no auth-guard. Anyone can search; anyone can send a
@@ -1937,10 +1937,10 @@ function route(){
   else { show('home'); view = 'home'; renderHome(); }
   CUR = view;
   const navKey = ['loc','pin','search'].includes(view) ? (window.innerWidth < 960 ? 'home' : 'search') : view === 'office' ? 'offices' : view === 'report' ? 'updates' : view === 'admin' ? 'profile' : view;
-  if (view === 'area') setTimeout(() => { document.title = 'Add / Modify Area · Karur Postal PIN Code Directory'; });
+  if (view === 'area') setTimeout(() => { document.title = 'Add / Modify Area · Karur PIN Code Directory'; });
   document.querySelectorAll('#bnav a, #topnav a').forEach(a => a.classList.toggle('on', a.dataset.r === navKey));
   if (view !== 'home' && view !== 'search') window.scrollTo({ top:0, behavior:'instant' in window ? 'instant' : 'auto' });
-  document.title = ({ loc:'Locality', office:'Post Office', pin:'PIN ' + (parts[1]||''), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] ? ({ loc:(LBK.get(parts[1])||{}).n || 'Locality', office:(OFF.get(parts[1])||{}).n || 'Post Office', pin:'PIN ' + fmtPin(parts[1]), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] + ' · ') : '') + 'Karur Postal PIN Code Directory';
+  document.title = ({ loc:'Locality', office:'Post Office', pin:'PIN ' + (parts[1]||''), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] ? ({ loc:(LBK.get(parts[1])||{}).n || 'Locality', office:(OFF.get(parts[1])||{}).n || 'Post Office', pin:'PIN ' + fmtPin(parts[1]), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] + ' · ') : '') + 'Karur PIN Code Directory';
 }
 
 // search input
