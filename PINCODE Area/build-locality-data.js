@@ -353,11 +353,76 @@ function parseDA() {
   });
 }
 
+// ---------- KL: Kulittalai Sub Division BO / SO delivery villages & areas ----------
+// Every spreadsheet row is tied to its office by Facility ID (checked by hand against the office master,
+// 16-12-2026) — nothing is matched by name similarity. Group PINs in the sheet are checked against the office.
+const KL_ROWS = {
+  4:'PO29402201000', 5:'BO29402201001', 6:'BO29402201002', 7:'BO29402201003', 8:'BO29402201004', 9:'BO29402201005',
+  10:'BO29402201006', 11:'BO29402201008', 12:'BO29402201010', 13:'BO29402201011',
+  14:'PO29402204000', 15:'BO29402204001', 16:'BO29402204002', 17:'BO29402204003', 18:'BO29402204004', 19:'BO29402204005',
+  20:'BO29402204006', 21:'BO29402204007',
+  22:'PO29402206000', 23:'BO29402206001', 24:'BO29402206002', 25:'BO29402206003', 26:'BO29402206004', 27:'BO29402206005',
+  28:'BO29402206006', 29:'BO29402206007', 30:'BO29402206008', 31:'BO29402206009',
+  32:'PO29402209000', 33:'BO29402209001', 34:'BO29402209002', 35:'BO29402209003', 36:'BO29402209004', 37:'BO29402209005', 38:'BO29402209006',
+  39:'PO29402211000', 40:'BO29402211001', 41:'BO29402211002', 42:'BO29402211003', 43:'BO29402211004', 44:'BO29402211005',
+  45:'BO29402211006', 46:'BO29402211007', 47:'BO29402211008', 48:'BO29402211009', 49:'BO29402211010',
+  50:'PO29402213000', 51:'BO29402213001', 52:'BO29402213002', 53:'BO29402213003', 54:'BO29402213006', 55:'BO29402213007',
+  56:'BO29402213004', 57:'BO29402213008', 58:'BO29402213005',
+  59:'PO29402217000', 60:'BO29402217001', 61:'BO29402217002', 62:'BO29402217003', 63:'BO29402217004', 64:'BO29402217006',
+  65:'BO29402217009', 66:'BO29402217010', 67:'BO29402217011', 68:'BO29402217012', 69:'BO29402217013',
+  70:'PO29402219000', 71:'BO29402219001', 72:'BO29402219002', 73:'BO29402219009', 74:'BO29402219003', 75:'BO29402219004',
+  76:'BO29402219010', 77:'BO29402219005', 78:'BO29402219006', 79:'BO29402219007', 80:'BO29402219008',
+};
+// Rows whose text cannot be split mechanically: the split below follows the sheet's own village counts where given.
+const KL_TEXT = {
+  5:  'Fixed: Kalaiyapatti, Chinandipatti, Salikaraipatti Unfixed: C Pudhur, Kulathupalayam, Madukarai East, Kalathupatty South, Kommyampattiyar Nagar, Rajalingam Nagar South',
+  61: 'Fixed: Kavalkaranpatti, Uppukachipatti Unfixed: Desipatti, Anna Nagar',
+  63: 'Fixed: Keelaveliyur, Melaveliyur Unfixed: Manickapuram, Idaiyapatti, Renganathapuram, Alaganampatti, Nelluripatti, Manjampatti, Pillaiyar Kovilpatti, Sevakattupatti, Perumal Kovil Patti, Thirumalai Nagar, Thennagar, Periyakalathupatti, Karaiyampatti',
+};
+// Obvious misspellings of the office's own village (the office name itself is the reference).
+const KL_FIX = { 'munayanr':'Munayanur', 'racahandar thirumalai':'Rachandar Thirumalai', 'timachipuram':'Timmachipuram', 'manjayackenpatti':'Manjanaickenpatti' };
+function parseKL() {
+  const wb = XLSX.readFile(path.join(DIR, 'Kulittalai BOs Delivery Villages and Area.xlsx'));
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets['SSA&PPF'], { header: 1, defval: '' });
+  let pin = '';
+  rows.forEach((r, i) => {
+    const rowNo = i + 1;
+    if (rowNo < 4) return;
+    if (/^\d{6}$/.test(clean(r[1]))) pin = clean(r[1]);
+    const id = KL_ROWS[rowNo];
+    if (!id) { if (clean(r[2])) issue('OFFICE_UNRESOLVED', 'KL', rowNo, `Row for "${clean(r[2])}" has no office mapping — not published.`); return; }
+    const office = byId.get(id);
+    if (!office) { issue('OFFICE_UNRESOLVED', 'KL', rowNo, `Office ${id} for "${clean(r[2])}" is not in the directory.`); return; }
+    let text = KL_TEXT[rowNo] || String(r[3] || '');
+    if (!clean(text)) { issue('NO_AREAS', 'KL', rowNo, `${office.name}: no delivery villages given in the Kulittalai sheet.`); return; }
+    // mark section labels, then split on commas / semicolons / line breaks only (initials like "K.T." stay intact)
+    text = text.replace(/\r?\n/g, ',')
+      .replace(/\bBEAT\s*(\d+)\s*-+/gi, '|B:Beat $1|')
+      .replace(/\bABPM\s*(\d+)\b/gi, '|B:ABPM $1|')
+      .replace(/\b(?:non[\s-]*fixed|unfixed)(?:\s*villages?)?\s*(?:\(\s*\d+\s*\)|-?\s*\d+\b)?\s*[:\-]*/gi, '|U|')
+      .replace(/\bfixed(?:\s*villages?)?\s*(?:\(\s*\d+\s*\)|-?\s*\d+\b)?\s*[:\-]*/gi, '|F|');
+    let kind = 'delivery', beat = '';
+    for (const seg of text.split('|')) {
+      if (seg === 'F') { kind = 'fixed'; continue; }
+      if (seg === 'U') { kind = 'unfixed'; continue; }
+      if (seg.startsWith('B:')) { beat = seg.slice(2); continue; }
+      for (let part of seg.split(/[,;]/)) {
+        part = clean(part).replace(/^[\s.:\-]+/, '').replace(/^\(\s*\d+\s*\)\s*/, '').replace(/[\s.:\-]+$/, '').trim();
+        if (!part || !/[a-z]/i.test(part)) continue;
+        const fx = KL_FIX[part.toLowerCase().replace(/\s+/g, ' ')];
+        if (fx) part = fx;
+        addLocality(part, office, { k: kind, b: beat, s: 'KL', r: `Row ${rowNo}`, srcPin: pin });
+      }
+    }
+  });
+}
+
 (async () => {
   await parseVS();
   parseAV();
   await parseMN();
   parseDA();
+  parseKL();
 
   // ---------- emit ----------
   const offOut = offices
@@ -382,6 +447,7 @@ function parseDA() {
       AV: { name: 'Village Sorting List — Aravakurichi Sub Division', note: 'Villages mapped to BO / SO and PIN Code, as on 03.12.2026' },
       MN: { name: 'SO Delivery Areas — Manaparai Sub Division', note: 'SO-wise / beat-wise delivery areas' },
       DA: { name: 'Postman Beats & Delivery Areas — Karur Sub Division', note: 'Beat-wise delivery areas of Karur H.O and its S.Os, 16-12-2026' },
+      KL: { name: 'BO & SO Delivery Areas — Kulittalai Sub Division', note: 'Office-wise fixed / unfixed villages and delivery areas, 16-12-2026' },
     },
     offices: offOut,
     loc: locOut,
