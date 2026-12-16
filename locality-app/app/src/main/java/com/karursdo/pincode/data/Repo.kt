@@ -55,6 +55,12 @@ data class Queued(
 data class SendResult(val published: Int, val queued: Boolean)
 
 private const val DATA_URL = "https://krrsdo.vercel.app/leave-orders/locality-data.json"
+/** Latest published app version; bump it whenever a new APK goes to /locality/android. */
+private const val UPDATE_URL = "https://krrsdo.vercel.app/leave-orders/locality-app.json"
+private const val SITE = "https://krrsdo.vercel.app/"
+
+/** A newer app version announced on the website. */
+data class AppUpdate(val code: Int, val name: String, val url: String, val notes: List<String>)
 
 /** App-wide state. Compose reads the mutable state directly; work runs in coroutines from the UI. */
 object Repo {
@@ -72,6 +78,8 @@ object Repo {
     val basket = mutableStateListOf<Change>()
     val outbox = mutableStateListOf<Queued>()
     var flushing by mutableStateOf(false); private set
+    /** Set when the website lists a newer version than the one installed. */
+    var update by mutableStateOf<AppUpdate?>(null); private set
     private val flushLock = kotlinx.coroutines.sync.Mutex()
 
     fun init(ctx: Context) {
@@ -153,6 +161,17 @@ object Repo {
         refresh()
     }
 
+    private fun parseUpdate(t: String): AppUpdate? = runCatching {
+        val o = Json.parseToJsonElement(t) as JsonObject
+        val url = (o["url"] as? JsonPrimitive)?.content?.takeIf { it.startsWith(SITE) } ?: (SITE + "locality/android")
+        AppUpdate(
+            code = (o["versionCode"] as JsonPrimitive).content.toInt(),
+            name = (o["versionName"] as? JsonPrimitive)?.content.orEmpty(),
+            url = url,
+            notes = (o["notes"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+        )
+    }.getOrNull()
+
     private fun parseRows(t: String) = (Json.parseToJsonElement(t) as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
     private fun cachedRecords(): List<Record> = runCatching {
         parseRows(File(files, "records.json").readText()).map { Record.from(it) }
@@ -162,8 +181,10 @@ object Repo {
         if (syncing) return
         syncing = true
         try {
+            var latest: AppUpdate? = null
             val ok = withContext(Dispatchers.IO) {
                 coroutineScope {
+                    val upd = async { runCatching { httpGet(UPDATE_URL) }.getOrNull() }
                     val data = async { runCatching { httpGet(DATA_URL) }.getOrNull() }
                     val recs = async { runCatching { Supabase.selectAll("app_locality_records", "select=*&order=verified_at_ms.asc,id.asc") }.getOrNull() }
                     val beats = async { runCatching { Supabase.select("app_delivery_beats", "select=office_name,beat_no,areas&order=office_name,beat_no") }.getOrNull() }
@@ -171,9 +192,11 @@ object Repo {
                     if (text != null && runCatching { Directory.parse(text) }.isSuccess) File(files, "locality-data.json").writeText(text)
                     if (r != null) File(files, "records.json").writeText(JsonArray(r).toString())
                     if (b != null && b.isNotEmpty()) File(files, "beats.json").writeText(JsonArray(b).toString())
+                    latest = upd.await()?.let(::parseUpdate)
                     text != null || r != null
                 }
             }
+            latest?.let { update = it.takeIf { u -> u.code > com.karursdo.pincode.BuildConfig.VERSION_CODE } }
             online = ok
             if (ok) { lastSync = System.currentTimeMillis(); prefs.edit().putLong("last_sync", lastSync).apply() }
             rebuild()

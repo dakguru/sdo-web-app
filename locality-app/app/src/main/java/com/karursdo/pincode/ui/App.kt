@@ -141,6 +141,8 @@ fun PinApp() {
     val isTab = TABS.any { it.route == route }
     var about by remember { mutableStateOf(false) }
     var splash by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var updateLater by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val view = androidx.compose.ui.platform.LocalView.current
     val darkHeader = isTab || route == "login"
     androidx.compose.runtime.SideEffect {
@@ -202,6 +204,19 @@ fun PinApp() {
             }
         }
         if (about) AboutSheet(n) { about = false }
+        val upd = Repo.update
+        AnimatedVisibility(
+            upd != null && !updateLater && !splash,
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = if (isTab && ready) 84.dp else 16.dp),
+            enter = slideInVertically(tween(520, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(400)),
+            exit = slideOutVertically(tween(320)) { it } + fadeOut(tween(250)),
+        ) {
+            upd?.let { u ->
+                UpdateBanner(u,
+                    onUpdate = { runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u.url))) } },
+                    onLater = { updateLater = true })
+            }
+        }
         if (splash) BrandSplash { splash = false }
     }
     }

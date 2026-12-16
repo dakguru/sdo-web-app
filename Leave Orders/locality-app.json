@@ -1,0 +1,10 @@
+{
+  "versionCode": 7,
+  "versionName": "1.0.6",
+  "url": "https://krrsdo.vercel.app/locality/android",
+  "notes": [
+    "Update reminder: you'll always know when a new version is out",
+    "10-second welcome screen with the India Post mail van",
+    "Fixed and unfixed villages now shown simply as Village"
+  ]
+}

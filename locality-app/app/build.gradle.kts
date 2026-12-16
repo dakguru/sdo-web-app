@@ -22,8 +22,9 @@ android {
         applicationId = "com.karursdo.pincode"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.0.5"
+        // -Pvc=<n> builds a test copy that reports an older version code (to see the update banner).
+        versionCode = (findProperty("vc") as String?)?.toInt() ?: 7
+        versionName = "1.0.6"
         buildConfigField("String", "SUPABASE_URL", "\"${secret("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${secret("SUPABASE_ANON_KEY")}\"")
     }
