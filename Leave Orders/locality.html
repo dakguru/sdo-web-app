@@ -330,8 +330,13 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 /* footer */
 footer{margin-top:44px;padding:26px 16px 30px;text-align:center;border-top:1px solid var(--line);background:#fff}
 footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
-.credit{display:inline-block;margin-top:10px;font:800 13.5px/1.2 var(--font-h);letter-spacing:.2px;background:linear-gradient(90deg,var(--red) 0%,#e0473d 35%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.credit-line{display:block;width:120px;height:2px;margin:8px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--red),var(--gold),transparent)}
+footer .f-sep{margin:0 8px;color:var(--faint,#98a2b3)}
+footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px/1.4 var(--font);color:var(--navy-3);text-decoration:underline;text-underline-offset:3px}
+.disc h3{font:800 19px/1.3 var(--font-h);color:var(--ink);margin:0 0 4px}
+.disc ol{margin:12px 0 0;padding-left:20px;display:grid;gap:9px;font:500 13.5px/1.55 var(--font);color:var(--ink-2)}
+.disc ol b{color:var(--ink)}
+.credit{display:inline-block;margin-top:8px;font:700 11px/1.2 var(--font-h);letter-spacing:.3px;background:linear-gradient(90deg,var(--red) 0%,#e0473d 35%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.credit-line{display:block;width:90px;height:2px;margin:6px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--red),var(--gold),transparent)}
 
 /* admin */
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
@@ -623,7 +628,7 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
 
 <footer>
   <div class="f1">Department of Posts · Karur Postal Division · Tamil Nadu Circle<br>One search. One verified postal reference. Better sorting. Fewer misrouted articles.</div>
-  <a class="f-apk" href="/locality/android" download="KarurPinDirectory-v1.0.1.apk" style="display:inline-block;margin:2px 0 8px;font:600 12.5px/1.4 var(--font);color:var(--navy-3)">Download the Android app (APK)</a><br>
+  <a class="f-apk" href="/locality/android" download="KarurPinDirectory-v1.0.1.apk" style="display:inline-block;margin:2px 0 8px;font:600 12.5px/1.4 var(--font);color:var(--navy-3)">Download the Android app (APK)</a><span class="f-sep" aria-hidden="true">·</span><button type="button" class="f-link" id="fDisclaimer">Disclaimer</button><br>
   <span class="credit">Developed by Arun Selvaraj, Instructor, WTC Karur</span>
   <span class="credit-line"></span>
 </footer>
@@ -1850,8 +1855,19 @@ function renderProfile(){
    7. sheet, router, boot
    ===================================================================== */
 function showSheet(html){ $('sheetBody').innerHTML = html; $('scrim').classList.add('show'); $('sheet').classList.add('show'); bindCardActions($('sheetBody')); $('sheetBody').querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', hideSheet)); }
+function showDisclaimer(){
+  showSheet('<div class="disc"><h3>Disclaimer</h3><p class="muted" style="margin:0">Please read before relying on this directory.</p><ol>' +
+    '<li><b>For reference only.</b> This directory is an internal working aid for postal staff of Karur Postal Division, to help identify the Post Office and PIN Code for a locality. It is not an official publication of the Department of Posts.</li>' +
+    '<li><b>Source of the data.</b> Office, PIN Code and locality details are compiled from departmental office lists, village sorting lists and delivery-area lists, and from additions approved by registered users. They may contain errors or be out of date.</li>' +
+    '<li><b>Verify before acting.</b> Where a name is listed under more than one office, or anything looks doubtful, confirm with the concerned Post Office before sorting or delivering. Departmental orders and instructions always prevail over this directory.</li>' +
+    '<li><b>No liability.</b> The developer and the Division are not responsible for any mis-sorting, delay or loss arising from the use of this information.</li>' +
+    '<li><b>Corrections welcome.</b> If you find a wrong or missing entry, use <a href="#/area" data-close style="text-decoration:underline">Add/Modify Area</a>. Every change is reviewed by a registered user before it is published.</li>' +
+    '<li><b>Privacy.</b> No personal details of staff or customers are shown. The name you give when sending a change is kept only to record who submitted it.</li>' +
+    '</ol><div class="actions" style="padding:16px 0 0"><button class="btn pri" data-close>I understand</button></div></div>');
+}
 function hideSheet(){ $('scrim').classList.remove('show'); $('sheet').classList.remove('show'); }
 $('scrim').onclick = hideSheet;
+$('fDisclaimer').onclick = showDisclaimer;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSheet(); });
 
 function setFilter(f){
