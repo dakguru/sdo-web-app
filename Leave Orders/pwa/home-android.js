@@ -114,6 +114,8 @@
     ['🎂', 'Birthdays', '--lg-purple', '/birthdays'],
     ['🗓️', 'Retirements', '--lg-pink', '/retirements'],
     ['📋', 'Leave Orders', '--lg-orange', '/leave-orders'],
+    ['📍', 'PIN Directory', '--lg-red', '/locality'],
+    ['📲', 'PIN Directory App', '--lg-green', '/locality/android'],
   ];
   document.getElementById('ksdQuick').innerHTML = TILES.map(function (t) {
     return (
