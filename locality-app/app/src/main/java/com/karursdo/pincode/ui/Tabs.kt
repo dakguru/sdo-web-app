@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.Apartment
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Pin
@@ -274,6 +275,19 @@ fun AddTab(nav: Nav) {
                             RowChevron()
                         }
                     }
+                }
+            }
+        }
+        if (Repo.outbox.isNotEmpty()) item {
+            val n = Repo.outbox.sumOf { it.count }
+            PressCard({ nav.edit(Repo.outbox.first().officeId) }, Modifier.fillMaxWidth(), color = Color(0xFFF5F7FB), border = C.Line) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(Icons.Rounded.CloudOff, Color.White, C.Navy2, 38.dp, 12.dp); Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("${plural(n, "change", "changes")} saved on this phone", style = MaterialTheme.typography.titleSmall, color = C.Ink)
+                        Text(if (Repo.flushing) "Sending…" else "Sent automatically when you're online", style = MaterialTheme.typography.bodySmall, color = C.Muted)
+                    }
+                    RowChevron()
                 }
             }
         }

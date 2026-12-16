@@ -247,10 +247,17 @@ fun MineScreen(nav: Nav) {
         DetailTopBar("My submissions", nav, "Sent from this phone")
         LazyColumn(contentPadding = ScreenPad, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Spacer(Modifier.height(6.dp)) }
-            err?.let { e -> item { Text(e, color = C.Bad, style = MaterialTheme.typography.bodyMedium) } }
+            val saved = Repo.outbox.flatMap { it.reqs }
+            if (saved.isNotEmpty()) {
+                item { SectionTitle("Saved on this phone · ${saved.size}") { Text(if (Repo.flushing) "Sending…" else "Sent when online", style = MaterialTheme.typography.bodySmall, color = C.Muted) } }
+                items(saved, key = { "q" + it.id }) { r -> ReqRow(r, Repo.dir) {} }
+                item { Spacer(Modifier.height(6.dp)) }
+            }
+            if (Repo.outbox.isEmpty()) err?.let { e -> item { Text(e, color = C.Bad, style = MaterialTheme.typography.bodyMedium) } }
             val list = rows
             when {
                 list == null -> item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.Red) } }
+                list.isEmpty() && Repo.outbox.isNotEmpty() -> {}
                 list.isEmpty() -> item { EmptyState(Icons.Rounded.Outbox, "No submissions yet", "Changes you send from Add/Modify Area appear here with their status.") }
                 else -> items(list, key = { it.id }) { r -> ReqRow(r, Repo.dir) { open = r } }
             }

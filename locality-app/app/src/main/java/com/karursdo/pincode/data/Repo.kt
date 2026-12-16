@@ -41,6 +41,19 @@ data class Change(
     val toOfficeId: String? = null,
 )
 
+/** A batch of changes saved on the phone while offline. [rows] are the finished request rows, ids included,
+ *  so sending the same batch twice can never create a duplicate request. */
+data class Queued(
+    val id: String, val officeId: String, val name: String, val username: String?, val publish: Boolean,
+    val rows: JsonArray, val at: Long, val error: String? = null,
+) {
+    val count get() = rows.size
+    val reqs get() = rows.mapNotNull { (it as? JsonObject)?.let(Req::from) }
+}
+
+/** What happened to a batch: sent (and maybe published) or saved to send later. */
+data class SendResult(val published: Int, val queued: Boolean)
+
 private const val DATA_URL = "https://krrsdo.vercel.app/leave-orders/locality-data.json"
 
 /** App-wide state. Compose reads the mutable state directly; work runs in coroutines from the UI. */
@@ -57,6 +70,9 @@ object Repo {
     var session by mutableStateOf<Session?>(null); private set
     var openRequests by mutableIntStateOf(0); private set
     val basket = mutableStateListOf<Change>()
+    val outbox = mutableStateListOf<Queued>()
+    var flushing by mutableStateOf(false); private set
+    private val flushLock = kotlinx.coroutines.sync.Mutex()
 
     fun init(ctx: Context) {
         prefs = ctx.getSharedPreferences("pin_dir", Context.MODE_PRIVATE)
@@ -72,7 +88,30 @@ object Repo {
                     o.strOrNull("why"), o.str("type").ifBlank { "area" }, o.strOrNull("to"))
             }
         }
+        runCatching {
+            val f = File(files, "outbox.json")
+            if (f.exists()) (Json.parseToJsonElement(f.readText()) as JsonArray).forEach { e ->
+                val o = e as JsonObject
+                outbox += Queued(o.str("id"), o.str("o"), o.str("name"), o.strOrNull("user"), o.bool("publish"),
+                    o["rows"] as JsonArray, o.lng("at"), o.strOrNull("error"))
+            }
+        }
     }
+
+    private fun saveOutbox() {
+        val a = buildJsonArray {
+            outbox.forEach { q ->
+                add(buildJsonObject {
+                    put("id", q.id); put("o", q.officeId); put("name", q.name); q.username?.let { put("user", it) }
+                    put("publish", q.publish); put("rows", q.rows); put("at", q.at); q.error?.let { put("error", it) }
+                })
+            }
+        }
+        File(files, "outbox.json").writeText(a.toString())
+    }
+
+    /** No connection at all (as opposed to the server refusing the request). */
+    private fun isOffline(e: Throwable) = e is java.io.IOException && e !is ApiException
 
     var lastOffice: String?
         get() = prefs.getString("last_office", null)
@@ -140,6 +179,7 @@ object Repo {
             rebuild()
             if (session != null) runCatching { openRequests = loadRequests("open").size }
         } finally { syncing = false }
+        if (online && outbox.isNotEmpty()) flushOutbox()
     }
 
     private suspend fun rebuild() {
@@ -203,8 +243,8 @@ object Repo {
     /* =====================================================================
        Submitting changes
        ===================================================================== */
-    suspend fun send(changes: List<Change>, name: String, publishNow: Boolean): Int {
-        val d = dir ?: return 0
+    suspend fun send(changes: List<Change>, name: String, publishNow: Boolean): SendResult {
+        val d = dir ?: return SendResult(0, false)
         val now = System.currentTimeMillis()
         val s = session
         val rows = changes.mapIndexed { i, c ->
@@ -234,14 +274,54 @@ object Repo {
                 put("status", "Submitted"); put("created_at_ms", now + i); put("updated_at_ms", now + i)
             }
         }
-        Supabase.upsert("app_locality_requests", JsonArray(rows))
-        audit("submit", name + (s?.let { " [${it.username}]" } ?: ""), null, changes.first().officeId, null,
-            buildJsonObject { put("count", rows.size); put("source", "Android app") })
+        val q = Queued(uid("LQ"), changes.first().officeId, name, s?.username, publishNow && s != null, JsonArray(rows), now)
         myRequests = rows.map { it.str("id") } + myRequests
+        return try {
+            SendResult(deliver(q), false)
+        } catch (e: Exception) {
+            if (!isOffline(e)) throw e
+            outbox += q; saveOutbox(); online = false
+            SendResult(0, true)
+        }
+    }
+
+    /** Sends one batch: the requests, an audit line, then (signed-in staff only) publishes them. */
+    private suspend fun deliver(q: Queued): Int {
+        Supabase.upsert("app_locality_requests", q.rows)
+        val s = session
+        audit("submit", q.name + (q.username?.let { " [$it]" } ?: ""), null, q.officeId, null,
+            buildJsonObject { put("count", q.count); put("source", "Android app") })
         var published = 0
-        if (publishNow && s != null) for (r in rows) { approve(Req.from(r), "Entered and approved by ${s.actor}"); published++ }
+        if (q.publish && s != null && s.username == q.username) for (r in q.reqs) { approve(r, "Entered and approved by ${s.actor}"); published++ }
         return published
     }
+
+    /** Sends every saved batch, oldest first. Stops at the first sign of no connection; a batch the
+     *  server refuses keeps its error and is tried again next time. Returns how many batches went. */
+    suspend fun flushOutbox(): Int {
+        if (outbox.isEmpty() || !flushLock.tryLock()) return 0
+        flushing = true
+        var sent = 0; var published = 0
+        try {
+            for (q in outbox.toList()) {
+                try {
+                    published += deliver(q); outbox.remove(q); sent++; online = true
+                } catch (e: Exception) {
+                    if (isOffline(e)) { online = false; break }
+                    val i = outbox.indexOf(q); if (i >= 0) outbox[i] = q.copy(error = Supabase.friendly(e))
+                }
+                saveOutbox()
+            }
+        } finally { flushing = false; flushLock.unlock() }
+        if (sent > 0) { lastFlush = sent; if (published > 0) afterReview() }
+        return sent
+    }
+    /** Batches sent by the last automatic flush, for a one-time "sent" notice in the UI. */
+    var lastFlush by mutableIntStateOf(0)
+
+    /** Saved requests as review rows, so the office editor and duplicate check can show them. */
+    fun savedFor(officeId: String): List<Req> = outbox.flatMap { it.reqs }.filter { it.currentOfficeId == officeId || it.proposedOfficeId == officeId }
+
 
     private suspend fun audit(action: String, actor: String, locKey: String?, officeId: String?, requestId: String?, detail: JsonElement?) {
         runCatching {

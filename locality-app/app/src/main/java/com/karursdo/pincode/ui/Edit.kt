@@ -32,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.HourglassTop
@@ -123,7 +124,9 @@ fun EditOfficeScreen(nav: Nav, id: String, focus: String) {
     var sheet by remember { mutableStateOf(false) }
     val focusReq = remember { FocusRequester() }
     suspend fun reloadPending() { pending = Repo.officePending(id) }
-    LaunchedEffect(id, Repo.version) { reloadPending() }
+    LaunchedEffect(id, Repo.version, Repo.outbox.size) { reloadPending() }
+    val saved = Repo.outbox.let { Repo.savedFor(id) }
+    val waiting = saved + pending
 
     val all = remember(id, Repo.version) {
         d.oloc[id].orEmpty().sortedWith(compareBy({ it.m.b == null }, { it.m.b?.filter { c -> c.isDigit() }?.toIntOrNull() ?: 0 }, { it.loc.n }))
@@ -135,7 +138,7 @@ fun EditOfficeScreen(nav: Nav, id: String, focus: String) {
     val mine = Repo.basket.filter { it.officeId == id }
     val beats = all.mapNotNull { it.m.b }.distinct().sortedWith(compareBy({ it.length }, { it }))
     fun queuedFor(k: String) = mine.firstOrNull { it.k == k && it.kind != "new" && it.kind != "firm" }
-    fun pendingFor(k: String) = pending.firstOrNull { it.locKey == k && (it.kind == "delete" || it.kind == "modify" || it.kind == "correction") }
+    fun pendingFor(k: String) = waiting.firstOrNull { it.locKey == k && (it.kind == "delete" || it.kind == "modify" || it.kind == "correction") }
 
     fun add() {
         val nm = clean(name)
@@ -158,6 +161,25 @@ fun EditOfficeScreen(nav: Nav, id: String, focus: String) {
                     item {
                         Banner(bold(o.n to true, " is a non-delivery office; its area is delivered by " to false, dv.n to true, ". Delivery areas are usually entered under ${dv.n}." to false),
                             Icons.Rounded.Info, C.WarnSoft, Color(0xFFFEDF89), Color(0xFF93370D), Modifier.padding(top = 6.dp))
+                    }
+                }
+                if (saved.isNotEmpty()) {
+                    item {
+                        SectionTitle("Saved on this phone · ${saved.size}") {
+                            if (Repo.flushing) Text("Sending…", style = MaterialTheme.typography.bodySmall, color = C.Muted)
+                            else Text("Send now", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = C.Red,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { scope.launch { if (Repo.flushOutbox() > 0) toast("Saved changes sent") else toast("Still no internet — they will be sent automatically") } }.padding(6.dp))
+                        }
+                    }
+                    items(saved, key = { "q" + it.id }) { r ->
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFF5F7FB)).border(1.dp, C.Line, RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            KindPill(r.kind); Spacer(Modifier.width(9.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(r.locality + (if (r.kind == "modify") " → ${r.newName}" else ""), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = C.Ink)
+                                Text("${r.submittedBy}${r.beat?.let { " · $it" } ?: ""} · Sends automatically when online", style = MaterialTheme.typography.bodySmall, color = C.Muted)
+                            }
+                            Icon(Icons.Rounded.CloudOff, null, tint = C.Faint, modifier = Modifier.size(18.dp))
+                        }
                     }
                 }
                 if (pending.isNotEmpty()) {
@@ -200,7 +222,7 @@ fun EditOfficeScreen(nav: Nav, id: String, focus: String) {
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { add() }),
                         )
-                        MatchPanel(name, o, all, mine, pending)
+                        MatchPanel(name, o, all, mine, waiting)
                         Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
@@ -383,6 +405,8 @@ private fun BasketSheet(o: Office, onDismiss: () -> Unit, onSent: () -> Unit) {
                 Checkbox(publish, { publish = it }, colors = CheckboxDefaults.colors(checkedColor = C.Ok))
                 Text("Approve & publish now (signed in as ${s.displayName})", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = C.Ink2)
             }
+            if (!Repo.online) Text("You're offline. Your changes will be saved on this phone and sent automatically when the internet is back.",
+                style = MaterialTheme.typography.bodySmall, color = C.WarnDeep, modifier = Modifier.padding(top = 10.dp))
             Spacer(Modifier.height(14.dp))
             ActionButton(
                 if (busy) "Sending…" else if (s != null && publish) "Publish ${plural(items.size, "change", "changes")}" else "Send ${plural(items.size, "change", "changes")} for approval",
@@ -391,10 +415,14 @@ private fun BasketSheet(o: Office, onDismiss: () -> Unit, onSent: () -> Unit) {
                     busy = true; Repo.myName = clean(name)
                     scope.launch {
                         try {
-                            val published = Repo.send(items, clean(name), publish)
+                            val res = Repo.send(items, clean(name), publish)
                             Repo.basket.removeAll(items); Repo.saveBasket()
-                            toast(if (published > 0) "${plural(published, "change", "changes")} published" else "${plural(items.size, "change", "changes")} sent for approval")
-                            if (published > 0) Repo.afterReview()
+                            toast(when {
+                                res.queued -> "No internet — ${plural(items.size, "change", "changes")} saved on this phone. They will be sent automatically when you're online."
+                                res.published > 0 -> "${plural(res.published, "change", "changes")} published"
+                                else -> "${plural(items.size, "change", "changes")} sent for approval"
+                            })
+                            if (res.published > 0) Repo.afterReview()
                             onSent(); state.hide(); onDismiss()
                         } catch (e: Exception) { toast(Supabase.friendly(e)) } finally { busy = false }
                     }

@@ -75,6 +75,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -126,6 +130,10 @@ fun PinApp() {
     val nav = rememberNavController()
     val n = remember(nav) { Nav(nav) }
     val snack = remember { SnackbarHostState() }
+    LaunchedEffect(Repo.lastFlush) {
+        val n = Repo.lastFlush
+        if (n > 0) { Repo.lastFlush = 0; snack.showSnackbar(if (n == 1) "Your saved changes have been sent" else "$n saved batches of changes have been sent") }
+    }
     val scope = rememberCoroutineScope()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "area"
@@ -296,12 +304,58 @@ fun Credit(modifier: Modifier = Modifier) {
             textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
             modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { disclaimer = true }.padding(horizontal = 8.dp, vertical = 6.dp),
         )
-        Text(
-            "Developed by Arun Selvaraj, Instructor, WTC Karur",
-            style = TextStyle(brush = Brush.horizontalGradient(listOf(C.Red, Color(0xFFD97706), C.Gold)), fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, letterSpacing = 0.2.sp),
-        )
+        AnimatedCredit()
     }
     if (disclaimer) DisclaimerDialog { disclaimer = false }
+}
+
+/** "Developed by …": rises into view, then a soft gold shine sweeps across it every few seconds
+ *  while a gradient underline draws in and gently glows. */
+@Composable
+private fun AnimatedCredit() {
+    val enter = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(900, easing = androidx.compose.animation.core.CubicBezierEasing(.2f, .8f, .2f, 1f))) }
+    val loop = androidx.compose.animation.core.rememberInfiniteTransition(label = "credit")
+    val shine by loop.animateFloat(
+        -0.3f, 1.3f,
+        androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.keyframes<Float> { durationMillis = 4200; -0.3f at 900; 1.3f at 2500 }),
+        label = "shine",
+    )
+    val glow by loop.animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable<Float>(tween(2500, easing = FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "glow",
+    )
+    var w by remember { mutableStateOf(600f) }
+    val style = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, letterSpacing = 0.2.sp)
+    val base = Brush.horizontalGradient(listOf(C.Red, Color(0xFFE0473D), Color(0xFFD97706), C.Gold))
+    val x = shine * w
+    val band = w * .22f
+    val highlight = Brush.linearGradient(
+        listOf(Color.Transparent, Color(0xFFFFF6D6).copy(alpha = .95f), Color.Transparent),
+        start = androidx.compose.ui.geometry.Offset(x - band, 0f), end = androidx.compose.ui.geometry.Offset(x + band, 0f),
+    )
+    val text = "Developed by Arun Selvaraj, Instructor, WTC Karur"
+    Column(
+        Modifier.graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 18f },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box {
+            Text(text, style = style.copy(brush = base), modifier = Modifier.onSizeChanged { if (it.width > 0) w = it.width.toFloat() })
+            Text(text, style = style.copy(brush = highlight))
+        }
+        Spacer(Modifier.height(5.dp))
+        Box(
+            Modifier.width(64.dp).height(2.dp)
+                .graphicsLayer {
+                    scaleX = ((enter.value - .3f) / .7f).coerceIn(0f, 1f) * (.82f + .18f * glow)
+                    alpha = .55f + .45f * glow
+                }
+                .clip(RoundedCornerShape(2.dp))
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, C.Red, C.Gold, Color.Transparent))),
+        )
+    }
 }
 
 /** Same text as the website's footer Disclaimer. */
