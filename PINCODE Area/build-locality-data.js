@@ -144,6 +144,22 @@ if (snapPath && fs.existsSync(snapPath)) {
   }
 }
 
+// --- Closed offices (confirmed by the Karur SDO, 16-12-2026) ---
+// They leave the directory; the place name stays as a locality of the office that now delivers it.
+const CLOSED = [
+  { name: 'Ramakrishnapuram S.O',        to: 'Karur H.O' },
+  { name: 'Kulittalai Periyapalam B.O',  to: 'Kulittalai H.O' },
+  { name: 'Manathattai B.O',             to: 'Kulittalai H.O' },
+];
+const closedAreas = [];
+for (const c of CLOSED) {
+  const i = offices.findIndex(o => o.name === c.name);
+  if (i < 0) { issue('OFFICE_CLOSED', 'SDO', '', `${c.name} is listed as closed but was not found in the office masters.`); continue; }
+  const [o] = offices.splice(i, 1); byId.delete(o.id);
+  closedAreas.push({ name: stripType(o.name), office: o, to: c.to });
+  issue('OFFICE_CLOSED', 'SDO', o.id, `${o.name} (PIN ${o.pin}) is closed — removed from the directory; ${stripType(o.name)} is now delivered by ${c.to}.`);
+}
+
 // resolve parent ids + sub division
 const officeIndex = new Map();   // phon -> [office]
 for (const o of offices) {
@@ -226,6 +242,10 @@ function addLocality(rawName, office, m) {
 
 // every post office's own name is a locality it serves (its "cusba")
 for (const o of offices) addLocality(stripType(o.name), o, { k: 'office', s: 'OM', r: o.row });
+for (const c of closedAreas) {
+  const to = offices.find(o => o.name === c.to);
+  addLocality(c.name, to, { k: 'closed', s: 'OM', r: c.office.row, note: `Formerly served by ${c.office.name} (closed)` });
+}
 
 // ---------- VS: Karur Sub Division village sorting list ----------
 async function parseVS() {
