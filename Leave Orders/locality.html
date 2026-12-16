@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/pwa/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@700;800&family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
 <style>
 :root{
   --red:#c8102e; --red-d:#9b0c23; --red-50:#fff1f2;
@@ -83,7 +83,24 @@ svg.i.sm{width:16px;height:16px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font:700 11px/1 var(--font);letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-l)}
 .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
 .hero h1{font:800 clamp(25px,6.2vw,44px)/1.08 var(--font-h);letter-spacing:-.6px;margin:14px 0 8px}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#fff 0%,var(--gold-l) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 em{--pin-dur:7s;position:relative;display:inline-block;font-style:normal;padding:0 .04em .08em;
+  background:linear-gradient(100deg,#ff3b4e 0%,#c8102e 16%,#ff6a3d 32%,#ffb020 46%,#ffe8a3 52%,#ffb020 58%,#ff6a3d 72%,#c8102e 86%,#ff3b4e 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 0 rgba(255,90,60,0));
+  animation:pinIn 1.1s cubic-bezier(.2,.8,.2,1) both,pinFlow var(--pin-dur) linear 1.1s infinite,pinGlow 4.2s ease-in-out 1.1s infinite}
+.hero h1 em::after{content:attr(data-text);position:absolute;inset:0;padding:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 0 45%,rgba(255,255,255,.95) 49.5%,rgba(255,248,220,.7) 50.5%,transparent 55% 100%);
+  background-size:300% 100%;background-repeat:no-repeat;background-position:90% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  mix-blend-mode:screen;animation:pinShine 5.5s cubic-bezier(.65,0,.35,1) 1.4s infinite}
+.hero h1 em::before{content:"";position:absolute;left:8%;right:8%;bottom:-.02em;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#c8102e 20%,#ffb020 50%,#c8102e 80%,transparent);background-size:200% 100%;
+  transform:scaleX(0);opacity:0;animation:pinLine .9s cubic-bezier(.2,.8,.2,1) .7s forwards,pinLineFlow 4s linear 1.6s infinite}
+@keyframes pinIn{0%{opacity:0;letter-spacing:.18em;filter:blur(10px);transform:translateY(10px) scale(.96)}100%{opacity:1;letter-spacing:normal;filter:blur(0);transform:none}}
+@keyframes pinFlow{from{background-position:0% 0}to{background-position:-166.6667% 0}}
+@keyframes pinLineFlow{from{background-position:0% 0}to{background-position:-200% 0}}
+@keyframes pinShine{0%,55%{background-position:90% 0}100%{background-position:10% 0}}
+@keyframes pinGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(200,16,46,.35))}50%{filter:drop-shadow(0 0 14px rgba(255,176,32,.45))}}
+@keyframes pinLine{to{transform:scaleX(1);opacity:.9}}
 .hero .sub{font:600 13.5px/1.4 var(--font);color:rgba(255,255,255,.74);margin:0}
 .hero .tagline{font:600 13px/1.5 var(--font);color:rgba(255,255,255,.92);margin:12px auto 0;max-width:620px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
 .hero .tagline span{display:inline-flex;align-items:center;gap:6px}
@@ -335,7 +352,7 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
 .disc h3{font:800 19px/1.3 var(--font-h);color:var(--ink);margin:0 0 4px}
 .disc ol{margin:12px 0 0;padding-left:20px;display:grid;gap:9px;font:500 13.5px/1.55 var(--font);color:var(--ink-2)}
 .disc ol b{color:var(--ink)}
-.credit{display:inline-block;margin-top:8px;font:700 11px/1.2 var(--font-h);letter-spacing:.3px;
+.credit{display:inline-block;margin-top:8px;font:italic 700 14.5px/1.2 'Cormorant Garamond',Georgia,serif;letter-spacing:.3px;padding:0 .08em 0 .04em;
   background:linear-gradient(100deg,var(--red) 0%,#e0473d 28%,var(--gold) 42%,#fff4cc 50%,var(--gold) 58%,#e0473d 72%,var(--red) 100%);
   background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;
   opacity:0;transform:translateY(6px);filter:blur(2px)}
@@ -481,7 +498,7 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
           <img src="/assets/india-post-logo.png" alt="India Post" />
         </div>
         <span class="eyebrow"><i></i>Department of Posts</span>
-        <h1>Karur Postal <em>PIN Code</em> Directory</h1>
+        <h1>Karur <em data-text="PIN Code">PIN Code</em> Directory</h1>
         <p class="sub">Karur Postal Division &nbsp;|&nbsp; Tamil Nadu Circle</p>
         <p class="tagline"><span>Find the Right Office</span><span>Verify the Right PIN</span><span>Sort Mail Correctly</span></p>
       </div>
@@ -637,7 +654,7 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
 </main>
 
 <footer>
-  <div class="f1">Department of Posts · Karur Postal Division · Tamil Nadu Circle<br>One search. One verified postal reference. Better sorting. Fewer misrouted articles.</div>
+  <div class="f1">Department of Posts · Karur Postal Division · Tamil Nadu Circle</div>
   <a class="f-apk" href="/locality/android" download="KarurPinDirectory-v1.0.4.apk" style="display:inline-block;margin:2px 0 8px;font:600 12.5px/1.4 var(--font);color:var(--navy-3)">Download the Android app (APK)</a><span class="f-sep" aria-hidden="true">·</span><button type="button" class="f-link" id="fDisclaimer">Disclaimer</button><br>
   <span class="credit">Developed by Arun Selvaraj, Instructor, WTC Karur</span>
   <span class="credit-line"></span>
