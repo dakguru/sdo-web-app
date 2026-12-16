@@ -140,6 +140,7 @@ fun PinApp() {
     val ready = Repo.dir != null
     val isTab = TABS.any { it.route == route }
     var about by remember { mutableStateOf(false) }
+    var splash by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     val view = androidx.compose.ui.platform.LocalView.current
     val darkHeader = isTab || route == "login"
     androidx.compose.runtime.SideEffect {
@@ -149,6 +150,7 @@ fun PinApp() {
     LaunchedEffect(Unit) { Repo.load() }
 
     CompositionLocalProvider(LocalSnack provides snack, LocalScope provides scope) {
+    Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = C.Bg,
             contentWindowInsets = WindowInsets(0),
@@ -200,6 +202,8 @@ fun PinApp() {
             }
         }
         if (about) AboutSheet(n) { about = false }
+        if (splash) BrandSplash { splash = false }
+    }
     }
 }
 
@@ -249,7 +253,7 @@ private fun BrandHeader(onAbout: () -> Unit, onStaff: () -> Unit) {
                 ) { Icon(Icons.Rounded.Mail, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Karur PIN Directory", color = Color.White, style = MaterialTheme.typography.titleLarge, fontSize = 18.sp, maxLines = 1)
+                    BrandTitle(MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp))
                     Text("Karur Postal Division · Tamil Nadu Circle", color = Color.White.copy(.68f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (s != null) {
@@ -312,7 +316,7 @@ fun Credit(modifier: Modifier = Modifier) {
 /** "Developed by …": rises into view, then a soft gold shine sweeps across it every few seconds
  *  while a gradient underline draws in and gently glows. */
 @Composable
-private fun AnimatedCredit() {
+internal fun AnimatedCredit() {
     val enter = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, tween(900, easing = androidx.compose.animation.core.CubicBezierEasing(.2f, .8f, .2f, 1f))) }
     val loop = androidx.compose.animation.core.rememberInfiniteTransition(label = "credit")
@@ -328,7 +332,7 @@ private fun AnimatedCredit() {
         label = "glow",
     )
     var w by remember { mutableStateOf(600f) }
-    val style = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, letterSpacing = 0.2.sp)
+    val style = TextStyle(fontFamily = Cormorant, fontWeight = FontWeight.Bold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 14.sp, letterSpacing = 0.3.sp)
     val base = Brush.horizontalGradient(listOf(C.Red, Color(0xFFE0473D), Color(0xFFD97706), C.Gold))
     val x = shine * w
     val band = w * .22f
@@ -396,7 +400,7 @@ private fun AboutSheet(nav: Nav, onDismiss: () -> Unit) {
     val close: (() -> Unit) -> Unit = { then -> scope.launch { state.hide() }.invokeOnCompletion { onDismiss(); then() } }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = C.Bg, dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle(color = C.Line) }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).padding(bottom = 18.dp)) {
-            Text("Karur Postal PIN Code Directory", style = MaterialTheme.typography.headlineSmall, color = C.Ink)
+            Text("Karur PIN Code Directory", style = MaterialTheme.typography.headlineSmall, color = C.Ink)
             Text("Find the right office. Verify the right PIN. Sort mail correctly.", style = MaterialTheme.typography.bodyMedium, color = C.Muted)
             Spacer(Modifier.height(16.dp))
             val offs = d.off.values

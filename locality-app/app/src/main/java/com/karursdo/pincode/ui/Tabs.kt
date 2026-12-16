@@ -138,6 +138,8 @@ private fun AreaHome(d: Directory, nav: Nav) {
                     HeroStat("%,d".format(d.off.size), "Post offices", Modifier.weight(1f))
                     HeroStat("${d.pins.size}", "PIN Codes", Modifier.weight(1f))
                 }
+                Spacer(Modifier.height(6.dp))
+                VanTrail(Modifier.padding(horizontal = 0.dp))
             }
         }
         SectionTitle("Quick access")

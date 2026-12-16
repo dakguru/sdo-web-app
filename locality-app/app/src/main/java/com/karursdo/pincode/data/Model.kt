@@ -72,8 +72,8 @@ data class LocAtOffice(val loc: Loc, val m: Mapping)
 data class Kind(val title: String, val desc: String)
 val KIND = mapOf(
     "office" to Kind("Post office village", "The village / area the post office is named after"),
-    "fixed" to Kind("Fixed village", "Fixed village in the BO village sorting list"),
-    "unfixed" to Kind("Unfixed village", "Unfixed village in the BO village sorting list"),
+    "fixed" to Kind("Village", "Village in the BO village sorting list"),
+    "unfixed" to Kind("Village", "Village in the BO village sorting list"),
     "village" to Kind("Village", "Village in the sub division sorting list"),
     "delivery" to Kind("Delivery area", "Delivery area in the SO delivery list"),
     "beat" to Kind("Postman beat area", "Delivery area of a postman beat"),
