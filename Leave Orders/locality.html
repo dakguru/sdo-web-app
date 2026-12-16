@@ -340,6 +340,38 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
 .vrow .nm{flex:1;min-width:0;font:700 14px/1.3 var(--font)}
 .vrow .nm small{display:block;font:600 12px/1.3 var(--font);color:var(--muted);margin-top:2px}
 
+/* add / modify area */
+.pgroup{margin-top:16px}
+.pgroup h3{display:flex;align-items:center;gap:10px;margin:0 2px 8px;font:800 12px/1 var(--font);letter-spacing:1px;color:var(--muted)}
+.pgroup h3 .pin{font-size:15px}
+.orow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;font:700 14.5px/1.3 var(--font);transition:border-color .15s,background .15s}
+.orow + .orow{margin-top:6px}
+.orow:hover{border-color:#c9cfd9;background:#fafbfc}
+.orow .cnt{margin-left:auto;font:700 12px/1 var(--font);color:var(--faint);white-space:nowrap}
+.addbar{display:flex;gap:8px;flex-wrap:wrap}
+.addbar .inp{flex:1 1 220px}
+.addbar .beat{flex:1 1 130px}
+.arow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);min-height:52px}
+.arow:last-child{border-bottom:0}
+.arow .nm{flex:1;min-width:0;font:700 14.5px/1.3 var(--font)}
+.arow .nm small{display:block;font:600 11.5px/1.3 var(--font);color:var(--faint);margin-top:2px}
+.arow.del .nm{text-decoration:line-through;color:var(--faint)}
+.arow .ib{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--muted);flex:0 0 auto}
+.arow .ib:hover{color:var(--navy-3);border-color:#c9cfd9}
+.arow .ib.rd:hover{color:var(--bad);border-color:#fecdca}
+.arow .inp{padding:9px 12px;font-size:14.5px}
+.basket{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 10px);z-index:20;margin-top:16px;background:#fff;border:1.5px solid var(--navy-3);border-radius:20px;box-shadow:var(--sh-3);overflow:hidden}
+@media(min-width:960px){.basket{bottom:16px}}
+.basket .bh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--navy);color:#fff;font:800 14px/1.2 var(--font-h);cursor:pointer}
+.basket .bh .n{background:var(--red);border-radius:9px;padding:3px 8px;font-size:12px;margin-left:6px}
+.basket .bh .bcta{font:800 12.5px/1 var(--font);background:#fff;color:var(--navy);padding:8px 12px;border-radius:10px}
+.basket .bh svg.i{transition:transform .2s} .basket:not(.min) .bh>svg.i:last-child{transform:rotate(90deg)}
+.basket .bb{max-height:38vh;overflow:auto}
+.basket .bi{display:flex;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line-2);font:600 13.5px/1.35 var(--font)}
+.basket .bi .tag{font:800 10px/1 var(--font);letter-spacing:.6px;text-transform:uppercase;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.basket .bf{padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fafbfc}
+.basket .bf .inp{flex:1 1 180px;padding:11px 12px;font-size:14.5px}
+.basket.min .bb,.basket.min .bf{display:none}
 @media print{
   .appbar,.bnav,.hero,.search-shell,footer,.actions,.toolbar,.netbar,.toast,.noprint{display:none!important}
   body{background:#fff;padding:0}
@@ -394,6 +426,7 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
       <a href="#/search" data-r="search">Search</a>
       <a href="#/offices" data-r="offices">Post Offices</a>
       <a href="#/pins" data-r="pins">PIN Codes</a>
+      <a href="#/area" data-r="area">Add/Modify Area</a>
       <a href="#/updates" data-r="updates">Updates</a>
     </nav>
     <a class="iconbtn" href="#/admin" id="adminBell" title="Pending verification requests" style="display:none"><svg class="i"><use href="#i-bell"/></svg><span class="dot" id="adminDot" style="display:none"></span></a>
@@ -448,7 +481,7 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
             <button class="qcard" data-quick="pin"><span class="qi r"><svg class="i"><use href="#i-hash"/></svg></span><b>Find by PIN Code</b><span>Every office and area under a PIN</span></button>
             <button class="qcard" data-quick="area"><span class="qi n"><svg class="i"><use href="#i-pin"/></svg></span><b>Find by Area</b><span>Village, street, colony or landmark</span></button>
             <a class="qcard" href="#/offices"><span class="qi g"><svg class="i"><use href="#i-office"/></svg></span><b>Find a Post Office</b><span>HO, SO and BO directory</span></a>
-            <a class="qcard" href="#/report"><span class="qi o"><svg class="i"><use href="#i-flag"/></svg></span><b>Add/Modify Area</b><span>Send a correction for review</span></a>
+            <a class="qcard" href="#/area"><span class="qi o"><svg class="i"><use href="#i-flag"/></svg></span><b>Add/Modify Area</b><span>Send a correction for review</span></a>
           </div>
         </div>
 
@@ -539,6 +572,9 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
     </div>
   </section>
 
+  <!-- ===================== ADD / MODIFY AREA ===================== -->
+  <section class="view" id="v-area"><div class="wrap" style="max-width:860px" id="areaBody"></div></section>
+
   <!-- ===================== UPDATES ===================== -->
   <section class="view" id="v-updates">
     <div class="wrap" style="max-width:820px">
@@ -567,8 +603,8 @@ footer .f1{font:600 12px/1.6 var(--font);color:var(--muted)}
 
 <nav class="bnav" id="bnav">
   <a href="#/" data-r="home"><svg class="i"><use href="#i-home"/></svg>Home</a>
-  <a href="#/search" data-r="search"><svg class="i"><use href="#i-search"/></svg>Search</a>
   <a href="#/offices" data-r="offices"><svg class="i"><use href="#i-office"/></svg>Offices</a>
+  <a href="#/area" data-r="area"><svg class="i"><use href="#i-plus"/></svg>Add Area</a>
   <a href="#/updates" data-r="updates"><svg class="i"><use href="#i-bell"/></svg>Updates</a>
   <a href="#/profile" data-r="profile"><svg class="i"><use href="#i-user"/></svg>Profile<span class="dot" id="navDot" style="display:none"></span></a>
 </nav>
@@ -604,6 +640,7 @@ const fmtPin = p => p ? String(p).replace(/^(\d{3})(\d{3})$/, '$1 $2') : '—';
 const fmtDate = ms => ms ? new Date(+ms).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '';
 const fmtDT = ms => ms ? fmtDate(ms) + ', ' + new Date(+ms).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
 const uid = p => p + '-' + Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+const FIRM = 'Addressee / Firm';
 const typeLabel = { HO:'Head Post Office', SO:'Sub Post Office', BO:'Branch Post Office' };
 const KIND = {
   office:   { t:'Post office village', d:'The village / area the post office is named after' },
@@ -612,7 +649,8 @@ const KIND = {
   village:  { t:'Village', d:'Village in the sub division sorting list' },
   delivery: { t:'Delivery area', d:'Delivery area in the SO delivery list' },
   beat:     { t:'Postman beat area', d:'Delivery area of a postman beat' },
-  added:    { t:'Verified addition', d:'Added after verification by an administrator' },
+  added:    { t:'Area (added)', d:'Added through Add / Modify Area and approved' },
+  firm:     { t:'Addressee / Office / Firm', d:'Addressee, office or firm served by this post office' },
 };
 let toastT;
 function toast(msg, kind){ const t=$('toast'); t.innerHTML=(kind==='ok'?ico('check'):kind==='err'?ico('alert'):'')+'<span>'+esc(msg)+'</span>'; t.className='toast show '+(kind||''); clearTimeout(toastT); toastT=setTimeout(()=>t.className='toast', 2800); }
@@ -623,6 +661,7 @@ function copy(text, label){
 }
 function friendly(e){
   const m = String(e && e.message || e);
+  if (/new_name|entry_type|'beat'|"beat"|kind_check|23514|PGRST204/i.test(m)) return 'Add / Modify Area needs one more database update — the administrator needs to run migration_v29 in Supabase.';
   if (/app_locality/.test(m) && /(404|does not exist|schema cache|PGRST205|42P01)/i.test(m)) return 'Corrections are not switched on yet — the administrator needs to run migration_v28 in Supabase.';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No internet connection. Please try again.';
   return 'Something went wrong: ' + m.slice(0, 140);
@@ -636,7 +675,9 @@ function loadScript(src){ return loaders[src] || (loaders[src] = new Promise((re
 const ME = (function(){
   try{ const s = JSON.parse(localStorage.getItem('sdo_session')||'null'); if (!s || !s.username || !s.ts || Date.now()-s.ts > 7*864e5) return null; return s; }catch(_){ return null; }
 })();
-const IS_ADMIN = !!(ME && ['ADMIN','ASP','PA'].includes(String(ME.role||'').toUpperCase()));
+const IS_MANAGER = !!(ME && ['ADMIN','ASP','PA'].includes(String(ME.role||'').toUpperCase()));
+// Every registered portal user may authorise additions, corrections, modifications and deletions.
+const IS_ADMIN = !!ME;
 const ACTOR = ME ? (ME.displayName || ME.username) + ' (' + (ME.role||'') + ')' : '';
 
 /* =====================================================================
@@ -685,7 +726,7 @@ function indexData(){
     if (r.remarks && r.action !== 'retire') l.rem = r.remarks;
     if (r.action === 'add' && r.office_id && OFF.has(r.office_id)){
       let m = l.m.find(x => x.o === r.office_id && !x.ret);
-      if (!m){ m = { o:r.office_id, k:'added', s:'APP', r:'Request '+(r.request_id||'') }; l.m.push(m); }
+      if (!m){ m = { o:r.office_id, k: r.category === FIRM ? 'firm' : 'added', s:'APP', r:'Request '+(r.request_id||'') }; if (r.beat) m.b = r.beat; l.m.push(m); }
       m.v = { by:r.verified_by, at:r.verified_at_ms };
     } else if (r.action === 'verify' && r.office_id){
       l.m.filter(x => x.o === r.office_id).forEach(m => m.v = { by:r.verified_by, at:r.verified_at_ms });
@@ -1227,15 +1268,185 @@ function audit(action, actor, x){
   SB.upsert('app_locality_audit', { action, actor, loc_key: x.loc_key || null, office_id: x.office_id || null, request_id: x.request_id || null, detail: x.detail || null, at_ms: Date.now() }).catch(() => {});
 }
 
+/* =====================================================================
+   5b. Add / Modify Area — office-wise data entry (like /deliveryareas)
+   ===================================================================== */
+let BASKET_OPEN = false;
+let AREA_OFF = null, AREA_TAB = 'area', AREA_SD = '', AREA_PENDING = [], AREA_EDIT = null;
+let BASKET = (function(){ try{ return JSON.parse(localStorage.getItem('area_basket') || '[]'); }catch(_){ return []; } })();
+const saveBasket = () => { try{ localStorage.setItem('area_basket', JSON.stringify(BASKET)); }catch(_){} };
+const OPEN_ST = ['Submitted','Under Review','Clarification Required'];
+
+const plural = (n, a, b) => n.toLocaleString('en-IN') + ' ' + (n === 1 ? a : b);
+function renderArea(id){
+  const body = $('areaBody');
+  if (id && OFF.get(id)) return drawAreaOffice(OFF.get(id));
+  AREA_OFF = null;
+  const last = OFF.get(localStorage.getItem('area_last') || '');
+  body.innerHTML = '<div class="page-head">' + crumb([['Home','#/'],['Add / Modify Area']]) + '<h1>Add / Modify Area</h1><p>Choose the Post Office. Then add delivery areas, streets, villages or addressee / firm names, or correct and remove existing ones. A registered user approves every change before it is published.</p></div>' +
+    (last ? '<a class="ritem" href="#/area/' + encodeURIComponent(last.id) + '" style="margin-bottom:12px"><span class="ric qi g">' + ico('clock') + '</span><span class="rmain"><span class="rt">Continue with ' + esc(last.n) + '</span><span class="rs">PIN ' + fmtPin(last.p) + ' · ' + plural((OLOC.get(last.id)||[]).length, 'entry', 'entries') + '</span></span>' + ico('chev') + '</a>' : '') +
+    (BASKET.length ? '<div class="alert info" style="margin-bottom:12px">' + ico('info') + '<div>You have <b>' + BASKET.length + '</b> unsent change(s). Open the office to submit them.</div></div>' : '') +
+    '<div class="card pad"><div class="toolbar" style="margin:0 0 10px"><label class="mini-search"><svg class="i sm"><use href="#i-search"/></svg><input id="aQ" placeholder="Type office name or PIN Code" autocomplete="off" /></label></div>' +
+    '<div class="seg" id="aSd"><button data-v="" class="' + (AREA_SD===''?'on':'') + '">All</button>' + ['Karur','Aravakurichi','Kulittalai','Manaparai'].map(sd => '<button data-v="' + sd + '" class="' + (AREA_SD===sd?'on':'') + '">' + sd + '</button>').join('') + '</div></div>' +
+    '<div id="aList"></div>';
+  const draw = () => {
+    const raw = $('aQ').value, q = key(raw), pq = phon(raw);
+    const offs = [...OFF.values()].filter(o => (!AREA_SD || o.sd === AREA_SD) && (!q || o.k.includes(q) || o.p.startsWith(q) || (pq.length > 3 && o.pk.includes(pq))));
+    const byPin = new Map(); offs.forEach(o => { if (!byPin.has(o.p)) byPin.set(o.p, []); byPin.get(o.p).push(o); });
+    const order = o => ({HO:0,SO:1,BO:2}[o.t]) + (o.dl === 'ND' ? .5 : 0);
+    const SDO = { Karur:0, Aravakurichi:1, Kulittalai:2, Manaparai:3 }, sdOf = p => Math.min(...byPin.get(p).map(o => SDO[o.sd] ?? 9));
+    $('aList').innerHTML = [...byPin.keys()].sort((a,b) => sdOf(a) - sdOf(b) || a.localeCompare(b)).map(p => {
+      const list = byPin.get(p).sort((a,b) => order(a) - order(b) || a.n.localeCompare(b.n));
+      return '<div class="pgroup"><h3><span class="pin">' + fmtPin(p) + '</span>' + list.length + ' office' + (list.length > 1 ? 's' : '') + '</h3>' +
+        list.map(o => '<a class="orow" href="#/area/' + encodeURIComponent(o.id) + '">' + typeBadge(o.t) + '<span>' + (raw ? hl(o.n, raw) : esc(o.n)) + (o.dl === 'ND' ? ' <span class="b nd">Non-delivery</span>' : '') + '</span><span class="cnt">' + plural((OLOC.get(o.id)||[]).length, 'entry', 'entries') + '</span>' + ico('chev','sm') + '</a>').join('') + '</div>';
+    }).join('') || '<div class="card" style="margin-top:14px"><div class="empty"><b>No office found</b><div>Try part of the name or the PIN Code.</div></div></div>';
+  };
+  $('aQ').oninput = draw;
+  $('aSd').onclick = e => { const b = e.target.closest('button'); if (!b) return; AREA_SD = b.dataset.v; $('aSd').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  draw();
+}
+
+function areaEntries(o){
+  const all = (OLOC.get(o.id) || []).slice().sort((a,b) => (a.m.b||'').localeCompare(b.m.b||'', undefined, {numeric:true}) || a.loc.n.localeCompare(b.loc.n));
+  const isFirm = x => x.m.k === 'firm' || x.loc.cat === FIRM;
+  return { area: all.filter(x => !isFirm(x)), firm: all.filter(isFirm) };
+}
+async function loadAreaPending(o){
+  try{
+    const st = encodeURIComponent('Submitted,"Under Review","Clarification Required"');
+    AREA_PENDING = await SB.select('app_locality_requests', 'or=(proposed_office_id.eq.' + encodeURIComponent(o.id) + ',current_office_id.eq.' + encodeURIComponent(o.id) + ')&status=in.(' + st + ')&select=*&order=created_at_ms.desc');
+  }catch(_){ AREA_PENDING = []; }
+}
+async function drawAreaOffice(o){
+  const first = AREA_OFF !== o.id;
+  AREA_OFF = o.id; localStorage.setItem('area_last', o.id);
+  if (first){ AREA_EDIT = null; AREA_PENDING = []; loadAreaPending(o).then(() => { if (AREA_OFF === o.id && CUR === 'area') paint(); }); }
+  paint();
+  function paint(){
+    const par = o.pa && OFF.get(o.pa), dv = dvOf(o);
+    const E = areaEntries(o), list = E[AREA_TAB];
+    const beats = [...new Set((OLOC.get(o.id)||[]).map(x => x.m.b).filter(Boolean))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+    const mine = BASKET.filter(b => b.o === o.id);
+    const pendFor = k => AREA_PENDING.find(r => r.loc_key === k && (r.kind === 'delete' || r.kind === 'modify'));
+    const queuedFor = k => mine.find(b => b.k === k && (b.kind === 'delete' || b.kind === 'modify'));
+    let h = '<div class="page-head">' + crumb([['Home','#/'],['Add / Modify Area','#/area'],[o.n]]) + '</div>' +
+      '<div class="ohero"><div class="top"><span class="tic ' + o.t.toLowerCase() + '">' + ico('office') + '</span><div style="flex:1;min-width:0"><h1>' + esc(o.n) + '</h1><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + typeBadge(o.t) + (par ? '<span class="b bo">A/w ' + esc(par.n) + '</span>' : '') + '<span class="b bo">' + esc(o.sd) + '</span></div></div>' +
+      '<div style="text-align:right"><small style="display:block;font:800 10px/1 var(--font);letter-spacing:1.6px;color:var(--red-d);opacity:.75;margin-bottom:6px">PIN CODE</small><b class="pin" style="font-size:22px">' + fmtPin(o.p) + '</b><div style="margin-top:8px"><a class="btn ghost" href="#/area" style="height:30px;padding:0 6px">Change office</a></div></div></div></div>';
+    if (dv) h += '<div class="alert warn" style="margin-top:12px">' + ico('info') + '<div><b>' + esc(o.n) + '</b> is a non-delivery office; its area is delivered by <b>' + esc(dv.n) + '</b>. Delivery areas are usually entered under <a href="#/area/' + encodeURIComponent(dv.id) + '" style="text-decoration:underline">' + esc(dv.n) + '</a>.</div></div>';
+    if (AREA_PENDING.length){
+      h += '<div class="section" style="margin-top:16px"><div class="sec-h"><h2>Waiting for approval · ' + AREA_PENDING.length + '</h2>' + (IS_ADMIN ? '<span class="aside">Tap to approve or reject</span>' : '<span class="aside">A registered user will review these</span>') + '</div><div class="card">' +
+        AREA_PENDING.map(r => '<div class="arow" data-pend="' + esc(r.id) + '" style="cursor:pointer"><span class="b ' + ({delete:'bad',modify:'so',firm:'sim'}[r.kind]||'ok') + '">' + esc({new:'Add',missing:'Add',firm:'Add firm',modify:'Rename',delete:'Remove',correction:'Move',alias:'Alt. name'}[r.kind]||r.kind) + '</span><span class="nm">' + esc(r.locality) + (r.kind === 'modify' ? ' → ' + esc(r.new_name||'') : '') + '<small>' + esc(r.submitted_by) + ' · ' + fmtDate(r.created_at_ms) + (r.beat ? ' · ' + esc(r.beat) : '') + ' · ' + esc(r.status) + '</small></span>' + ico('chev','sm') + '</div>').join('') + '</div></div>';
+    }
+    h += '<div class="section" style="margin-top:16px"><div class="seg" id="aTab" style="display:flex;margin-bottom:12px"><button data-v="area" class="' + (AREA_TAB==='area'?'on':'') + '">Delivery areas · ' + E.area.length + '</button><button data-v="firm" class="' + (AREA_TAB==='firm'?'on':'') + '">Addressees / Firms · ' + E.firm.length + '</button></div>' +
+      '<div class="card pad" style="border-color:#c7d7fe;background:linear-gradient(180deg,#f7f9ff,#fff)"><label for="aNew" style="display:block;font:800 11.5px/1.2 var(--font);letter-spacing:.9px;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px">' + (AREA_TAB === 'area' ? 'Add a new area, street, village or colony' : 'Add an addressee, office or firm name') + '</label>' +
+      '<div class="addbar"><input class="inp" id="aNew" maxlength="120" placeholder="' + (AREA_TAB === 'area' ? 'e.g. Bharathi Nagar 2nd Cross' : 'e.g. Sri Murugan Textiles, Cheran Nagar') + '" autocomplete="off" enterkeyhint="done" />' +
+      '<input class="inp beat" id="aBeat" list="aBeats" maxlength="30" placeholder="Beat (optional)" value="' + esc(localStorage.getItem('area_beat_' + o.id) || '') + '" /><datalist id="aBeats">' + beats.map(b => '<option value="' + esc(b) + '">').join('') + '</datalist>' +
+      '<button class="btn pri" id="aAdd" style="height:50px">' + ico('plus') + 'Add</button></div><div class="hint">Press <b>Add</b> after each one. Your list is sent together at the end.</div></div>' +
+      '<div class="toolbar" style="margin:14px 0 8px"><label class="mini-search"><svg class="i sm"><use href="#i-search"/></svg><input id="aFilter" placeholder="Find in ' + list.length + ' existing ' + (AREA_TAB === 'area' ? 'areas' : 'names') + '" /></label></div>' +
+      '<div class="card" id="aRows"></div></div>';
+    if (mine.length){
+      const me = JSON.parse(localStorage.getItem('loc_me') || '{}');
+      const tag = { new:['Add','background:var(--ok-50);color:#067647'], firm:['Add firm','background:#f4f3ff;color:#5925dc'], modify:['Rename','background:#eef2fb;color:var(--navy-3)'], delete:['Remove','background:var(--bad-50);color:#b42318'] };
+      h += '<div class="basket' + (BASKET_OPEN ? '' : ' min') + '" id="basket"><div class="bh" id="bToggle">' + ico('log') + '<span style="flex:1">Your changes <span class="n">' + mine.length + '</span></span><span class="bcta">' + (BASKET_OPEN ? 'Hide' : 'Review &amp; send') + '</span>' + ico('chev','sm') + '</div><div class="bb">' +
+        mine.map((b, i) => '<div class="bi"><span class="tag" style="' + tag[b.kind][1] + '">' + tag[b.kind][0] + '</span><span style="flex:1;min-width:0">' + esc(b.name) + (b.kind === 'modify' ? ' → <b>' + esc(b.newName) + '</b>' : '') + (b.beat ? ' <span class="muted">· ' + esc(b.beat) + '</span>' : '') + '</span><button class="btn ghost" data-unq="' + i + '" style="height:32px;padding:0 8px" aria-label="Remove from list">' + ico('x','sm') + '</button></div>').join('') + '</div>' +
+        '<div class="bf"><input class="inp" id="bName" maxlength="80" placeholder="Your name *" value="' + esc((ME && ME.displayName) || me.name || '') + '" autocomplete="name" />' +
+        (IS_ADMIN ? '<label style="display:flex;gap:8px;align-items:center;font:700 12.5px/1.3 var(--font);flex:1 1 100%"><input type="checkbox" class="check" id="bNow" checked /> Approve &amp; publish now (you are a registered user)</label>' : '') +
+        '<button class="btn pri" id="bSend" style="height:46px;flex:1 1 200px">' + ico('mail') + (IS_ADMIN ? 'Submit ' + mine.length + ' change' + (mine.length>1?'s':'') : 'Send ' + mine.length + ' change' + (mine.length>1?'s':'') + ' for approval') + '</button></div></div>';
+    }
+    $('areaBody').innerHTML = h;
+    const drawRows = () => {
+      const q = key($('aFilter').value);
+      const rows = list.filter(x => !q || x.loc.k.includes(q));
+      $('aRows').innerHTML = rows.map(x => {
+        const k = x.loc.k, pend = pendFor(k), qd = queuedFor(k);
+        if (AREA_EDIT === k) return '<div class="arow"><input class="inp" id="aEditIn" value="' + esc(x.loc.n) + '" maxlength="120" /><button class="ib" id="aEditOk" title="Save">' + ico('check') + '</button><button class="ib" id="aEditNo" title="Cancel">' + ico('x') + '</button></div>';
+        const note = pend ? '<span class="b warn">' + (pend.kind === 'delete' ? 'Removal' : 'Rename') + ' pending</span>' : qd ? '<span class="b so">In your list</span>' : '';
+        return '<div class="arow ' + (qd && qd.kind === 'delete' ? 'del' : '') + '"><span class="nm">' + esc(x.loc.n) + ' ' + note + '<small>' + esc(x.m.b || (KIND[x.m.k]||{}).t || '') + (x.loc.offices.length > 1 ? ' · also under ' + (x.loc.offices.length - 1) + ' other office' + (x.loc.offices.length > 2 ? 's' : '') : '') + '</small></span>' +
+          (pend || qd ? '' : '<button class="ib" data-edit="' + esc(k) + '" title="Correct the name">' + ico('log','sm') + '</button><button class="ib rd" data-del="' + esc(k) + '" title="Remove from this office">' + ico('x','sm') + '</button>') + '</div>';
+      }).join('') || '<div class="empty" style="padding:22px">' + (q ? 'No match.' : 'Nothing listed yet — add the first one above.') + '</div>';
+      $('aRows').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { AREA_EDIT = b.dataset.edit; drawRows(); const i = $('aEditIn'); i.focus(); i.select(); });
+      $('aRows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => askRemove(o, LBK.get(b.dataset.del)));
+      const ok = $('aEditOk');
+      if (ok){
+        const l = LBK.get(AREA_EDIT);
+        const save = () => {
+          const nn = clean($('aEditIn').value);
+          if (!nn || key(nn) === l.k && nn === l.n){ AREA_EDIT = null; return drawRows(); }
+          BASKET.push({ o:o.id, kind:'modify', name:l.n, k:l.k, newName:nn, beat:'', type:AREA_TAB }); saveBasket(); AREA_EDIT = null; paint(); toast('Rename added to your list', 'ok');
+        };
+        ok.onclick = save; $('aEditNo').onclick = () => { AREA_EDIT = null; drawRows(); };
+        $('aEditIn').onkeydown = e => { if (e.key === 'Enter') save(); if (e.key === 'Escape'){ AREA_EDIT = null; drawRows(); } };
+      }
+    };
+    $('aFilter').oninput = drawRows; drawRows();
+    $('aTab').onclick = e => { const b = e.target.closest('button'); if (b){ AREA_TAB = b.dataset.v; AREA_EDIT = null; paint(); } };
+    const add = () => {
+      const nm = clean($('aNew').value), beat = clean($('aBeat').value);
+      if (nm.length < 2) return toast('Type the ' + (AREA_TAB === 'area' ? 'area' : 'name') + ' first', 'err');
+      const k = key(nm);
+      if ((OLOC.get(o.id)||[]).some(x => x.loc.k === k)) return toast(nm + ' is already listed under this office', 'err');
+      if (BASKET.some(b => b.o === o.id && (b.k === k || key(b.newName||'') === k))) return toast(nm + ' is already in your list', 'err');
+      try{ localStorage.setItem('area_beat_' + o.id, beat); }catch(_){}
+      BASKET.push({ o:o.id, kind: AREA_TAB === 'firm' ? 'firm' : 'new', name:nm, k, beat, type:AREA_TAB }); saveBasket();
+      paint(); setTimeout(() => { const i = $('aNew'); if (i) i.focus(); }, 20);
+      const el = LBK.get(k);
+      if (el && el.offices.length) toast(nm + ' added — note: it is also listed under ' + OFF.get(el.offices[0]).n, '');
+    };
+    $('aAdd').onclick = add;
+    $('aNew').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } };
+    $('areaBody').querySelectorAll('[data-pend]').forEach(r => r.onclick = () => showReq(AREA_PENDING.find(x => x.id === r.dataset.pend), IS_ADMIN));
+    if (mine.length){
+      $('bToggle').onclick = () => { BASKET_OPEN = !BASKET_OPEN; paint(); if (BASKET_OPEN) setTimeout(() => $('basket').scrollIntoView({ block:'end', behavior:'smooth' }), 30); };
+      $('areaBody').querySelectorAll('[data-unq]').forEach(b => b.onclick = () => { const it = mine[+b.dataset.unq]; BASKET.splice(BASKET.indexOf(it), 1); saveBasket(); paint(); });
+      $('bSend').onclick = () => sendBasket(o, mine, $('bSend'));
+    }
+  }
+}
+function askRemove(o, l){
+  showSheet('<h3>Remove from ' + esc(o.n) + '?</h3><p class="muted" style="margin:6px 0 14px"><b>' + esc(l.n) + '</b> will no longer be listed under this office once a registered user approves it. The history is kept.</p><div class="form"><div class="field"><label for="rmWhy">Reason <span class="opt">(optional)</span></label><input class="inp" id="rmWhy" maxlength="200" placeholder="e.g. Not in our delivery jurisdiction / duplicate entry" /></div><div class="actions" style="padding:0"><button class="btn badb" id="rmGo">' + ico('x') + 'Add removal to my list</button><button class="btn" data-close>Cancel</button></div></div>');
+  $('rmGo').onclick = () => { BASKET.push({ o:o.id, kind:'delete', name:l.n, k:l.k, why:clean($('rmWhy').value), beat:'', type:AREA_TAB }); saveBasket(); hideSheet(); drawAreaOffice(o); toast('Removal added to your list', 'ok'); };
+}
+async function sendBasket(o, items, btn){
+  const name = clean($('bName').value);
+  if (!name) return toast('Enter your name', 'err');
+  try{ const me = JSON.parse(localStorage.getItem('loc_me') || '{}'); me.name = name; localStorage.setItem('loc_me', JSON.stringify(me)); }catch(_){}
+  const now = Date.now(), publish = IS_ADMIN && $('bNow') && $('bNow').checked;
+  const rows = items.map((b, i) => ({
+    id: uid('LR'), kind: b.kind, locality: b.name, loc_key: b.k,
+    current_office_id: (b.kind === 'modify' || b.kind === 'delete') ? o.id : null, current_pin: (b.kind === 'modify' || b.kind === 'delete') ? o.p : null,
+    proposed_office_id: (b.kind === 'new' || b.kind === 'firm' || b.kind === 'modify') ? o.id : null, proposed_pin: (b.kind === 'new' || b.kind === 'firm' || b.kind === 'modify') ? o.p : null,
+    new_name: b.kind === 'modify' ? b.newName : null, entry_type: b.type === 'firm' || b.kind === 'firm' ? 'firm' : 'area', beat: b.beat || null,
+    aliases: [], category: b.kind === 'firm' ? FIRM : null,
+    details: b.kind === 'delete' ? (b.why || 'Remove from ' + o.n) : b.kind === 'modify' ? 'Rename "' + b.name + '" to "' + b.newName + '"' : 'Add to ' + o.n,
+    submitted_by: name, submitter_office: o.n, submitter_user: ME ? ME.username : null,
+    status: 'Submitted', created_at_ms: now + i, updated_at_ms: now + i,
+  }));
+  btn.disabled = true;
+  try{
+    await SB.upsert('app_locality_requests', rows);
+    audit('submit', name + (ME ? ' [' + ME.username + ']' : ''), { office_id: o.id, detail: { office: o.n, count: rows.length, items: rows.map(r => r.kind + ':' + r.locality + (r.new_name ? '→' + r.new_name : '')) } });
+    rows.forEach(r => rememberMine(r.id));
+    let published = 0;
+    if (publish){ for (const r of rows){ try{ await approveRequest(r, 'Entered and approved by ' + ACTOR); published++; }catch(e){ toast(friendly(e), 'err'); break; } } }
+    BASKET = BASKET.filter(b => !items.includes(b)); saveBasket(); BASKET_OPEN = false;
+    await loadAreaPending(o);
+    if (IS_ADMIN) loadReqs();
+    drawAreaOffice(o);
+    toast(published ? published + ' change' + (published>1?'s':'') + ' published' : rows.length + ' change' + (rows.length>1?'s':'') + ' sent for approval', 'ok');
+  }catch(e){ toast(friendly(e), 'err'); btn.disabled = false; }
+}
+
 /* ---------- updates ---------- */
+const KIND_T = { correction:'Move to another office', new:'New area', missing:'Missing area', alias:'Alternative name', firm:'New addressee / firm', modify:'Rename area', delete:'Remove area' };
 const ST_CLS = { 'Submitted':'off', 'Under Review':'so', 'Clarification Required':'warn', 'Approved':'ok', 'Rejected':'bad', 'Implemented':'ok' };
 function reqItem(r, admin){
   const cur = r.current_office_id && OFF.get(r.current_office_id), nw = r.proposed_office_id && OFF.get(r.proposed_office_id);
-  const kindT = { correction:'Correction', new:'New locality', missing:'Missing area', alias:'Alternative name' }[r.kind];
-  return `<button class="req" data-req="${esc(r.id)}"><span class="ric qi ${r.status==='Rejected'?'o':r.status==='Implemented'||r.status==='Approved'?'g':'n'}">${ico(r.kind==='correction'?'flag':'plus')}</span><span style="flex:1;min-width:0"><span class="rt" style="font:800 15px/1.3 var(--font-h);display:flex;gap:7px;flex-wrap:wrap;align-items:center">${esc(r.locality)} <span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span></span>
+  const kindT = KIND_T[r.kind] || r.kind;
+  const sel = admin && ['Submitted','Under Review','Clarification Required'].includes(r.status) && canApprove(r);
+  return `<div class="req" role="button" tabindex="0" data-req="${esc(r.id)}">${sel?`<input type="checkbox" class="check" data-pick-req="${esc(r.id)}" aria-label="Select" style="margin-top:10px" />`:''}<span class="ric qi ${r.kind==='delete'||r.status==='Rejected'?'o':r.status==='Implemented'||r.status==='Approved'?'g':'n'}">${ico({correction:'flag',delete:'x',modify:'log',firm:'office'}[r.kind]||'plus')}</span><span style="flex:1;min-width:0"><span class="rt" style="font:800 15px/1.3 var(--font-h);display:flex;gap:7px;flex-wrap:wrap;align-items:center">${esc(r.locality)}${r.kind==='modify'&&r.new_name?` → ${esc(r.new_name)}`:''} <span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span></span>
     <span class="rs" style="display:block;font:500 13px/1.45 var(--font);color:var(--muted);margin-top:3px">${kindT} · ${esc(r.id)} · ${fmtDate(r.created_at_ms)}${admin?` · by <b>${esc(r.submitted_by)}</b>, ${esc(r.submitter_office||'')}`:''}</span>
-    ${cur||nw?`<span class="mrow">${cur?`<span class="pin">${fmtPin(cur.p)}</span>${esc(cur.n)}`:''}${cur&&nw?' → ':''}${nw?`<span class="pin">${fmtPin(nw.p)}</span><b>${esc(nw.n)}</b>`:''}</span>`:''}
-    ${r.review_note&&!admin?`<span class="rs" style="display:block;margin-top:6px;color:${r.status==='Rejected'?'var(--bad)':'var(--ink-2)'}"><b>Reviewer:</b> ${esc(r.review_note)}</span>`:''}</span></button>`;
+    ${cur||nw?`<span class="mrow">${cur&&(r.kind==='correction'||!nw||nw.id!==cur.id)?`<span class="pin">${fmtPin(cur.p)}</span>${esc(cur.n)}`:''}${cur&&nw&&nw.id!==cur.id?' → ':''}${nw&&(!cur||nw.id!==cur.id)?`<span class="pin">${fmtPin(nw.p)}</span><b>${esc(nw.n)}</b>`:''}${r.beat?` · ${esc(r.beat)}`:''}</span>`:''}
+    ${r.review_note&&!admin?`<span class="rs" style="display:block;margin-top:6px;color:${r.status==='Rejected'?'var(--bad)':'var(--ink-2)'}"><b>Reviewer:</b> ${esc(r.review_note)}</span>`:''}</span></div>`;
 }
 async function renderUpdates(){
   const mine = JSON.parse(localStorage.getItem('loc_mine') || '[]');
@@ -1263,7 +1474,11 @@ function showReq(r, admin){
   if (!r) return;
   const cur = r.current_office_id && OFF.get(r.current_office_id), nw = r.proposed_office_id && OFF.get(r.proposed_office_id);
   let h = `<h3>${esc(r.locality)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px"><span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span><span class="b bo">${esc(r.id)}</span><span class="b bo">${fmtDT(r.created_at_ms)}</span></div>`;
-  if (cur || nw) h += `<div class="diff" style="margin-bottom:14px"><div><small>Currently</small>${cur?`<b>${esc(cur.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(cur.p)}</div>`:'<span class="muted">Not in directory</span>'}</div>${ico('chev')}<div class="new"><small>Proposed</small>${nw?`<b>${esc(nw.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(nw.p)}</div>`:'<span class="muted">—</span>'}</div></div>`;
+  h += `<div style="font:800 12px/1 var(--font);letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">${esc(KIND_T[r.kind]||r.kind)}${r.beat?' · '+esc(r.beat):''}</div>`;
+  if (r.kind === 'modify') h += `<div class="diff" style="margin-bottom:14px"><div><small>Current name</small><b>${esc(r.locality)}</b></div>${ico('chev')}<div class="new"><small>Corrected name</small><b>${esc(r.new_name||'')}</b></div></div><div class="muted" style="margin:-4px 0 14px;font-size:13px">Office: <b>${esc(cur?cur.n:'')}</b> · PIN ${fmtPin(cur&&cur.p)}</div>`;
+  else if (r.kind === 'delete') h += `<div class="alert bad" style="margin-bottom:14px">${ico('x')}<div>Remove <b>${esc(r.locality)}</b> from <b>${esc(cur?cur.n:'')}</b> (PIN ${fmtPin(cur&&cur.p)}).</div></div>`;
+  else if (r.kind === 'new' || r.kind === 'firm' || r.kind === 'missing') h += `<div class="alert ok" style="margin-bottom:14px">${ico('plus')}<div>Add <b>${esc(r.locality)}</b> under <b>${esc(nw?nw.n:'')}</b> — PIN ${fmtPin(nw&&nw.p)}${r.beat?' · '+esc(r.beat):''}.</div></div>`;
+  else if (cur || nw) h += `<div class="diff" style="margin-bottom:14px"><div><small>Currently</small>${cur?`<b>${esc(cur.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(cur.p)}</div>`:'<span class="muted">Not in directory</span>'}</div>${ico('chev')}<div class="new"><small>Proposed</small>${nw?`<b>${esc(nw.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(nw.p)}</div>`:'<span class="muted">—</span>'}</div></div>`;
   h += `<dl class="kv" style="border:1px solid var(--line-2);border-radius:14px;margin-bottom:14px">
     <div style="grid-column:1/-1"><dt>Explanation</dt><dd style="font-weight:600">${esc(r.details||'—')}</dd></div>
     ${(r.aliases||[]).length?`<div><dt>Alternative names</dt><dd>${r.aliases.map(esc).join(', ')}</dd></div>`:''}
@@ -1275,7 +1490,7 @@ function showReq(r, admin){
   if (admin && !['Implemented','Rejected'].includes(r.status)){
     h += `<div class="form" style="border-top:1px solid var(--line);padding-top:14px"><div class="field"><label for="revNote">Note to the submitter <span class="opt">(required to reject or ask for clarification)</span></label><textarea class="inp" id="revNote" style="min-height:70px">${esc(r.review_note||'')}</textarea></div>
       <div class="actions" style="padding:0">
-        ${r.kind!=='alias'&&!nw?'':`<button class="btn okb" data-act="approve">${ico('check')}Approve &amp; publish</button>`}
+        ${canApprove(r)?`<button class="btn okb" data-act="approve">${ico('check')}Approve &amp; publish</button>`:''}
         ${r.status!=='Under Review'?`<button class="btn" data-act="review">${ico('clock')}Under review</button>`:''}
         <button class="btn" data-act="clarify">${ico('info')}Ask clarification</button>
         <button class="btn badb" data-act="reject">${ico('x')}Reject</button></div></div>`;
@@ -1291,7 +1506,7 @@ let ADM_TAB = 'requests', REQS = [], REQ_ST = 'open';
 async function renderAdmin(){
   const body = $('adminBody');
   if (!IS_ADMIN){
-    body.innerHTML = `<div class="page-head"><h1>Administration</h1></div><div class="card"><div class="empty"><div class="em-ic">${ico('shield')}</div><b>Administrators only</b><div>Sign in to the Karur SDO portal with an Admin, ASP or PA account in this browser to review and publish changes.</div><div class="actions" style="justify-content:center;padding:14px 0 0"><a class="btn navy" href="/login?next=/locality%23/admin">Sign in</a></div></div></div>`;
+    body.innerHTML = `<div class="page-head"><h1>Administration</h1></div><div class="card"><div class="empty"><div class="em-ic">${ico('shield')}</div><b>Registered users only</b><div>Sign in to the Karur SDO portal in this browser to approve additions, corrections, modifications and deletions.</div><div class="actions" style="justify-content:center;padding:14px 0 0"><a class="btn navy" href="/login?next=/locality%23/admin">Sign in</a></div></div></div>`;
     return;
   }
   body.innerHTML = `<div class="page-head"><h1>Administration</h1><p>Signed in as <b>${esc(ACTOR)}</b> · review, verify and publish the directory.</p></div>
@@ -1323,7 +1538,23 @@ function drawAdmTab(){
     el.innerHTML = `<div class="seg" id="reqSeg" style="margin-bottom:14px">${[['open','Open'],['done','Implemented'],['rejected','Rejected'],['all','All']].map(([v,t]) => `<button data-v="${v}" class="${REQ_ST===v?'on':''}">${t} · ${REQS.filter(groups[v]).length}</button>`).join('')}</div>` +
       (rows.length ? rows.map(r => reqItem(r, true)).join('') : `<div class="card"><div class="empty"><div class="em-ic">${ico('check')}</div><b>Nothing here</b><div>No ${REQ_ST === 'open' ? 'pending' : ''} requests.</div></div></div>`);
     $('reqSeg').onclick = e => { const b = e.target.closest('button'); if (b){ REQ_ST = b.dataset.v; drawAdmTab(); } };
-    el.querySelectorAll('[data-req]').forEach(b => b.onclick = () => showReq(REQS.find(r => r.id === b.dataset.req), true));
+    el.querySelectorAll('[data-req]').forEach(b => b.onclick = e => { if (e.target.closest('[data-pick-req]')) return; showReq(REQS.find(r => r.id === b.dataset.req), true); });
+    const picks = [...el.querySelectorAll('[data-pick-req]')];
+    if (picks.length){
+      const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.marginBottom = '12px';
+      bar.innerHTML = `<label style="display:flex;gap:8px;align-items:center;font:700 13px/1 var(--font)"><input type="checkbox" class="check" id="pickAll" /> Select all (${picks.length})</label><button class="btn okb" id="bulkOk" disabled>${ico('check')}Approve selected</button>`;
+      $('reqSeg').after(bar);
+      const upd = () => { const n = picks.filter(c => c.checked).length; $('bulkOk').disabled = !n; $('bulkOk').lastChild.textContent = n ? 'Approve selected (' + n + ')' : 'Approve selected'; };
+      picks.forEach(c => c.onchange = upd);
+      $('pickAll').onchange = e => { picks.forEach(c => c.checked = e.target.checked); upd(); };
+      $('bulkOk').onclick = async () => {
+        const ids = picks.filter(c => c.checked).map(c => c.dataset.pickReq);
+        $('bulkOk').disabled = true; let ok = 0;
+        for (const id of ids){ try{ await approveRequest(REQS.find(r => r.id === id), ''); ok++; }catch(e){ toast(friendly(e), 'err'); break; } }
+        toast(ok + ' request' + (ok === 1 ? '' : 's') + ' approved and published', 'ok');
+        await loadReqs(); drawAdmTab();
+      };
+    }
   }
   else if (ADM_TAB === 'verify') drawVerify(el);
   else if (ADM_TAB === 'quality') drawQuality(el);
@@ -1337,18 +1568,7 @@ async function reviewAct(r, act, btn){
   const now = Date.now();
   try{
     if (act === 'approve'){
-      const recs = [];
-      const base = { locality: r.locality, loc_key: r.loc_key, request_id: r.id, verified_by: ACTOR, verified_at_ms: now, active: true, aliases: r.aliases || [], category: r.category || null };
-      if (r.kind === 'alias'){
-        recs.push(Object.assign({ id: uid('LV'), action:'alias', office_id: r.current_office_id || null, remarks: note || null }, base));
-      } else {
-        if (r.kind === 'correction' && r.current_office_id) recs.push(Object.assign({ id: uid('LV'), action:'retire', office_id: r.current_office_id, remarks: 'Corrected to ' + (OFF.get(r.proposed_office_id)||{}).n + (note ? ' — ' + note : '') }, base, { aliases: [] }));
-        recs.push(Object.assign({ id: uid('LV'), action:'add', office_id: r.proposed_office_id, remarks: note || null }, base));
-      }
-      await SB.upsert('app_locality_records', recs);
-      await SB.patch('app_locality_requests', 'id=eq.' + encodeURIComponent(r.id), { status:'Implemented', review_note: note || 'Approved and published', reviewed_by: ACTOR, reviewed_at_ms: now, updated_at_ms: now });
-      audit('approve', ACTOR, { loc_key: r.loc_key, office_id: r.proposed_office_id, request_id: r.id, detail: { kind: r.kind, records: recs.map(x => x.action + ':' + x.office_id) } });
-      RECORDS.push(...recs); indexData();
+      await approveRequest(r, note);
       toast('Approved and published', 'ok');
     } else {
       const status = { reject:'Rejected', clarify:'Clarification Required', review:'Under Review' }[act];
@@ -1356,8 +1576,37 @@ async function reviewAct(r, act, btn){
       audit(act, ACTOR, { loc_key: r.loc_key, request_id: r.id, detail: { status, note } });
       toast('Marked ' + status, 'ok');
     }
-    hideSheet(); await loadReqs(); drawAdmTab();
+    hideSheet(); await loadReqs(); if ($('admTabs')) drawAdmTab(); if (CUR === 'area' && AREA_OFF) renderArea(AREA_OFF);
   }catch(e){ toast(friendly(e), 'err'); btn.disabled = false; }
+}
+function canApprove(r){
+  if (r.kind === 'alias') return true;
+  if (r.kind === 'modify') return !!(r.current_office_id && clean(r.new_name));
+  if (r.kind === 'delete') return !!r.current_office_id;
+  return !!r.proposed_office_id;
+}
+function recordsFor(r, note){
+  const now = Date.now(), recs = [];
+  const base = { locality: r.locality, loc_key: r.loc_key, request_id: r.id, verified_by: ACTOR, verified_at_ms: now, active: true, aliases: r.aliases || [], category: r.kind === 'firm' ? FIRM : (r.category || null), beat: r.beat || null };
+  const R = (o) => recs.push(Object.assign({ id: uid('LV') }, base, o));
+  if (r.kind === 'alias') R({ action:'alias', office_id: r.current_office_id || null, remarks: note || null });
+  else if (r.kind === 'delete') R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Removed' + (r.details ? ': ' + r.details : '') + (note ? ' — ' + note : '') });
+  else if (r.kind === 'modify'){
+    const nn = clean(r.new_name);
+    R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Renamed to ' + nn });
+    R({ action:'add', office_id: r.current_office_id, locality: nn, loc_key: key(nn), aliases: [r.locality].concat(r.aliases || []), remarks: note || null });
+  } else {
+    if (r.kind === 'correction' && r.current_office_id) R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Corrected to ' + (OFF.get(r.proposed_office_id)||{}).n + (note ? ' — ' + note : '') });
+    R({ action:'add', office_id: r.proposed_office_id, remarks: note || null });
+  }
+  return recs;
+}
+async function approveRequest(r, note){
+  const now = Date.now(), recs = recordsFor(r, note);
+  await SB.upsert('app_locality_records', recs);
+  await SB.patch('app_locality_requests', 'id=eq.' + encodeURIComponent(r.id), { status:'Implemented', review_note: note || 'Approved and published', reviewed_by: ACTOR, reviewed_at_ms: now, updated_at_ms: now });
+  audit('approve', ACTOR, { loc_key: r.loc_key, office_id: r.proposed_office_id || r.current_office_id, request_id: r.id, detail: { kind: r.kind, locality: r.locality, new_name: r.new_name || undefined, records: recs.map(x => x.action + ':' + x.office_id) } });
+  RECORDS.push(...recs); indexData();
 }
 let VER_OFF = null;
 function drawVerify(el){
@@ -1522,7 +1771,7 @@ let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (CUR === 'profile') renderProfile(); });
 function renderProfile(){
   const q = JSON.parse(localStorage.getItem('loc_queue') || '[]');
-  const role = IS_ADMIN ? 'Division / Office Administrator' : ME ? 'Registered Staff' : 'Public Viewer';
+  const role = IS_MANAGER ? 'Division / Office Administrator' : ME ? 'Registered User · can approve changes' : 'Public Viewer';
   $('profileBody').innerHTML = `<div class="page-head"><h1>Profile</h1></div>
     <div class="card pad" style="display:flex;gap:14px;align-items:center"><span class="ric qi ${IS_ADMIN?'r':'n'}" style="width:54px;height:54px;border-radius:17px">${ico(IS_ADMIN?'shield':'user')}</span><div style="flex:1;min-width:0"><b style="font:800 17px/1.3 var(--font-h)">${ME ? esc(ME.displayName || ME.username) : 'Guest'}</b><div class="muted" style="font-size:13px">${role}${ME?' · '+esc(ME.role||''):''}</div></div>${ME?'':`<a class="btn navy" href="/login?next=/locality%23/profile">Sign in</a>`}</div>
     ${IS_ADMIN?`<a class="ritem" href="#/admin" style="margin-top:12px"><span class="ric qi r">${ico('shield')}</span><span class="rmain"><span class="rt">Administration</span><span class="rs">Review requests, verify localities, data quality, exports, audit history</span></span>${ico('chev')}</a>`:''}
@@ -1577,12 +1826,14 @@ function route(){
   else if (view === 'offices'){ show('offices'); renderOffices(); }
   else if (view === 'pins'){ show('pins'); renderPins(); }
   else if (view === 'report'){ show('report'); openReport(params); }
+  else if (view === 'area'){ show('area'); renderArea(parts[1]); }
   else if (view === 'updates'){ show('updates'); renderUpdates(); }
   else if (view === 'profile'){ show('profile'); renderProfile(); }
   else if (view === 'admin'){ show('admin'); renderAdmin(); }
   else { show('home'); view = 'home'; renderHome(); }
   CUR = view;
-  const navKey = ['loc','pin'].includes(view) ? 'search' : view === 'office' ? 'offices' : view === 'report' ? 'updates' : view === 'admin' ? 'profile' : view;
+  const navKey = ['loc','pin','search'].includes(view) ? (window.innerWidth < 960 ? 'home' : 'search') : view === 'office' ? 'offices' : view === 'report' ? 'updates' : view === 'admin' ? 'profile' : view;
+  if (view === 'area') setTimeout(() => { document.title = 'Add / Modify Area · Karur Postal PIN Code Directory'; });
   document.querySelectorAll('#bnav a, #topnav a').forEach(a => a.classList.toggle('on', a.dataset.r === navKey));
   if (view !== 'home' && view !== 'search') window.scrollTo({ top:0, behavior:'instant' in window ? 'instant' : 'auto' });
   document.title = ({ loc:'Locality', office:'Post Office', pin:'PIN ' + (parts[1]||''), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] ? ({ loc:(LBK.get(parts[1])||{}).n || 'Locality', office:(OFF.get(parts[1])||{}).n || 'Post Office', pin:'PIN ' + fmtPin(parts[1]), offices:'Post Offices', pins:'PIN Codes', report:'Submit', updates:'Updates', profile:'Profile', admin:'Administration' }[view] + ' · ') : '') + 'Karur Postal PIN Code Directory';
