@@ -1632,6 +1632,7 @@ function showReq(r, admin){
     ${r.review_note?`<div style="grid-column:1/-1"><dt>Reviewer's note</dt><dd>${esc(r.review_note)}</dd></div>`:''}</dl>`;
   if (r.loc_key && LBK.get(r.loc_key)) h += `<a class="btn" style="margin-bottom:12px" href="#/loc/${encodeURIComponent(r.loc_key)}" data-close>${ico('pin')}Open locality in directory</a>`;
   if (admin && !['Implemented','Rejected'].includes(r.status)){
+    h += editReqForm(r);
     h += `<div class="form" style="border-top:1px solid var(--line);padding-top:14px"><div class="field"><label for="revNote">Note to the submitter <span class="opt">(required to reject or ask for clarification)</span></label><textarea class="inp" id="revNote" style="min-height:70px">${esc(r.review_note||'')}</textarea></div>
       <div class="actions" style="padding:0">
         ${canApprove(r)?`<button class="btn okb" data-act="approve">${ico('check')}Approve &amp; publish</button>`:''}
@@ -1640,7 +1641,72 @@ function showReq(r, admin){
         <button class="btn badb" data-act="reject">${ico('x')}Reject</button></div></div>`;
   }
   showSheet(h);
-  if (admin) $('sheetBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => reviewAct(r, b.dataset.act, b));
+  if (admin){
+    $('sheetBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => reviewAct(r, b.dataset.act, b));
+    const eo = $('eOff'), fillBeats = () => { const dl = $('eBeats'); if (dl && eo) dl.innerHTML = officeBeats(eo.value).map(b => '<option value="' + esc(b) + '">').join(''); };
+    if (eo){ eo.onchange = fillBeats; fillBeats(); }
+    const et = $('eType'); if (et) et.onclick = e => { const b = e.target.closest('button'); if (b){ et.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); } };
+  }
+}
+
+/* ---------- edit a request while reviewing (registered users) ---------- */
+const EDITABLE = ['new','firm','missing','correction','modify'];
+function officeBeats(oid){ return [...new Set((OLOC.get(oid)||[]).map(x => x.m.b).filter(Boolean))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true})); }
+function editReqForm(r){
+  if (!EDITABLE.includes(r.kind)) return '';
+  const isMod = r.kind === 'modify', isCor = r.kind === 'correction', hasOff = !isMod, hasBeat = r.kind !== 'correction', hasType = r.kind === 'new' || r.kind === 'firm';
+  const offs = [...OFF.values()].sort((a,b) => (a.sd||'').localeCompare(b.sd||'') || ({HO:0,SO:1,BO:2}[a.t] - {HO:0,SO:1,BO:2}[b.t]) || a.n.localeCompare(b.n));
+  return `<details class="card" id="eBox" style="margin-bottom:14px;padding:12px 14px"><summary style="cursor:pointer;font:800 14px/1.3 var(--font-h);display:flex;gap:8px;align-items:center">${ico('log','sm')}Edit entry before approving</summary>
+    <div class="form" style="margin-top:12px">
+      <div class="field"><label for="eName">${isMod ? 'Corrected name' : 'Area / addressee name'}${isCor?' <span class="opt">(existing entry — name cannot change)</span>':''}</label><input class="inp" id="eName" maxlength="120" value="${esc(isMod ? (r.new_name||'') : r.locality)}" ${isCor?'readonly':''} /></div>
+      ${hasOff?`<div class="field"><label for="eOff">Office</label><select class="inp" id="eOff">${offs.map(o => `<option value="${esc(o.id)}" ${o.id===r.proposed_office_id?'selected':''}>${esc(o.n)} · ${fmtPin(o.p)}${o.sd?' · '+esc(o.sd):''}</option>`).join('')}</select></div>`:''}
+      ${hasBeat?`<div class="field"><label for="eBeat">Beat <span class="opt">(optional)</span></label><input class="inp" id="eBeat" list="eBeats" maxlength="30" value="${esc(r.beat||'')}" /><datalist id="eBeats">${officeBeats(r.proposed_office_id || r.current_office_id).map(b => '<option value="' + esc(b) + '">').join('')}</datalist></div>`:''}
+      ${hasType?`<div class="field"><label>Entry type</label><div class="seg" id="eType" style="margin:0"><button type="button" data-v="new" class="${r.kind!=='firm'?'on':''}">Area</button><button type="button" data-v="firm" class="${r.kind==='firm'?'on':''}">Addressee / firm</button></div></div>`:''}
+      ${!isMod&&!isCor?`<div class="field"><label for="eAli">Alternative names <span class="opt">(comma separated, optional)</span></label><input class="inp" id="eAli" maxlength="300" value="${esc((r.aliases||[]).join(', '))}" /></div>`:''}
+      <div class="muted" style="font-size:12.5px">Your changes are saved to the request when you approve, mark under review or ask for clarification.</div>
+    </div></details>`;
+}
+// Reads the edit form; returns { patch, row } with only the changed columns, or null when nothing changed.
+function readReqEdits(r){
+  if (!$('eName')) return null;
+  const isMod = r.kind === 'modify', p = {};
+  const nm = clean($('eName').value);
+  if (isMod){ if (nm !== clean(r.new_name||'')) p.new_name = nm; }
+  else if (r.kind !== 'correction' && nm !== r.locality){ p.locality = nm; p.loc_key = key(nm); }
+  const eo = $('eOff');
+  if (eo && eo.value && eo.value !== r.proposed_office_id){ const o = OFF.get(eo.value); p.proposed_office_id = o.id; p.proposed_pin = o.p; }
+  const eb = $('eBeat'); if (eb){ const b = clean(eb.value) || null; if (b !== (r.beat || null)) p.beat = b; }
+  const et = $('eType'); if (et){ const k = (et.querySelector('.on')||{}).dataset.v || r.kind; if (k !== r.kind){ p.kind = k; p.entry_type = k === 'firm' ? 'firm' : 'area'; p.category = k === 'firm' ? FIRM : null; } }
+  const ea = $('eAli'); if (ea){ const al = ea.value.split(',').map(clean).filter(Boolean); if (al.join('|') !== (r.aliases||[]).join('|')) p.aliases = al; }
+  if (!Object.keys(p).length) return null;
+  return { patch: p, row: Object.assign({}, r, p) };
+}
+// Edits change only this request. Refuse any edit that would land on an entry already in the directory.
+function editProblem(r){
+  if (!$('eName')) return '';
+  if (clean($('eName').value).length < 2) return 'The edited name is too short';
+  const ed = readReqEdits(r); if (!ed) return '';
+  const row = ed.row;
+  if (r.kind === 'modify' && ed.patch.new_name){
+    const nk = key(row.new_name);
+    if (nk !== r.loc_key && (OLOC.get(r.current_office_id)||[]).some(x => x.loc.k === nk)) return row.new_name + ' is already listed under this office — pick another name';
+  }
+  if (['new','firm','missing'].includes(row.kind) && (ed.patch.locality || ed.patch.proposed_office_id)){
+    const o = OFF.get(row.proposed_office_id);
+    if ((OLOC.get(row.proposed_office_id)||[]).some(x => x.loc.k === row.loc_key)) return row.locality + ' is already listed under ' + (o ? o.n : 'that office') + ' — edit the name or office';
+  }
+  if (r.kind === 'correction' && ed.patch.proposed_office_id && row.proposed_office_id === r.current_office_id) return 'The new office is the same as the current office';
+  return '';
+}
+async function saveReqEdits(r){
+  const ed = readReqEdits(r);
+  if (!ed) return r;
+  const now = Date.now();
+  await SB.patch('app_locality_requests', 'id=eq.' + encodeURIComponent(r.id), Object.assign({}, ed.patch, { updated_at_ms: now }));
+  const before = {}; Object.keys(ed.patch).forEach(k => before[k] = r[k] === undefined ? null : r[k]);
+  audit('edit', ACTOR, { loc_key: ed.row.loc_key, request_id: r.id, office_id: ed.row.proposed_office_id || ed.row.current_office_id, detail: { before, after: ed.patch } });
+  Object.assign(r, ed.patch);
+  return r;
 }
 
 /* =====================================================================
@@ -1717,9 +1783,14 @@ function drawAdmTab(){
 async function reviewAct(r, act, btn){
   const note = clean(($('revNote')||{}).value);
   if ((act === 'reject' || act === 'clarify') && note.length < 4) return toast('Write a short note for the submitter', 'err');
+  if (act !== 'reject'){
+    const msg = editProblem(r);
+    if (msg) return toast(msg, 'err');
+  }
   btn.disabled = true;
   const now = Date.now();
   try{
+    if (act !== 'reject') r = await saveReqEdits(r);
     if (act === 'approve'){
       await approveRequest(r, note);
       toast('Approved and published', 'ok');
