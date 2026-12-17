@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<script src="/leave-orders/auth-guard.js"></script>
+<script src="/leave-orders/auth-guard.js?v=2"></script>
 <title>User Management — Karur Sub Division</title>
 <meta name="description" content="Manage login accounts for the Karur Sub Division web application — Department of Posts." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -212,6 +212,25 @@ html.light .tag-mcp{background:rgba(217,119,6,0.1);color:#b45309;border-color:rg
 .tog input:checked + .track{background:var(--accent-emerald)}
 .tog input:checked + .track::after{transform:translateX(18px)}
 .tog .lbl{font-size:12px;font-weight:700;color:var(--text-secondary)}
+
+/* ===== Card access ===== */
+.tag-cards{background:rgba(14,165,233,0.14);color:#7dd3fc;border:1px solid rgba(14,165,233,0.25)}
+html.light .tag-cards{background:rgba(2,132,199,0.1);color:#0369a1;border-color:rgba(2,132,199,0.18)}
+.tag-cards.limited{background:rgba(251,146,60,0.14);color:#fdba74;border-color:rgba(251,146,60,0.28)}
+html.light .tag-cards.limited{background:rgba(234,88,12,0.1);color:#c2410c;border-color:rgba(234,88,12,0.2)}
+.u-actions .btn-access{flex-basis:100%;min-width:100%}
+.modal.wide{max-width:680px}
+.ca-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ca-count{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--text-secondary)}
+.ca-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.ca-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--field-bg);border:1px solid var(--field-border);
+  border-radius:var(--radius-md);cursor:pointer;transition:border-color .2s,background .2s;user-select:none}
+.ca-item:hover{border-color:rgba(129,140,248,0.45)}
+.ca-item input{width:17px;height:17px;flex-shrink:0;accent-color:var(--accent-indigo);cursor:pointer}
+.ca-item .ci{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+.ca-item .cn{font-size:13px;font-weight:600;line-height:1.3}
+.ca-item.on{border-color:rgba(129,140,248,0.55);background:rgba(129,140,248,0.10)}
+.ca-note{font-size:12px;color:var(--text-muted);line-height:1.55;margin-top:12px}
 
 /* ===== Empty / loading ===== */
 .state{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--text-muted)}
@@ -490,6 +509,26 @@ html.light .modal-err{background:rgba(220,38,38,0.08);color:#b91c1c;border-color
   </div>
 </div>
 
+<!-- ============ CARD ACCESS MODAL (Admin only) ============ -->
+<div class="modal-backdrop" id="caModal">
+  <div class="modal wide">
+    <h2>🧩 Card Access</h2>
+    <p class="sub" id="caSub">Choose which homepage cards this user can see and open.</p>
+    <div class="modal-err" id="caErr"></div>
+    <div class="ca-tools">
+      <button type="button" class="btn btn-ghost btn-sm" id="caAll">Select all</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="caNone">Clear all</button>
+      <span class="ca-count" id="caCount"></span>
+    </div>
+    <div class="ca-grid" id="caGrid"></div>
+    <p class="ca-note">Only the ticked cards appear on this user's homepage, and the unticked modules refuse to open for them even by direct link. User Management stays limited to Admin, ASP &amp; PA by role. With every card ticked, cards added to the portal later appear for this user automatically.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="caSave">Save Access</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ CONFIRM (delete) MODAL ============ -->
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal" style="max-width:420px">
@@ -593,6 +632,15 @@ html.light .modal-err{background:rgba(220,38,38,0.08);color:#b91c1c;border-color
   /* ---------- State ---------- */
   let USERS = [];
   let cloudOk = false;
+  let ACCESS = {};          // username → array of card keys (absent = all cards)
+  const CARDS = (window.CardAccess && CardAccess.CARDS) || [];
+  const PREF = (window.CardAccess && CardAccess.PREF_PREFIX) || 'card_access.';
+  const I_AM_ADMIN = norm(me.role) === 'ADMIN';
+  function accessOf(u){
+    if(norm(u.role) === 'ADMIN') return null;
+    const a = ACCESS[String(u.username||'').toLowerCase()];
+    return Array.isArray(a) ? a : null;
+  }
 
   /* ---------- Load & render ---------- */
   const grid = document.getElementById('usersGrid');
@@ -603,7 +651,16 @@ html.light .modal-err{background:rgba(220,38,38,0.08);color:#b91c1c;border-color
     try {
       cloudOk = await SB.init();
       if(!cloudOk){ showState('☁️','Cannot reach the cloud. Check your connection and refresh.'); return; }
-      USERS = await SB.select('app_users','select=username,display_name,role,active,must_change_password,created_at,updated_at_ms&order=created_at.asc') || [];
+      const [users, prefs] = await Promise.all([
+        SB.select('app_users','select=username,display_name,role,active,must_change_password,created_at,updated_at_ms&order=created_at.asc'),
+        SB.select('app_prefs','key=like.'+enc(PREF)+'*&select=key,value').catch(()=>[])
+      ]);
+      USERS = users || [];
+      ACCESS = {};
+      for(const r of (prefs||[])){
+        const list = (window.CardAccess ? CardAccess.parse(r.value) : null);
+        if(list) ACCESS[String(r.key).slice(PREF.length).toLowerCase()] = list;
+      }
       render();
     } catch(e){
       console.error('[users] load error', e);
@@ -657,6 +714,7 @@ html.light .modal-err{background:rgba(220,38,38,0.08);color:#b91c1c;border-color
         '<span class="tag tag-role">'+esc(u.role || 'USER')+'</span>' +
         (u.active ? '<span class="tag tag-active">● Active</span>' : '<span class="tag tag-disabled">● Disabled</span>') +
         (u.must_change_password ? '<span class="tag tag-mcp">⟳ Must reset password</span>' : '') +
+        cardsTag(u) +
       '</div>' +
       '<div class="u-meta">Created '+fmtDate(u.created_at)+' · Updated '+fmtDate(u.updated_at_ms)+'</div>' +
       '<div class="u-actions"></div>';
@@ -681,8 +739,22 @@ html.light .modal-err{background:rgba(220,38,38,0.08);color:#b91c1c;border-color
     // Delete
     const bDel = mkBtn('🗑 Delete','btn-danger', ()=>openDelete(u));
     actions.appendChild(bDel);
+    // Card access (only an Admin may change it)
+    if(I_AM_ADMIN && CARDS.length){
+      const isAdminUser = norm(u.role) === 'ADMIN';
+      const bCa = mkBtn(isAdminUser ? '🧩 Admin — sees all cards' : '🧩 Card Access','btn-ghost btn-access', ()=>openAccess(u));
+      if(isAdminUser){ bCa.disabled = true; bCa.title = 'Admin accounts always see every card.'; }
+      actions.appendChild(bCa);
+    }
 
     return el;
+  }
+  function cardsTag(u){
+    if(!CARDS.length) return '';
+    const a = accessOf(u);
+    if(!a) return '<span class="tag tag-cards">🧩 All cards</span>';
+    const n = CARDS.filter(c=>a.includes(c.key)).length;
+    return '<span class="tag tag-cards limited">🧩 '+n+' of '+CARDS.length+' cards</span>';
   }
   function mkBtn(label, cls, fn){
     const b = document.createElement('button');
@@ -888,6 +960,61 @@ html.light .modal-err{background:rgba(220,38,38,0.08);color:#b91c1c;border-color
     }
   });
 
+  /* ---------- Card access modal ---------- */
+  let caUser = null;
+  const caGrid = document.getElementById('caGrid');
+  const caErr = document.getElementById('caErr');
+  function caChecks(){ return Array.from(caGrid.querySelectorAll('input[type=checkbox]')); }
+  function caPaint(){
+    const cs = caChecks(); let on = 0;
+    cs.forEach(c=>{ c.closest('.ca-item').classList.toggle('on', c.checked); if(c.checked) on++; });
+    document.getElementById('caCount').textContent = on+' of '+cs.length+' selected';
+  }
+  function openAccess(u){
+    if(!I_AM_ADMIN || norm(u.role) === 'ADMIN') return;
+    caUser = u;
+    document.getElementById('caSub').textContent = 'Choose which homepage cards '+(u.display_name||u.username)+' (@'+u.username+') can see and open.';
+    const a = accessOf(u);
+    caGrid.innerHTML = '';
+    for(const c of CARDS){
+      const lab = document.createElement('label');
+      lab.className = 'ca-item';
+      lab.innerHTML = '<input type="checkbox" value="'+esc(c.key)+'" '+(!a || a.includes(c.key) ? 'checked' : '')+'>'+
+        '<span class="ci">'+esc(c.icon)+'</span><span class="cn">'+esc(c.title)+'</span>';
+      lab.querySelector('input').addEventListener('change', caPaint);
+      caGrid.appendChild(lab);
+    }
+    caErr.classList.remove('show');
+    caPaint();
+    openModal('caModal');
+  }
+  document.getElementById('caAll').addEventListener('click', ()=>{ caChecks().forEach(c=>c.checked=true); caPaint(); });
+  document.getElementById('caNone').addEventListener('click', ()=>{ caChecks().forEach(c=>c.checked=false); caPaint(); });
+  document.getElementById('caSave').addEventListener('click', async ()=>{
+    if(!caUser) return;
+    const picked = caChecks().filter(c=>c.checked).map(c=>c.value);
+    const all = picked.length === CARDS.length;
+    const key = PREF + String(caUser.username).toLowerCase();
+    const btn = document.getElementById('caSave'); const old = btn.textContent;
+    btn.disabled = true; btn.textContent = '⏳ Saving…';
+    try {
+      if(all){
+        await SB.del('app_prefs', 'key=eq.'+enc(key));
+        delete ACCESS[String(caUser.username).toLowerCase()];
+      } else {
+        await SB.upsert('app_prefs', { key, value: JSON.stringify(picked), updated_at_ms: Date.now() });
+        ACCESS[String(caUser.username).toLowerCase()] = picked;
+      }
+      toast(all ? 'Access set: all cards ✓' : 'Access saved: '+picked.length+' card'+(picked.length===1?'':'s')+' ✓','ok');
+      closeModal('caModal');
+      render();
+    } catch(e){
+      caErr.textContent = 'Could not save: '+((e&&e.message)||'try again'); caErr.classList.add('show');
+    } finally {
+      btn.disabled = false; btn.textContent = old;
+    }
+  });
+
   /* ---------- Delete ---------- */
   let delUser = null;
   function openDelete(u){
@@ -908,6 +1035,8 @@ html.light .modal-err{background:rgba(220,38,38,0.08);color:#b91c1c;border-color
     btn.disabled = true; btn.textContent = '⏳ Deleting…';
     try {
       await SB.del('app_users', 'username=eq.'+enc(delUser.username));
+      try { await SB.del('app_prefs', 'key=eq.'+enc(PREF + String(delUser.username).toLowerCase())); } catch(_){}
+      delete ACCESS[String(delUser.username).toLowerCase()];
       USERS = USERS.filter(u => u.username !== delUser.username);
       toast('User deleted','info');
       closeModal('confirmModal');

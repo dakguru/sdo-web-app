@@ -51,7 +51,11 @@
     { href: '/office-management', label: 'Offices', icon: 'offices' },
     { href: '/mail-overseers', label: 'MO', icon: 'route' },
     { href: '/profile', label: 'Profile', icon: 'profile' },
-  ];
+  ].filter(function (t) {
+    // Hide a tab whose module the Admin has not given this user (card access).
+    var card = { '/office-management': 'office-management', '/mail-overseers': 'mail-overseers' }[t.href];
+    return !card || !window.CardAccess || window.CardAccess.canSee(card);
+  });
 
   // App-bar titles for the pages that have no tab of their own.
   var TITLES = {

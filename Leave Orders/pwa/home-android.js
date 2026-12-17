@@ -106,23 +106,31 @@
   // ── Quick access (HomeScreen.kt tiles, pointed at the web routes) ───
   // Accents are design-system colours, so the tiles re-tint with the theme.
   var TILES = [
-    ['🏅', 'Delivery Performance', '--lg-green', '/performance'],
-    ['📇', 'Staff Directory', '--lg-indigo', '/employees'],
-    ['📞', 'Phone Directory', '--lg-teal', '/phone-directory'],
-    ['🔁', 'Arrangements', '--lg-blue', '/arrangements'],
-    ['✅', 'Cent % Verification', '--lg-mint', '/cent-percent-verification'],
-    ['🎂', 'Birthdays', '--lg-purple', '/birthdays'],
-    ['🗓️', 'Retirements', '--lg-pink', '/retirements'],
-    ['📋', 'Leave Orders', '--lg-orange', '/leave-orders'],
-    ['📍', 'PIN Directory', '--lg-red', '/locality'],
-    ['📲', 'PIN Directory App', '--lg-green', '/locality/android'],
+    ['🏅', 'Delivery Performance', '--lg-green', '/performance', 'performance'],
+    ['📇', 'Staff Directory', '--lg-indigo', '/employees', 'employees'],
+    ['📞', 'Phone Directory', '--lg-teal', '/phone-directory', 'phone-directory'],
+    ['🔁', 'Arrangements', '--lg-blue', '/arrangements', 'arrangements'],
+    ['✅', 'Cent % Verification', '--lg-mint', '/cent-percent-verification', 'cent-percent-verification'],
+    ['🎂', 'Birthdays', '--lg-purple', '/birthdays', 'birthdays'],
+    ['🗓️', 'Retirements', '--lg-pink', '/retirements', 'retirements'],
+    ['📋', 'Leave Orders', '--lg-orange', '/leave-orders', 'leave-orders'],
+    ['📍', 'PIN Directory', '--lg-red', '/locality', 'locality'],
+    ['📲', 'PIN Directory App', '--lg-green', '/locality/android', 'locality-android'],
   ];
-  document.getElementById('ksdQuick').innerHTML = TILES.map(function (t) {
-    return (
-      '<a class="ksd-tile ksd-ripple" href="' + t[3] + '" style="--tile-accent:var(' + t[2] + ')">' +
-      '<span class="ic">' + t[0] + '</span><span class="lb">' + esc(t[1]) + '</span></a>'
-    );
-  }).join('');
+  // Only the tiles whose module the Admin gave this user (card access).
+  function paintTiles() {
+    var CA = window.CardAccess;
+    document.getElementById('ksdQuick').innerHTML = TILES.filter(function (t) {
+      return !CA || CA.canSee(t[4]);
+    }).map(function (t) {
+      return (
+        '<a class="ksd-tile ksd-ripple" href="' + t[3] + '" style="--tile-accent:var(' + t[2] + ')">' +
+        '<span class="ic">' + t[0] + '</span><span class="lb">' + esc(t[1]) + '</span></a>'
+      );
+    }).join('');
+  }
+  paintTiles();
+  document.addEventListener('cardaccess:change', paintTiles);
 
   // ── Appearance (the Android ThemeController, same chips and swatches) ──
   var modes = [['system', '🌗 System'], ['light', '☀️ Light'], ['dark', '🌙 Dark']];

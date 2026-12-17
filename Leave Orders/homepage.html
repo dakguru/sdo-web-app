@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<script src="/leave-orders/auth-guard.js"></script>
+<script src="/leave-orders/auth-guard.js?v=2"></script>
 <link rel="stylesheet" href="/leave-orders/postal-hero.css">
 <script defer src="/leave-orders/postal-hero.js"></script>
 <title>Department of Posts — Karur Sub Division</title>
@@ -258,6 +258,7 @@ html.light .gov-header::after{
   overflow:hidden;
   display:flex;flex-direction:column;gap:14px;
 }
+.nav-card[hidden]{display:none!important}
 .nav-card::before{
   content:'';position:absolute;inset:0;
   background:linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(255,255,255,0.02) 100%);
@@ -888,7 +889,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
 
   <!-- ====== NAVIGATION CARDS ====== -->
   <div class="section-title">Applications</div>
-  <div class="nav-grid">
+  <div class="nav-grid" id="navGrid">
 
     <!-- 0. User Management (Admin / ASP / PA only) -->
     <a href="/user-management" class="nav-card" id="cardUserMgmt" hidden>
@@ -900,7 +901,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Employee Quiz & Assessment (National Postal Week 2026) -->
-    <a href="/Quiz/admin" class="nav-card" id="cardQuiz" style="position:relative">
+    <a href="/Quiz/admin" class="nav-card" id="cardQuiz" data-card="quiz" style="position:relative">
       <div class="card-icon icon-quiz">🎓</div>
       <div class="card-title">Employee Quiz &amp; Assessment</div>
       <div class="card-desc">Conduct secure online knowledge assessments, manage employee registrations, schedule quizzes, evaluate performance, and generate comprehensive reports.</div>
@@ -910,7 +911,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 1. Leave Orders -->
-    <a href="/leave-orders" class="nav-card">
+    <a href="/leave-orders" class="nav-card" data-card="leave-orders">
       <div class="card-icon icon-sdm">📋</div>
       <div class="card-title">Leave Orders</div>
       <div class="card-desc">Upload absentee statements, generate leave orders split by type and Head Office. Export to Excel &amp; PDF with official formatting.</div>
@@ -919,7 +920,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 2. Employee Directory -->
-    <a href="/employees" class="nav-card">
+    <a href="/employees" class="nav-card" data-card="employees">
       <div class="card-icon icon-emp">👥</div>
       <div class="card-title">Employee Directory</div>
       <div class="card-desc">Complete directory of Departmental Staff &amp; GDS across the sub division. Import from monthly payroll extracts, search and export.</div>
@@ -928,7 +929,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Phone Directory -->
-    <a href="/phone-directory" class="nav-card">
+    <a href="/phone-directory" class="nav-card" data-card="phone-directory">
       <div class="card-icon icon-phone">📞</div>
       <div class="card-title">Phone Directory</div>
       <div class="card-desc">Mobile numbers of every official in the sub division, split into Departmental, GDS &amp; Outsiders. Search by office, name, number, designation or pincode; call, WhatsApp or SMS in one tap; and download vCard / Google CSV files to save the whole contact list on your Android or iPhone.</div>
@@ -937,7 +938,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Mail Overseers (uses the icon-mo / badge-mo / accent-mo tokens already defined above) -->
-    <a href="/mail-overseers" class="nav-card">
+    <a href="/mail-overseers" class="nav-card" data-card="mail-overseers">
       <div class="card-icon icon-mo">🗺</div>
       <div class="card-title">Mail Overseers</div>
       <div class="card-desc">MO&nbsp;I &amp; MO&nbsp;II beat visit register for all 60 branch offices &mdash; who is overdue, who is due soon, and the date-wise tour programme for each overseer. Record visits, plan tours and print the programme report. Shared live with the Android app.</div>
@@ -946,7 +947,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Delivery Staff Performance -->
-    <a href="/performance" class="nav-card">
+    <a href="/performance" class="nav-card" data-card="performance">
       <div class="card-icon icon-perf">🏅</div>
       <div class="card-title">Delivery Performance</div>
       <div class="card-desc">Monitor delivery staff performance office-wise across the sub division — POSB account opening &amp; premium procurement (Apr–Aug 2026). Tap an office for its ranked team, then any name for an immersive 3D performance card.</div>
@@ -955,7 +956,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Postman Beats & Delivery Areas (public data-entry link) -->
-    <a href="/deliveryareas" class="nav-card">
+    <a href="/deliveryareas" class="nav-card" data-card="deliveryareas">
       <div class="card-icon icon-perf">📮</div>
       <div class="card-title">Beats &amp; Delivery Areas</div>
       <div class="card-desc">Beat-wise Postman and delivery-area register for Karur H.O and its Sub Offices. Offices enter data through the public link <b>/deliveryareas</b>; Admin users download it office-wise as Excel &amp; PDF.</div>
@@ -964,7 +965,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Karur Postal PIN Code & Locality Directory (public link) -->
-    <a href="/locality" class="nav-card">
+    <a href="/locality" class="nav-card" data-card="locality">
       <div class="card-icon icon-perf">📍</div>
       <div class="card-title">PIN Code &amp; Locality Directory</div>
       <div class="card-desc">Find the right Post Office and PIN Code for any village, street or area in Karur Postal Division. Public link <b>/locality</b> for all staff; Admin, ASP and PA users review corrections and verify localities.</div>
@@ -973,7 +974,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- PIN Code & Locality Directory: standalone Android app (APK download) -->
-    <a href="/locality/android" class="nav-card" download="KarurPinDirectory-v1.0.8.apk">
+    <a href="/locality/android" class="nav-card" data-card="locality-android" download="KarurPinDirectory-v1.0.8.apk">
       <div class="card-icon icon-perf">📲</div>
       <div class="card-title">PIN Directory Android App</div>
       <div class="card-desc">Install the PIN Code &amp; Locality Directory on any Android phone. Works offline, updates itself online. Share the short link <b>/locality/android</b> with staff. v1.0.8 &middot; 2.9&nbsp;MB.</div>
@@ -982,7 +983,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Sanctioned & Working -->
-    <a href="/sanctioned-posts" class="nav-card">
+    <a href="/sanctioned-posts" class="nav-card" data-card="sanctioned-posts">
       <div class="card-icon icon-sanctioned">📋</div>
       <div class="card-title">Sanctioned & Working</div>
       <div class="card-desc">Map sanctioned GDS posts with working staff. Manage vacancies and track temporary arrangements in real-time.</div>
@@ -991,7 +992,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 3. Office Management -->
-    <a href="/office-management" class="nav-card">
+    <a href="/office-management" class="nav-card" data-card="office-management">
       <div class="card-icon icon-office">🏤</div>
       <div class="card-title">Office Management</div>
       <div class="card-desc">Manage office master data — facility IDs, working hours, authorised balances, and panchayat-level details for every BO &amp; SO.</div>
@@ -1000,7 +1001,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 4. Temporary Arrangements -->
-    <a href="/arrangements" class="nav-card">
+    <a href="/arrangements" class="nav-card" data-card="arrangements">
       <div class="card-icon icon-arr">🔄</div>
       <div class="card-title">Temporary Arrangements</div>
       <div class="card-desc">Track outsource &amp; resource substitute deployments. Upload arrangement extracts and monitor ongoing temporary postings across offices.</div>
@@ -1009,7 +1010,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 5. Inspection Reports -->
-    <a href="/ir-builder/" class="nav-card">
+    <a href="/ir-builder/" class="nav-card" data-card="ir-builder">
       <div class="card-icon icon-ir">📝</div>
       <div class="card-title">Inspection Reports</div>
       <div class="card-desc">Build Branch Office inspection reports with clause-by-clause evaluation. Auto-fill from masters and generate official DOCX &amp; PDF output.</div>
@@ -1018,7 +1019,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- IR / VR Library -->
-    <a href="/ir-library" class="nav-card">
+    <a href="/ir-library" class="nav-card" data-card="ir-library">
       <div class="card-icon icon-irlib">📚</div>
       <div class="card-title">IR / VR Library</div>
       <div class="card-desc">Browse and download all Inspection &amp; Verification reports of Branch &amp; Sub Offices, year-wise. Upload a new report — saved directly as a file in GitHub.</div>
@@ -1027,7 +1028,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- High Value Memos -->
-    <a href="/high-value-memos" class="nav-card">
+    <a href="/high-value-memos" class="nav-card" data-card="high-value-memos">
       <div class="card-icon icon-hmvm">💰</div>
       <div class="card-title">High Value Memos</div>
       <div class="card-desc">Register High Value Withdrawal Memos office-wise with auto-totalled memo ranges, track opening/closing balances month-wise, and generate verification cover letters as Word drafts.</div>
@@ -1036,7 +1037,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Verification Drafts -->
-    <a href="/verification" class="nav-card">
+    <a href="/verification" class="nav-card" data-card="verification">
       <div class="card-icon icon-vfn">🛡️</div>
       <div class="card-title">Verification</div>
       <div class="card-desc">Generate ready-to-sign Word drafts for verification of a GDS candidate — Character &amp; Antecedents, Community Certificate &amp; Disability Certificate — auto-filled from the Karur Division GDS list, in the exact office template format.</div>
@@ -1045,7 +1046,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- Cent Percent Verification -->
-    <a href="/cent-percent-verification" class="nav-card">
+    <a href="/cent-percent-verification" class="nav-card" data-card="cent-percent-verification">
       <div class="card-icon icon-cpv">✅</div>
       <div class="card-title">Cent Percent Verification</div>
       <div class="card-desc">Upload messy "Last Balance Report" exports (CSV / Excel) office &amp; scheme-wise — SB, RD, SSA &amp; TD. Get a clean, filterable account list with status-wise counts, stored for later, and download tidy PDF &amp; Excel.</div>
@@ -1054,7 +1055,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- SB-46 Notice Management -->
-    <a href="/sb-46" class="nav-card">
+    <a href="/sb-46" class="nav-card" data-card="sb-46">
       <div class="card-icon icon-sb46">📮</div>
       <div class="card-title">SB-46 Notice Management</div>
       <div class="card-desc">The SB-46 register of every office under Cent Percent Verification — raise notices against the unverified accounts, allot the Speed Post article numbers, print the labels in duplicate, record acknowledgements, replies &amp; undelivered returns, and generate the Final Report.</div>
@@ -1063,7 +1064,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 6. Staff Birthdays -->
-    <a href="/birthdays" class="nav-card">
+    <a href="/birthdays" class="nav-card" data-card="birthdays">
       <div class="card-icon icon-bday">🎂</div>
       <div class="card-title">Staff Birthdays</div>
       <div class="card-desc">Upcoming birthdays of Departmental staff, GDS &amp; outsource resources — today's celebrations, this-week and this-month highlights, pulled from the directory.</div>
@@ -1072,7 +1073,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 7. Retirements & Discharges -->
-    <a href="/retirements" class="nav-card">
+    <a href="/retirements" class="nav-card" data-card="retirements">
       <div class="card-icon icon-retire">🎉</div>
       <div class="card-title">Retirements &amp; Discharges</div>
       <div class="card-desc">Year-wise superannuation of Departmental staff (60) and discharge of GDS (65), with dates auto-computed from date of birth per DoP rules.</div>
@@ -1081,7 +1082,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 8. Address Labels -->
-    <a href="/address-labels" class="nav-card">
+    <a href="/address-labels" class="nav-card" data-card="address-labels">
       <div class="card-icon icon-addr">🏷️</div>
       <div class="card-title">Address Labels</div>
       <div class="card-desc">Generate a perfectly aligned PDF for precut address-label sheets (3 × 6 = 18 labels). Pick offices from the Karur Sub Division book, upload the Excel template, or type recipients in — with live preview and printer calibration.</div>
@@ -1090,7 +1091,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 9. Test Letters -->
-    <a href="/test-letters" class="nav-card">
+    <a href="/test-letters" class="nav-card" data-card="test-letters">
       <div class="card-icon icon-tl">✉️</div>
       <div class="card-title">Test Letters</div>
       <div class="card-desc">Post monthly DTLR test letters to a random 15–20 S.O / B.O in the Karur Sub Division — offices tested in the last 2 months are rested. Generate letters from the official Word template, record delivery dates in bulk, and download the "Result of the DTLRs" report in Excel &amp; PDF.</div>
@@ -1099,7 +1100,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
     <!-- 10. Alignment / Format Corrector -->
-    <a href="/format-corrector" class="nav-card">
+    <a href="/format-corrector" class="nav-card" data-card="format-corrector">
       <div class="card-icon icon-fmt">🪄</div>
       <div class="card-title">Alignment / Format Corrector</div>
       <div class="card-desc">Upload an IR report (Word .docx) and get back an ultra-professional, perfectly uniform document — Palatino Linotype, 11/11.5&nbsp;pt, 1.15 line spacing, neatly centred tables with clean borders, aligned bullets and bold headings. Your text, tables &amp; images stay untouched; only the formatting is rebuilt. 100% offline in your browser.</div>
@@ -1108,6 +1109,8 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
     </a>
 
   </div>
+
+  <div class="panel-empty" id="noCardsMsg" hidden style="margin:-6px 0 28px"><span class="empty-icon">🧩</span>No modules have been assigned to your account yet. Please contact the Administrator.</div>
 
   <section class="postal-hero" aria-labelledby="postal-title">
     <div class="postal-copy">
@@ -1421,6 +1424,30 @@ document.querySelectorAll('.nav-card').forEach(card => {
       if(umCard) umCard.hidden = false;
     }
   }
+  // ── Card access: show only the cards the Admin allowed for this user ──
+  function applyCardAccess(){
+    if(!window.CardAccess) return;
+    let shown = 0;
+    document.querySelectorAll('#navGrid .nav-card[data-card]').forEach(function(c){
+      const ok = CardAccess.canSee(c.dataset.card);
+      c.hidden = !ok;
+      if(ok) shown++;
+    });
+    const um = document.getElementById('cardUserMgmt');
+    const msg = document.getElementById('noCardsMsg');
+    if(msg) msg.hidden = shown > 0 || (um && !um.hidden);
+  }
+  applyCardAccess();
+  document.addEventListener('cardaccess:change', applyCardAccess);
+  try {
+    const na = new URLSearchParams(location.search).get('noaccess');
+    if(na && window.CardAccess){
+      const c = CardAccess.CARDS.find(function(x){ return x.key === na; });
+      history.replaceState(null, '', location.pathname);
+      setTimeout(function(){ alert('You do not have access to ' + (c ? '"' + c.title + '"' : 'that module') + '.\nPlease contact the Administrator if you need it.'); }, 300);
+    }
+  } catch(_){}
+
   document.getElementById('btnLogout').addEventListener('click', function(){
     AuthSession.logout();
   });
@@ -1481,7 +1508,7 @@ document.querySelectorAll('.nav-card').forEach(card => {
 })();
 </script>
 <script src="/leave-orders/mo-seed.js"></script>
-<script defer src="/leave-orders/pwa/home-android.js?v=7"></script>
+<script defer src="/leave-orders/pwa/home-android.js?v=8"></script>
 </body>
 </html>
 < ! - -   V e r c e l   c a c h e   b u s t   - - > 

@@ -730,10 +730,18 @@ html.light .theme-toggle .icon-moon{opacity:0;transform:rotate(90deg) scale(0.5)
       }
 
       // 5. Success → store session & redirect
+      //    cards = homepage modules the Admin allowed (null = all cards)
+      let cards = null;
+      try {
+        const pr = await SB.select('app_prefs',
+          'key=eq.' + encodeURIComponent('card_access.' + String(user.username).toLowerCase()) + '&select=value');
+        if (pr && pr.length) { const v = JSON.parse(pr[0].value); if (Array.isArray(v)) cards = v.map(String); }
+      } catch (_) {}
       const session = {
         username:    user.username,
         displayName: user.display_name,
         role:        user.role,
+        cards:       cards,
         ts:          Date.now()
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
