@@ -1,10 +1,10 @@
 {
-  "versionCode": 8,
-  "versionName": "1.0.7",
+  "versionCode": 9,
+  "versionName": "1.0.8",
   "url": "https://krrsdo.vercel.app/locality/android",
   "notes": [
-    "Cards, icons and text now resize to fit your phone's screen — small phones show the whole layout, tablets get more room",
-    "Aravakurichi Sub Division S.O beat-wise delivery areas (285 streets and villages)",
-    "Kulittalai Sub Division villages and delivery areas"
+    "Approving an edit request (rename or beat change) now keeps the area listed with its new name and beat",
+    "Cards, icons and text resize to fit your phone's screen",
+    "Aravakurichi and Kulittalai Sub Division delivery areas"
   ]
 }

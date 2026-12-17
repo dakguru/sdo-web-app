@@ -394,14 +394,14 @@ object Repo {
         val d = dir
         val now = System.currentTimeMillis()
         val recs = mutableListOf<JsonObject>()
-        fun rec(action: String, office: String?, locality: String = r.locality, locKey: String = r.locKey, aliases: List<String> = r.aliases, remarks: String? = null) {
+        fun rec(action: String, office: String?, locality: String = r.locality, locKey: String = r.locKey, aliases: List<String> = r.aliases, remarks: String? = null, verifiedAt: Long = now) {
             recs += buildJsonObject {
                 put("id", uid("LV")); put("action", action); put("locality", locality); put("loc_key", locKey)
                 put("office_id", office?.let { JsonPrimitive(it) } ?: JsonNull)
                 put("aliases", JsonArray(aliases.map { JsonPrimitive(it) }))
                 put("category", (if (r.kind == "firm") FIRM else r.category)?.let { JsonPrimitive(it) } ?: JsonNull)
                 put("remarks", remarks?.let { JsonPrimitive(it) } ?: JsonNull)
-                put("request_id", r.id); put("verified_by", s.actor); put("verified_at_ms", now); put("active", true)
+                put("request_id", r.id); put("verified_by", s.actor); put("verified_at_ms", verifiedAt); put("active", true)
                 put("beat", r.beat?.let { JsonPrimitive(it) } ?: JsonNull)
             }
         }
@@ -412,7 +412,13 @@ object Repo {
             "modify" -> {
                 val nn = clean(r.newName)
                 rec("retire", r.currentOfficeId, aliases = emptyList(), remarks = "Renamed to $nn")
-                rec("add", r.currentOfficeId, locality = nn, locKey = key(nn), aliases = listOf(r.locality) + r.aliases, remarks = n)
+                // Records apply in verified_at_ms, id order (ids are random), so the add is stamped
+                // 1 ms after the retire — otherwise a beat-only or case-only edit, whose loc_key is
+                // unchanged, could be retired after it was re-added and vanish from the directory.
+                val nk = key(nn)
+                rec("add", r.currentOfficeId, locality = nn, locKey = nk,
+                    aliases = if (nk == r.locKey) r.aliases else listOf(r.locality) + r.aliases,
+                    remarks = n, verifiedAt = now + 1)
             }
             else -> {
                 if (r.kind == "correction" && r.currentOfficeId != null)
