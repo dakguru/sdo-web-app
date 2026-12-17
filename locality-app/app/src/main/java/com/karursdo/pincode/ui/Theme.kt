@@ -79,6 +79,24 @@ val PinStyle = TextStyle(fontFamily = Display, fontWeight = FontWeight.ExtraBold
 
 @Composable
 fun PinTheme(content: @Composable () -> Unit) {
+    // Auto-compact: the layout is designed for a 411 dp-wide phone. On a narrower screen (a small phone, or a
+    // large "Display size" setting) everything — cards, icons, spacing and text — is scaled down together so
+    // the layout fits exactly as designed; tablets get a slightly roomier scale. A very large system font
+    // size is capped so labels never overflow their cards.
+    val sys = androidx.compose.ui.platform.LocalDensity.current
+    val dm = androidx.compose.ui.platform.LocalContext.current.resources.displayMetrics
+    androidx.compose.ui.platform.LocalConfiguration.current            // recompose on rotation / display changes
+    val widthDp = minOf(dm.widthPixels, dm.heightPixels) / sys.density
+    val scale = when {
+        widthDp >= 600f -> 1.1f
+        else -> (widthDp / 411f).coerceIn(.66f, 1f)
+    }
+    val density = androidx.compose.ui.unit.Density(density = sys.density * scale, fontScale = sys.fontScale.coerceIn(.85f, 1.3f))
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density) { PinThemeInner(content) }
+}
+
+@Composable
+private fun PinThemeInner(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = C.Red, onPrimary = Color.White, primaryContainer = C.RedSoft, onPrimaryContainer = C.RedDeep,
