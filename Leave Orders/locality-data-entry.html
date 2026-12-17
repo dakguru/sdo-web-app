@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Area Data Collection · Karur Postal Division</title>
+<meta name="robots" content="noindex,nofollow" />
+<meta name="theme-color" content="#0f1f3d" />
+<!-- PUBLIC page (/locality/data): no auth-guard, deliberately NOT linked from the
+     portal or from /locality. Staff / Postmen / BPMs open it from a shared link,
+     pick Sub Division → HO/SO/BO → Office and add each delivery area or addressee.
+     Every entry becomes an app_locality_requests row (kind 'new' or 'firm') that a
+     registered portal user approves on /locality#/admin before it is published.
+     Duplicate guard: the page refuses an area already listed or awaiting approval
+     under the same office; migration_v30 adds the same rule in the database. -->
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/pwa/icon-192.png" />
+<link rel="apple-touch-icon" href="/assets/pwa/icon-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#c8102e; --red-d:#9b0c23; --red-50:#fff1f2;
+  --navy:#0f1f3d; --navy-2:#1a2f57; --gold:#c9a227;
+  --bg:#f4f5f8; --card:#fff; --line:#e6e8ee; --line-2:#eef0f4;
+  --ink:#101828; --ink-2:#344054; --muted:#667085; --faint:#98a2b3;
+  --ok:#0e9f6e; --ok-50:#ecfdf3; --warn:#b45309; --warn-50:#fffaeb; --bad:#d92d20; --bad-50:#fef3f2;
+  --blue:#1d4ed8; --blue-50:#eff4ff;
+  --sh-1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --sh-2:0 10px 28px -6px rgba(16,24,40,.14),0 4px 10px -4px rgba(16,24,40,.06);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-h:"Plus Jakarta Sans","Inter",sans-serif;
+  --font-m:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--font);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i.sm{width:16px;height:16px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;box-shadow:0 2px 12px rgba(15,31,61,.25)}
+.top-row{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
+.back{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.back[hidden]{display:none}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--red);display:grid;place-items:center;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font:800 16px/1.2 var(--font-h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{display:block;font:600 11.5px/1.3 var(--font);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:6px;max-width:640px;margin:10px auto 0}
+.steps span{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.18)}
+.steps span.on{background:var(--gold)}
+
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(28px + var(--safe-b))}
+h1{font:800 21px/1.25 var(--font-h);margin:4px 2px 4px;letter-spacing:-.2px}
+.lead{color:var(--muted);margin:0 2px 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh-1)}
+.pad{padding:14px}
+.sec{font:800 11.5px/1 var(--font);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:20px 4px 9px;display:flex;align-items:center;gap:8px}
+.sec .n{background:var(--line);color:var(--ink-2);border-radius:20px;padding:3px 8px;letter-spacing:0;font-size:11.5px}
+
+/* big choice tiles */
+.tiles{display:grid;gap:10px}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;min-height:64px;cursor:pointer;box-shadow:var(--sh-1);transition:transform .12s,border-color .12s}
+.tile:active{transform:scale(.985)}
+.tile:hover{border-color:#c9cfdb}
+.tile[disabled]{opacity:.45;cursor:not-allowed}
+.tile .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;font:800 14px/1 var(--font-h)}
+.tile .tx{flex:1;min-width:0}
+.tile .tx b{display:block;font:800 16px/1.25 var(--font-h)}
+.tile .tx small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tile .chev{color:var(--faint)}
+.c-navy{background:#e8edf7;color:var(--navy)} .c-red{background:var(--red-50);color:var(--red)} .c-gold{background:#fbf4dc;color:#8a6a0c} .c-ok{background:var(--ok-50);color:var(--ok)}
+
+/* office list */
+.search{position:relative;margin-bottom:10px}
+.search .i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.inp{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:0 14px;font-size:16px;outline:none;transition:border-color .12s,box-shadow .12s}
+.search .inp{padding-left:42px}
+.inp:focus{border-color:var(--navy-2);box-shadow:0 0 0 4px rgba(26,47,87,.1)}
+.olist{display:grid;gap:8px}
+.orow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:58px;cursor:pointer;text-decoration:none}
+.orow:active{background:#f8f9fb}
+.orow .nm{flex:1;min-width:0}
+.orow .nm b{display:block;font:700 15px/1.3 var(--font)}
+.orow .nm small{color:var(--muted);font-size:12.5px}
+.cov{font:800 12px/1 var(--font);padding:6px 9px;border-radius:20px;white-space:nowrap;background:var(--line-2);color:var(--ink-2)}
+.cov.zero{background:var(--bad-50);color:var(--bad)} .cov.low{background:var(--warn-50);color:var(--warn)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 2px 10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:5px;vertical-align:0}
+
+.b{display:inline-flex;align-items:center;gap:4px;font:800 10.5px/1 var(--font);letter-spacing:.3px;padding:4px 7px;border-radius:7px;white-space:nowrap;vertical-align:2px}
+.b.HO{background:var(--navy);color:#fff} .b.SO{background:var(--blue-50);color:var(--blue)} .b.BO{background:#f2f4f7;color:var(--ink-2)}
+.b.ok{background:var(--ok-50);color:var(--ok)} .b.warn{background:var(--warn-50);color:var(--warn)} .b.bad{background:var(--bad-50);color:var(--bad)} .b.off{background:#f2f4f7;color:var(--muted)} .b.q{background:#fbf4dc;color:#8a6a0c}
+.pin{font:800 15px/1 var(--font-m);color:var(--red-d);letter-spacing:.5px}
+
+/* office header */
+.ohead{display:flex;gap:12px;align-items:flex-start}
+.ohead .nm{flex:1;min-width:0}
+.ohead h2{font:800 19px/1.25 var(--font-h);margin:0 0 4px}
+.ohead .meta{color:var(--muted);font-size:13px}
+.ohead .pinbox{text-align:right;flex:none}
+.ohead .pinbox small{display:block;font:800 9.5px/1 var(--font);letter-spacing:1.4px;color:var(--red-d);opacity:.7;margin-bottom:5px}
+.ohead .pinbox .pin{font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:var(--bg);border-radius:12px;padding:9px 8px;text-align:center}
+.stats b{display:block;font:800 19px/1.1 var(--font-h)}
+.stats small{font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* add form */
+.seg{display:flex;background:var(--line-2);border-radius:13px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;height:42px;font:700 14px/1.1 var(--font);color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:var(--sh-1)}
+.field{margin-bottom:11px}
+.field label{display:block;font:700 13px/1.2 var(--font);color:var(--ink-2);margin:0 2px 6px}
+.field label .opt{font-weight:500;color:var(--faint)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:700 15px/1 var(--font);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 16px -6px rgba(200,16,46,.55)}
+.btn.pri:active{background:var(--red-d)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn.sm{height:36px;padding:0 10px;font-size:13px;border-radius:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;height:32px;padding:0 11px;font:700 12.5px/1 var(--font);color:var(--ink-2);cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.match{border-radius:13px;margin:-2px 0 11px;font-size:13.5px;overflow:hidden}
+.match .hd{padding:9px 12px;font-weight:700;display:flex;gap:8px;align-items:center}
+.match.ok .hd{background:var(--ok-50);color:var(--ok)}
+.match.dup{border:1.5px solid #fecdca}.match.dup .hd{background:var(--bad-50);color:var(--bad)}
+.match.sim{border:1.5px solid #fedf89}.match.sim .hd{background:var(--warn-50);color:var(--warn)}
+.match .it{padding:8px 12px;border-top:1px solid var(--line-2);display:flex;gap:8px;align-items:center;background:#fff}
+.match .it span{flex:1;min-width:0}
+.match .it small{display:block;color:var(--muted);font-size:12px}
+mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
+
+/* lists */
+.list{display:grid}
+.li{display:flex;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line-2)}
+.li:first-child{border-top:0}
+.li .nm{flex:1;min-width:0;font-weight:600;word-break:break-word}
+.li .nm small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.li .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--bad);flex:none}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:14px}
+.more{display:block;width:100%;border:0;border-top:1px solid var(--line-2);background:#fafbfc;padding:12px;font:700 13.5px/1 var(--font);color:var(--navy);cursor:pointer;border-radius:0 0 18px 18px}
+
+.note{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:13px;font-size:13.5px;margin-bottom:12px}
+.note.info{background:var(--blue-50);color:#1e3a8a}.note.warn{background:var(--warn-50);color:#7a3e06}.note.bad{background:var(--bad-50);color:#912018}
+.note .i{margin-top:1px}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-weight:600;font-size:14px;display:flex;gap:9px;align-items:center;max-width:calc(100vw - 28px);transition:.22s;z-index:50;box-shadow:var(--sh-2)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{background:#05603a}.toast.err{background:#912018}
+.load{padding:60px 20px;text-align:center;color:var(--muted)}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:0 auto 14px;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{text-align:center;color:var(--faint);font-size:12px;margin-top:22px}
+@media (min-width:560px){ .tiles.two{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-office" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-row">
+    <button class="back" id="back" hidden aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+    <span class="logo" id="logo"><svg class="i" style="color:#fff"><use href="#i-mail"/></svg></span>
+    <div class="ttl"><b id="ttl">Area Data Collection</b><small id="sub">Karur Postal Division · PIN Directory</small></div>
+  </div>
+  <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
+</header>
+
+<main id="main"><div class="load"><div class="spin"></div>Loading offices…</div></main>
+<div class="toast" id="toast"></div>
+
+<script src="/leave-orders/supabase-sync.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers (same rules as /locality, so keys match) ---------- */
+const $ = id => document.getElementById(id);
+const clean = v => (v == null ? '' : String(v)).replace(/\s+/g, ' ').trim();
+const esc = s => clean(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = (n, cls) => `<svg class="i ${cls||''}"><use href="#i-${n}"/></svg>`;
+const key = s => clean(s).toLowerCase().replace(/\(lb\)/g, '').replace(/[^a-z0-9]+/g, '');
+function phon(s){
+  let k = key(s).replace(/[0-9]/g, '');
+  return k.replace(/zh/g,'l').replace(/th/g,'t').replace(/dh/g,'d').replace(/sh/g,'s').replace(/ch/g,'c')
+    .replace(/w/g,'v').replace(/y/g,'i').replace(/ee/g,'i').replace(/oo/g,'u').replace(/aa/g,'a')
+    .replace(/ph/g,'p').replace(/kh/g,'k').replace(/gh/g,'g').replace(/bh/g,'b')
+    .replace(/(.)\1+/g,'$1').replace(/ai/g,'a').replace(/ei/g,'e')
+    .replace(/pudur|puthur|pudhur|putur/g,'putur').replace(/palaiyam|palayam|palaym/g,'palayam')
+    .replace(/pati$/,'pati').replace(/kovil|koil/g,'kovil').replace(/nur$|noor$/,'nur');
+}
+const officeKey = n => phon(clean(n).replace(/\(.*?\)/g,'').replace(/\b[HSB]\.?O\.?$/i,''));
+const niceName = s => { s = clean(s); return (s === s.toUpperCase() || s === s.toLowerCase()) ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s.replace(/^[a-z]/, c => c.toUpperCase()); };
+const fmtPin = p => p ? String(p).replace(/^(\d{3})(\d{3})$/, '$1 $2') : '—';
+const fmtDate = ms => ms ? new Date(+ms).toLocaleDateString('en-IN', {day:'2-digit', month:'short'}) : '';
+const uid = p => p + '-' + Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+function hl(text, raw){
+  const t = clean(text), q = clean(raw).toLowerCase(); if (q.length < 2) return esc(t);
+  const i = t.toLowerCase().indexOf(q); if (i < 0) return esc(t);
+  return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+}
+let toastT;
+function toast(msg, kind){ const t = $('toast'); t.innerHTML = (kind==='ok'?ico('check'):kind==='err'?ico('alert'):'') + '<span>' + esc(msg) + '</span>'; t.className = 'toast show ' + (kind||''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 3000); }
+const isNet = e => /Failed to fetch|NetworkError|Load failed|network/i.test(String(e && e.message || e));
+const isDup = e => /23505|duplicate key|app_locality_requests_open_add_uq|409/i.test(String(e && e.message || e));
+function friendly(e){
+  const m = String(e && e.message || e);
+  if (/new_name|entry_type|'beat'|"beat"|kind_check|23514|PGRST204/i.test(m) || (/app_locality/.test(m) && /(404|does not exist|schema cache|PGRST205|42P01)/i.test(m)))
+    return 'Data collection is not switched on yet. Please inform the Sub Divisional office.';
+  if (isNet(e)) return 'No internet connection. Please try again.';
+  return 'Could not send: ' + m.slice(0, 120);
+}
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(_){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} },
+};
+const ME = (function(){ try{ const s = JSON.parse(localStorage.getItem('sdo_session')||'null'); return s && s.username && s.ts && Date.now()-s.ts < 7*864e5 ? s : null; }catch(_){ return null; } })();
+
+/* ---------- data ---------- */
+const SD_ORDER = ['Karur', 'Kulittalai', 'Aravakurichi', 'Manaparai'];
+const CAT = { HO:['Head Post Office','H.O','c-navy'], SO:['Sub Post Office','S.O','c-red'], BO:['Branch Post Office','B.O','c-gold'] };
+const OPEN = ['Submitted','Under Review','Clarification Required'];
+let D = null;
+const OFF = new Map();            // id -> office
+const AREAS = new Map();          // office id -> Map(loc_key -> {n, b, kind})
+const PEND = new Map();           // office id -> [request row]  (open add requests from everyone)
+let cloud = true;
+
+async function selectAll(table, query){
+  const out = [];
+  for (let off = 0; ; off += 1000){
+    const rows = await SB.select(table, query + '&limit=1000&offset=' + off);
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+function setArea(oid, n, b, kind){
+  const k = key(n); if (!k) return;
+  if (!AREAS.has(oid)) AREAS.set(oid, new Map());
+  const m = AREAS.get(oid), cur = m.get(k);
+  if (!cur || (!cur.b && b) || (cur.kind === 'office' && kind !== 'office')) m.set(k, { n: cur ? cur.n : n, b: b || (cur && cur.b) || '', kind: cur && cur.kind !== 'office' ? cur.kind : kind });
+}
+async function loadAll(){
+  let text;
+  try{
+    const res = await fetch('/leave-orders/locality-data.json', { cache:'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    text = await res.text(); try{ localStorage.setItem('loc_data_v1', text); }catch(_){}
+  }catch(e){ text = localStorage.getItem('loc_data_v1'); if (!text) throw e; }
+  D = JSON.parse(text);
+  D.offices.forEach(o => OFF.set(o.id, o));
+
+  const [recs, beats, pend] = await Promise.all([
+    selectAll('app_locality_records', 'select=action,locality,loc_key,office_id,category,beat,active&order=verified_at_ms.asc,id.asc').catch(() => { cloud = false; return LS.get('loc_recs', []); }),
+    SB.select('app_delivery_beats', 'select=office_name,beat_no,areas&order=office_name,beat_no').catch(() => []),
+    selectAll('app_locality_requests', 'kind=in.(new,firm,missing)&status=in.(' + OPEN.map(encodeURIComponent).join(',') + ')&select=id,kind,locality,loc_key,proposed_office_id,beat,status,submitted_by,created_at_ms&order=created_at_ms.desc').catch(() => []),
+  ]);
+
+  // 1. bundled lists (drop the bundled beat snapshot when the live register answers)
+  const live = beats && beats.length;
+  for (const L of D.loc) for (const m of L.m){ if (live && m.s === 'DA') continue; setArea(m.o, L.n, m.b || '', m.k); }
+  // 2. live postman beats from /deliveryareas
+  if (live){
+    const byK = new Map(); D.offices.filter(o => o.t !== 'BO').forEach(o => byK.set(officeKey(o.n), o));
+    for (const r of beats){ const o = byK.get(officeKey(r.office_name)); if (!o) continue; (r.areas || []).forEach(a => setArea(o.id, niceName(a), 'Postman Beat ' + r.beat_no, 'beat')); }
+  }
+  // 3. approved layer: add / retire, in time order
+  for (const r of recs){
+    if (!r.active || !r.office_id) continue;
+    if (r.action === 'add') setArea(r.office_id, r.locality, r.beat || '', r.category ? 'firm' : 'added');
+    else if (r.action === 'retire'){ const m = AREAS.get(r.office_id); if (m) m.delete(r.loc_key); }
+  }
+  // 4. open requests (not yet approved)
+  for (const r of pend){ if (!r.proposed_office_id) continue; if (!PEND.has(r.proposed_office_id)) PEND.set(r.proposed_office_id, []); PEND.get(r.proposed_office_id).push(r); }
+}
+// the office's own village name is always mapped; count only real delivery areas / addressees
+const areaCount = oid => { let n = 0; for (const a of (AREAS.get(oid) || new Map()).values()) if (a.kind !== 'office') n++; return n; };
+const pendCount = oid => (PEND.get(oid) || []).length;
+
+/* ---------- offline queue + my entries ---------- */
+const QK = 'locdata_queue', MK = 'locdata_mine';
+const queue = () => LS.get(QK, []);
+const mine = () => LS.get(MK, []);               // [{id, o, n, b, kind, at, st}]
+function saveMine(list){ LS.set(MK, list.slice(0, 400)); }
+async function flushQueue(){
+  const q = queue(); if (!q.length || !navigator.onLine) return;
+  const left = [];
+  for (const row of q){
+    try{ await SB.upsert('app_locality_requests', row); markMine(row.id, 'Submitted'); addPend(row); }
+    catch(e){ if (isDup(e)) markMine(row.id, 'Duplicate'); else left.push(row); }
+  }
+  LS.set(QK, left);
+  if (q.length !== left.length){ toast(plural(q.length - left.length, 'saved entry', 'saved entries') + ' sent', 'ok'); render(); }
+}
+function markMine(id, st){ const m = mine(); const x = m.find(i => i.id === id); if (x){ x.st = st; saveMine(m); } }
+function addPend(row){ if (!PEND.has(row.proposed_office_id)) PEND.set(row.proposed_office_id, []); const p = PEND.get(row.proposed_office_id); if (!p.some(x => x.id === row.id)) p.unshift(row); }
+
+/* ---------- routing (#/sd/<sd>/<cat>, #/o/<id>) ---------- */
+function parts(){ return location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent).filter(Boolean); }
+function go(h){ location.hash = h; }
+function header(title, sub, step){
+  $('ttl').textContent = title; $('sub').textContent = sub;
+  $('back').hidden = step === 0; $('logo').style.display = step === 0 ? '' : 'none';
+  [...$('steps').children].forEach((s, i) => s.classList.toggle('on', i <= step));
+}
+$('back').onclick = () => { const p = parts(); if (p[0] === 'o'){ const o = OFF.get(p[1]); go(o ? '#/sd/' + encodeURIComponent(o.sd) + '/' + o.t : '#/'); } else if (p.length >= 3) go('#/sd/' + encodeURIComponent(p[1])); else go('#/'); };
+
+function render(){
+  if (!D) return;
+  const p = parts();
+  if (p[0] === 'o' && OFF.has(p[1])) return renderOffice(OFF.get(p[1]));
+  if (p[0] === 'sd' && p[1] && p[2] && CAT[p[2]]) return renderOffices(p[1], p[2]);
+  if (p[0] === 'sd' && p[1]) return renderCats(p[1]);
+  renderSubDivs();
+}
+
+function renderSubDivs(){
+  header('Area Data Collection', 'Karur Postal Division · PIN Directory', 0);
+  const last = LS.get('locdata_last', null), lo = last && OFF.get(last);
+  const sds = SD_ORDER.filter(s => D.offices.some(o => o.sd === s));
+  const totalO = D.offices.length, emptyO = D.offices.filter(o => !areaCount(o.id)).length;
+  $('main').innerHTML =
+    '<h1>Help us map every area</h1><p class="lead">Add the streets, villages, areas and addressees your office delivers to. Each entry is checked by the office before it appears in the PIN Code Directory.</p>' +
+    (lo ? '<a class="tile" href="#/o/' + encodeURIComponent(lo.id) + '" style="margin-bottom:6px;border-color:#c7d2fe;background:#f8faff"><span class="ic c-ok">' + ico('clock') + '</span><span class="tx"><b>Continue: ' + esc(lo.n) + '</b><small>PIN ' + fmtPin(lo.p) + ' · ' + plural(areaCount(lo.id), 'area', 'areas') + ' listed</small></span>' + ico('chev', 'chev') + '</a>' : '') +
+    '<div class="sec">Step 1 · Select your Sub Division</div><div class="tiles two">' +
+    sds.map(s => {
+      const os = D.offices.filter(o => o.sd === s), z = os.filter(o => !areaCount(o.id)).length;
+      return '<a class="tile" href="#/sd/' + encodeURIComponent(s) + '"><span class="ic c-navy">' + esc(s.slice(0, 2).toUpperCase()) + '</span><span class="tx"><b>' + esc(s) + '</b><small>' + plural(os.length, 'office', 'offices') + (z ? ' · <span style="color:var(--bad);font-weight:700">' + z + ' with no areas</span>' : '') + '</small></span>' + ico('chev', 'chev') + '</a>';
+    }).join('') + '</div>' +
+    '<div class="foot">' + (totalO - emptyO) + ' of ' + totalO + ' offices have at least one area listed</div>';
+}
+
+function renderCats(sd){
+  header(sd + ' Sub Division', 'Step 2 · Category of the office', 1);
+  const os = D.offices.filter(o => o.sd === sd);
+  $('main').innerHTML = '<h1>Category of the office</h1><p class="lead">Choose the type of your Post Office in ' + esc(sd) + ' Sub Division.</p><div class="tiles">' +
+    ['HO','SO','BO'].map(t => {
+      const n = os.filter(o => o.t === t).length;
+      return '<a class="tile" ' + (n ? 'href="#/sd/' + encodeURIComponent(sd) + '/' + t + '"' : 'aria-disabled="true" style="opacity:.45;pointer-events:none"') + '><span class="ic ' + CAT[t][2] + '">' + CAT[t][1] + '</span><span class="tx"><b>' + CAT[t][0] + ' (' + t + ')</b><small>' + (n ? plural(n, 'office', 'offices') : 'None in this Sub Division') + '</small></span>' + ico('chev', 'chev') + '</a>';
+    }).join('') + '</div>';
+}
+
+function renderOffices(sd, t){
+  header(sd + ' · ' + t, 'Step 3 · Select the office', 2);
+  const os = D.offices.filter(o => o.sd === sd && o.t === t).sort((a, b) => a.n.localeCompare(b.n));
+  $('main').innerHTML = '<h1>Select your office</h1><p class="lead">' + plural(os.length, CAT[t][0], CAT[t][0].replace('Office', 'Offices')) + ' in ' + esc(sd) + ' Sub Division.</p>' +
+    (os.length > 6 ? '<div class="search">' + ico('search') + '<input class="inp" id="of" type="search" placeholder="Type office name or PIN" autocomplete="off" /></div>' : '') +
+    '<div class="legend"><span><i style="background:var(--bad)"></i>No areas yet</span><span><i style="background:var(--warn)"></i>Under 5 areas</span></div>' +
+    '<div class="olist" id="ol"></div>';
+  const draw = () => {
+    const q = clean(($('of') || {}).value).toLowerCase(), qk = key(q);
+    const list = os.filter(o => !q || o.n.toLowerCase().includes(q) || key(o.n).includes(qk) || o.p.includes(q.replace(/\s/g, '')));
+    $('ol').innerHTML = list.map(o => {
+      const n = areaCount(o.id), pd = pendCount(o.id), par = OFF.get(o.pa);
+      return '<a class="orow" href="#/o/' + encodeURIComponent(o.id) + '"><span class="nm"><b>' + (q ? hl(o.n, q) : esc(o.n)) + '</b><small>PIN ' + fmtPin(o.p) + (par && t === 'BO' ? ' · A/w ' + esc(par.n) : '') + (pd ? ' · ' + pd + ' awaiting approval' : '') + '</small></span><span class="cov ' + (n === 0 ? 'zero' : n < 5 ? 'low' : '') + '">' + plural(n, 'area', 'areas') + '</span>' + ico('chev', 'sm') + '</a>';
+    }).join('') || '<div class="card empty">No office matches.</div>';
+  };
+  if ($('of')) $('of').oninput = draw;
+  draw();
+}
+
+/* ---------- office: show existing areas, add new ones ---------- */
+let TYPE = 'area', SHOW = 60;
+async function refreshPend(o){
+  try{
+    const rows = await SB.select('app_locality_requests', 'proposed_office_id=eq.' + encodeURIComponent(o.id) + '&kind=in.(new,firm,missing)&status=in.(' + OPEN.map(encodeURIComponent).join(',') + ')&select=id,kind,locality,loc_key,proposed_office_id,beat,status,submitted_by,created_at_ms&order=created_at_ms.desc');
+    PEND.set(o.id, rows);
+    // keep "my entries" statuses fresh
+    const ids = mine().filter(m => m.o === o.id && m.st !== 'Queued').map(m => m.id);
+    if (ids.length){
+      const st = await SB.select('app_locality_requests', 'id=in.(' + ids.map(encodeURIComponent).join(',') + ')&select=id,status');
+      const by = new Map(st.map(r => [r.id, r.status]));
+      const m = mine(); m.forEach(x => { if (ids.includes(x.id)) x.st = by.get(x.id) || 'Withdrawn'; }); saveMine(m);
+    }
+  }catch(_){}
+}
+function beatLabel(o, raw){
+  const b = clean(raw); if (!b) return '';
+  if (/^\d{1,2}$/.test(b)) return (o.t === 'BO' ? 'Beat ' : 'Postman Beat ') + (+b);
+  if (/^beat\s*\d+$/i.test(b) && o.t !== 'BO') return 'Postman Beat ' + b.replace(/\D/g, '');
+  return b.replace(/^beat/i, 'Beat');
+}
+function renderOffice(o){
+  LS.set('locdata_last', o.id);
+  header(o.n, 'PIN ' + fmtPin(o.p) + ' · ' + o.sd + ' Sub Division', 3);
+  const par = OFF.get(o.pa);
+  const dvs = o.dl === 'ND' ? D.offices.filter(x => x.p === o.p && x.id !== o.id && x.t !== 'BO' && x.dl !== 'ND') : [];
+  const beatsUsed = [...new Set([...(AREAS.get(o.id) || new Map()).values()].map(a => a.b).filter(Boolean))].sort((a, b) => (+(a.match(/\d+/)||[0])[0]) - (+(b.match(/\d+/)||[0])[0]));
+  const lastBeat = LS.get('locdata_beat_' + o.id, '');
+
+  $('main').innerHTML =
+    '<div class="card pad"><div class="ohead"><div class="nm"><h2>' + esc(o.n) + ' <span class="b ' + o.t + '">' + o.t + '</span></h2><div class="meta">' + esc(o.sd) + ' Sub Division' + (par ? ' · A/w ' + esc(par.n) : '') + '</div></div><div class="pinbox"><small>PIN CODE</small><span class="pin">' + fmtPin(o.p) + '</span></div></div>' +
+    '<div class="stats"><div><b id="stA">0</b><small>Listed</small></div><div><b id="stP">0</b><small>Awaiting</small></div><div><b id="stM">0</b><small>Added by you</small></div></div></div>' +
+    (dvs.length ? '<div class="note warn" style="margin-top:12px">' + ico('info') + '<div><b>' + esc(o.n) + '</b> is a non-delivery office. Its areas are delivered by <a href="#/o/' + encodeURIComponent(dvs[0].id) + '" style="font-weight:700">' + esc(dvs[0].n) + '</a> — add them there if you deliver from that office.</div></div>' : '') +
+
+    '<div class="sec">Step 4 · Add area or addressee</div>' +
+    '<div class="card pad" id="addCard">' +
+      '<div class="seg" id="seg"><button data-v="area" class="' + (TYPE === 'area' ? 'on' : '') + '">Area / Street / Village</button><button data-v="firm" class="' + (TYPE === 'firm' ? 'on' : '') + '">Addressee / Firm</button></div>' +
+      '<div class="field"><label for="nm" id="nmL"></label><input class="inp" id="nm" maxlength="90" autocomplete="off" autocapitalize="words" enterkeyhint="done" /></div>' +
+      '<div id="match"></div>' +
+      '<div class="field"><label for="bt">Beat No. <span class="opt">(optional)</span></label><input class="inp" id="bt" maxlength="30" autocomplete="off" inputmode="text" placeholder="e.g. 3" value="' + esc(lastBeat) + '" />' +
+        (beatsUsed.length ? '<div class="chips" id="bchips">' + beatsUsed.slice(0, 14).map(b => '<button type="button" class="chip' + (b === beatLabel(o, lastBeat) ? ' on' : '') + '" data-b="' + esc(b) + '">' + esc(b.replace('Postman ', '')) + '</button>').join('') + '</div>' : '') + '</div>' +
+      '<button class="btn pri block" id="add">' + ico('plus') + 'Add</button>' +
+    '</div>' +
+
+    '<div id="mineBox"></div>' +
+    '<div class="sec">Already in the directory <span class="n" id="exN">0</span></div>' +
+    '<div class="search">' + ico('search') + '<input class="inp" id="exF" type="search" placeholder="Search areas of this office" autocomplete="off" /></div>' +
+    '<div class="card" id="exList"></div>' +
+    '<div class="foot">Entries are published after approval by the office · <a href="/locality#/office/' + encodeURIComponent(o.id) + '" target="_blank" rel="noopener">View in PIN Directory</a></div>';
+
+  const nmI = $('nm'), btI = $('bt');
+  const setType = () => { $('nmL').textContent = TYPE === 'area' ? 'Area / street / village name' : 'Addressee / office / firm name'; nmI.placeholder = TYPE === 'area' ? 'e.g. Gandhi Nagar 2nd Street' : 'e.g. Govt. Higher Secondary School'; };
+  setType();
+  $('seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; TYPE = b.dataset.v; $('seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setType(); showMatch(); nmI.focus(); };
+  if ($('bchips')) $('bchips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const on = !c.classList.contains('on'); $('bchips').querySelectorAll('.chip').forEach(x => x.classList.remove('on')); if (on){ c.classList.add('on'); btI.value = c.dataset.b.replace(/^Postman /, ''); } else btI.value = ''; };
+  btI.oninput = () => { const v = beatLabel(o, btI.value); if ($('bchips')) $('bchips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.b === v)); };
+
+  // all names that block an add for this office: listed + awaiting approval + queued on this phone
+  const taken = () => {
+    const m = new Map();
+    for (const [k, a] of (AREAS.get(o.id) || new Map())) m.set(k, { n:a.n, why:'Already listed', b:a.b, cls:'bad' });
+    for (const r of (PEND.get(o.id) || [])) if (!m.has(r.loc_key)) m.set(r.loc_key, { n:r.locality, why:'Awaiting approval', b:r.beat, cls:'warn' });
+    for (const r of queue()) if (r.proposed_office_id === o.id && !m.has(r.loc_key)) m.set(r.loc_key, { n:r.locality, why:'Saved on this phone', b:r.beat, cls:'q' });
+    return m;
+  };
+  let similarOK = '';
+  function showMatch(){
+    const raw = nmI.value, q = key(raw), pq = phon(raw), box = $('match');
+    similarOK = '';
+    if (q.length < 3){ box.innerHTML = ''; $('add').disabled = false; return; }
+    const t = taken(), exact = t.get(q);
+    if (exact){
+      box.innerHTML = '<div class="match dup"><div class="hd">' + ico('x', 'sm') + exact.why + ' under ' + esc(o.n) + ' — cannot add again</div><div class="it"><span><b>' + esc(exact.n) + '</b>' + (exact.b ? '<small>' + esc(exact.b) + '</small>' : '') + '</span><span class="b ' + exact.cls + '">' + exact.why + '</span></div></div>';
+      $('add').disabled = true; return;
+    }
+    $('add').disabled = false;
+    const sims = [];
+    for (const [k, v] of t){ if (k.includes(q) || q.includes(k) && k.length > 4 || (pq.length > 3 && phon(v.n) === pq) || (pq.length > 4 && phon(v.n).includes(pq))) sims.push(v); if (sims.length >= 6) break; }
+    box.innerHTML = sims.length
+      ? '<div class="match sim"><div class="hd">' + ico('alert', 'sm') + 'Similar names already here — is it one of these?</div>' + sims.map(v => '<div class="it"><span>' + hl(v.n, raw) + (v.b ? '<small>' + esc(v.b) + '</small>' : '') + '</span><span class="b ' + v.cls + '">' + v.why + '</span></div>').join('') + '</div>'
+      : '<div class="match ok"><div class="hd">' + ico('check', 'sm') + 'Not listed yet — you can add it</div></div>';
+    if (sims.length) similarOK = q;
+  }
+  nmI.addEventListener('input', showMatch);
+  nmI.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } };
+  btI.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } };
+  $('add').onclick = add;
+
+  let busy = false;
+  async function add(){
+    if (busy) return;
+    const raw = clean(nmI.value), nm = niceName(raw), k = key(nm);
+    if (k.length < 3){ toast(raw ? 'Type the name in English letters' : 'Type the ' + (TYPE === 'area' ? 'area' : 'addressee') + ' name', 'err'); nmI.focus(); return; }
+    if (taken().has(k)){ showMatch(); toast('Already under ' + o.n, 'err'); return; }
+    if (similarOK === k && !confirm('A similar name is already listed under ' + o.n + '.\n\nAdd "' + nm + '" as a separate ' + (TYPE === 'area' ? 'area' : 'addressee') + '?')) return;
+    const beat = beatLabel(o, btI.value);
+    LS.set('locdata_beat_' + o.id, clean(btI.value));
+    const now = Date.now();
+    const row = {
+      id: uid('LR'), kind: TYPE === 'firm' ? 'firm' : 'new', locality: nm, loc_key: k,
+      current_office_id: null, current_pin: null, proposed_office_id: o.id, proposed_pin: o.p,
+      new_name: null, entry_type: TYPE === 'firm' ? 'firm' : 'area', beat: beat || null,
+      aliases: [], category: TYPE === 'firm' ? 'Addressee / Firm' : null,
+      details: 'Data collection (/locality/data) · ' + (TYPE === 'firm' ? 'addressee' : 'area') + ' of ' + o.n,
+      submitted_by: 'Staff data collection' + (beat ? ' · ' + beat : ''), submitter_office: o.n, submitter_user: ME ? ME.username : null,
+      status: 'Submitted', created_at_ms: now, updated_at_ms: now,
+    };
+    busy = true; $('add').disabled = true;
+    const m = mine();
+    try{
+      if (!navigator.onLine) throw new Error('NetworkError');
+      await SB.upsert('app_locality_requests', row);
+      SB.upsert('app_locality_audit', { action:'submit', actor: row.submitted_by, loc_key: k, office_id: o.id, request_id: row.id, detail: { kind: row.kind, locality: nm, via: 'data-collection' }, at_ms: now }).catch(() => {});
+      addPend(row); m.unshift({ id: row.id, o: o.id, n: nm, b: beat, kind: row.kind, at: now, st: 'Submitted' }); saveMine(m);
+      toast(nm + ' sent for approval', 'ok');
+    }catch(e){
+      if (isNet(e)){
+        const q = queue(); q.push(row); LS.set(QK, q);
+        m.unshift({ id: row.id, o: o.id, n: nm, b: beat, kind: row.kind, at: now, st: 'Queued' }); saveMine(m);
+        toast('No network — saved on this phone, will send automatically', '');
+      } else if (isDup(e)){
+        await refreshPend(o); toast(nm + ' was just added by someone else for this office', 'err');
+      } else { toast(friendly(e), 'err'); busy = false; $('add').disabled = false; return; }
+    }
+    busy = false; nmI.value = ''; $('match').innerHTML = ''; $('add').disabled = false;
+    drawLists(); nmI.focus();
+  }
+
+  function drawLists(){
+    const ar = [...(AREAS.get(o.id) || new Map()).values()].sort((a, b) => a.n.localeCompare(b.n));
+    const nReal = ar.filter(a => a.kind !== 'office').length;
+    const pd = (PEND.get(o.id) || []), my = mine().filter(x => x.o === o.id);
+    $('stA').textContent = nReal; $('stP').textContent = pd.length; $('stM').textContent = my.length;
+    // my entries (this phone)
+    const stB = st => st === 'Implemented' || st === 'Approved' ? '<span class="b ok">Approved</span>' : st === 'Rejected' ? '<span class="b bad">Not accepted</span>' : st === 'Queued' ? '<span class="b q">Not sent yet</span>' : st === 'Duplicate' ? '<span class="b bad">Duplicate</span>' : st === 'Withdrawn' ? '<span class="b off">Withdrawn</span>' : '<span class="b warn">Awaiting approval</span>';
+    $('mineBox').innerHTML = my.length ? '<div class="sec">Added by you <span class="n">' + my.length + '</span></div><div class="card list">' + my.slice(0, 50).map(x =>
+      '<div class="li"><span class="nm">' + esc(x.n) + '<small>' + (x.kind === 'firm' ? 'Addressee · ' : '') + (x.b ? esc(x.b) + ' · ' : '') + fmtDate(x.at) + '</small></span>' + stB(x.st) +
+      (x.st === 'Submitted' || x.st === 'Queued' ? '<button class="x" data-undo="' + esc(x.id) + '" aria-label="Withdraw ' + esc(x.n) + '">' + ico('x', 'sm') + '</button>' : '') + '</div>').join('') + '</div>' : '';
+    $('mineBox').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => undo(b.dataset.undo));
+    // existing + awaiting from others
+    const f = clean($('exF').value), fk = key(f);
+    const rows = [];
+    for (const r of pd) if (!my.some(x => x.id === r.id)) rows.push({ n:r.locality, b:r.beat, tag:'<span class="b warn">Awaiting</span>' });
+    for (const a of ar) rows.push({ n:a.n, b:a.b, tag:a.kind === 'firm' ? '<span class="b off">Addressee</span>' : '' });
+    const vis = fk ? rows.filter(r => key(r.n).includes(fk) || phon(r.n).includes(phon(f))) : rows;
+    $('exN').textContent = rows.length;
+    $('exList').innerHTML = vis.length
+      ? '<div class="list">' + vis.slice(0, SHOW).map(r => '<div class="li"><span class="nm">' + hl(r.n, f) + (r.b ? '<small>' + esc(r.b) + '</small>' : '') + '</span>' + r.tag + '</div>').join('') + '</div>' + (vis.length > SHOW ? '<button class="more" id="more">Show ' + Math.min(200, vis.length - SHOW) + ' more of ' + (vis.length - SHOW) + '</button>' : '')
+      : '<div class="empty">' + (rows.length ? 'No area matches “' + esc(f) + '”.' : 'No areas recorded for this office yet.<br><b>Be the first to add them.</b>') + '</div>';
+    if ($('more')) $('more').onclick = () => { SHOW += 200; drawLists(); };
+  }
+  async function undo(id){
+    const x = mine().find(i => i.id === id); if (!x || !confirm('Withdraw "' + x.n + '"?')) return;
+    try{
+      if (x.st === 'Queued') LS.set(QK, queue().filter(r => r.id !== id));
+      else await SB.del('app_locality_requests', 'id=eq.' + encodeURIComponent(id) + '&status=eq.Submitted');
+      saveMine(mine().filter(i => i.id !== id));
+      const p = PEND.get(o.id) || []; PEND.set(o.id, p.filter(r => r.id !== id));
+      toast('Withdrawn', 'ok'); drawLists();
+    }catch(e){ toast(friendly(e), 'err'); }
+  }
+  $('exF').oninput = () => { SHOW = 60; drawLists(); };
+  SHOW = 60; drawLists();
+  refreshPend(o).then(() => { if (parts()[1] === o.id && $('exList')) { drawLists(); showMatch(); } });
+}
+
+/* ---------- boot ---------- */
+window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+window.addEventListener('online', flushQueue);
+(async function boot(){
+  try{ await loadAll(); }
+  catch(e){ $('main').innerHTML = '<div class="note bad" style="margin-top:20px">' + ico('alert') + '<div>Could not load the office list. Check your internet connection and reload.</div></div>'; return; }
+  render();
+  flushQueue();
+  if (!cloud) toast('Working with saved data — check your connection', '');
+})();
+})();
+</script>
+</body>
+</html>

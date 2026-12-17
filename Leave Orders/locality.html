@@ -1617,7 +1617,11 @@ function showReq(r, admin){
   h += `<div style="font:800 12px/1 var(--font);letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">${esc(KIND_T[r.kind]||r.kind)}${r.beat?' · '+esc(r.beat):''}</div>`;
   if (r.kind === 'modify') h += `<div class="diff" style="margin-bottom:14px"><div><small>Current name</small><b>${esc(r.locality)}</b></div>${ico('chev')}<div class="new"><small>Corrected name</small><b>${esc(r.new_name||'')}</b></div></div><div class="muted" style="margin:-4px 0 14px;font-size:13px">Office: <b>${esc(cur?cur.n:'')}</b> · PIN ${fmtPin(cur&&cur.p)}</div>`;
   else if (r.kind === 'delete') h += `<div class="alert bad" style="margin-bottom:14px">${ico('x')}<div>Remove <b>${esc(r.locality)}</b> from <b>${esc(cur?cur.n:'')}</b> (PIN ${fmtPin(cur&&cur.p)}).</div></div>`;
-  else if (r.kind === 'new' || r.kind === 'firm' || r.kind === 'missing') h += `<div class="alert ok" style="margin-bottom:14px">${ico('plus')}<div>Add <b>${esc(r.locality)}</b> under <b>${esc(nw?nw.n:'')}</b> — PIN ${fmtPin(nw&&nw.p)}${r.beat?' · '+esc(r.beat):''}.</div></div>`;
+  else if (r.kind === 'new' || r.kind === 'firm' || r.kind === 'missing'){
+    h += `<div class="alert ok" style="margin-bottom:14px">${ico('plus')}<div>Add <b>${esc(r.locality)}</b> under <b>${esc(nw?nw.n:'')}</b> — PIN ${fmtPin(nw&&nw.p)}${r.beat?' · '+esc(r.beat):''}.</div></div>`;
+    const lv = LBK.get(r.loc_key);
+    if (admin && nw && lv && lv.offices.includes(nw.id) && !['Implemented','Rejected'].includes(r.status)) h += `<div class="alert warn" style="margin-bottom:14px">${ico('alert')}<div><b>${esc(lv.n)}</b> is already listed under ${esc(nw.n)}. Reject this as a duplicate, or approve to mark the existing entry verified.</div></div>`;
+  }
   else if (cur || nw) h += `<div class="diff" style="margin-bottom:14px"><div><small>Currently</small>${cur?`<b>${esc(cur.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(cur.p)}</div>`:'<span class="muted">Not in directory</span>'}</div>${ico('chev')}<div class="new"><small>Proposed</small>${nw?`<b>${esc(nw.n)}</b><div class="pin" style="font-size:15px;margin-top:4px">${fmtPin(nw.p)}</div>`:'<span class="muted">—</span>'}</div></div>`;
   h += `<dl class="kv" style="border:1px solid var(--line-2);border-radius:14px;margin-bottom:14px">
     <div style="grid-column:1/-1"><dt>Explanation</dt><dd style="font-weight:600">${esc(r.details||'—')}</dd></div>
@@ -1642,7 +1646,9 @@ function showReq(r, admin){
 /* =====================================================================
    6. admin console
    ===================================================================== */
-let ADM_TAB = 'requests', REQS = [], REQ_ST = 'open';
+let ADM_TAB = 'requests', REQS = [], REQ_ST = 'open', REQ_SRC = 'all', REQ_Q = '';
+// Entries from the staff data collection page (/locality/data) carry this marker in details.
+const isDC = r => /^Data collection/.test(r.details || '');
 async function renderAdmin(){
   const body = $('adminBody');
   if (!IS_ADMIN){
@@ -1674,16 +1680,23 @@ function drawAdmTab(){
   if (ADM_TAB === 'requests'){
     if (!REQS){ el.innerHTML = `<div class="alert warn">${ico('alert')}<div>${esc(REQS_ERR)}</div></div>`; return; }
     const groups = { open:r => ['Submitted','Under Review','Clarification Required'].includes(r.status), done:r => ['Approved','Implemented'].includes(r.status), rejected:r => r.status === 'Rejected', all:() => true };
-    const rows = REQS.filter(groups[REQ_ST]);
-    el.innerHTML = `<div class="seg" id="reqSeg" style="margin-bottom:14px">${[['open','Open'],['done','Implemented'],['rejected','Rejected'],['all','All']].map(([v,t]) => `<button data-v="${v}" class="${REQ_ST===v?'on':''}">${t} · ${REQS.filter(groups[v]).length}</button>`).join('')}</div>` +
+    const srcOK = r => REQ_SRC === 'all' || (REQ_SRC === 'dc') === isDC(r);
+    const qk = key(REQ_Q), qOK = r => !qk || key(r.locality).includes(qk) || key((OFF.get(r.proposed_office_id || r.current_office_id) || {}).n || r.submitter_office || '').includes(qk) || key(r.submitted_by).includes(qk);
+    const base = REQS.filter(r => srcOK(r) && qOK(r));
+    const rows = base.filter(groups[REQ_ST]);
+    const nDC = REQS.filter(r => isDC(r) && groups.open(r)).length;
+    el.innerHTML = `<div class="seg" id="reqSeg" style="margin-bottom:10px">${[['open','Open'],['done','Implemented'],['rejected','Rejected'],['all','All']].map(([v,t]) => `<button data-v="${v}" class="${REQ_ST===v?'on':''}">${t} · ${base.filter(groups[v]).length}</button>`).join('')}</div>` +
+      `<div class="toolbar" style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" id="reqSrc" style="margin:0">${[['all','All sources'],['dc','Staff data collection' + (nDC ? ' · ' + nDC + ' open' : '')],['other','Other requests']].map(([v,t]) => `<button data-v="${v}" class="${REQ_SRC===v?'on':''}">${t}</button>`).join('')}</div><input class="inp" id="reqQ" type="search" placeholder="Filter by office, area or name" value="${esc(REQ_Q)}" style="flex:1;min-width:200px;height:40px" /></div>` +
       (rows.length ? rows.map(r => reqItem(r, true)).join('') : `<div class="card"><div class="empty"><div class="em-ic">${ico('check')}</div><b>Nothing here</b><div>No ${REQ_ST === 'open' ? 'pending' : ''} requests.</div></div></div>`);
     $('reqSeg').onclick = e => { const b = e.target.closest('button'); if (b){ REQ_ST = b.dataset.v; drawAdmTab(); } };
+    $('reqSrc').onclick = e => { const b = e.target.closest('button'); if (b){ REQ_SRC = b.dataset.v; drawAdmTab(); } };
+    let qT; $('reqQ').oninput = e => { clearTimeout(qT); qT = setTimeout(() => { REQ_Q = e.target.value; drawAdmTab(); const i = $('reqQ'); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
     el.querySelectorAll('[data-req]').forEach(b => b.onclick = e => { if (e.target.closest('[data-pick-req]')) return; showReq(REQS.find(r => r.id === b.dataset.req), true); });
     const picks = [...el.querySelectorAll('[data-pick-req]')];
     if (picks.length){
       const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.marginBottom = '12px';
       bar.innerHTML = `<label style="display:flex;gap:8px;align-items:center;font:700 13px/1 var(--font)"><input type="checkbox" class="check" id="pickAll" /> Select all (${picks.length})</label><button class="btn okb" id="bulkOk" disabled>${ico('check')}Approve selected</button>`;
-      $('reqSeg').after(bar);
+      $('reqQ').parentNode.after(bar);
       const upd = () => { const n = picks.filter(c => c.checked).length; $('bulkOk').disabled = !n; $('bulkOk').lastChild.textContent = n ? 'Approve selected (' + n + ')' : 'Approve selected'; };
       picks.forEach(c => c.onchange = upd);
       $('pickAll').onchange = e => { picks.forEach(c => c.checked = e.target.checked); upd(); };
