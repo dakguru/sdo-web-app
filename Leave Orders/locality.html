@@ -1747,7 +1747,8 @@ function recordsFor(r, note){
   else if (r.kind === 'modify'){
     const nn = clean(r.new_name);
     R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Renamed to ' + nn });
-    R({ action:'add', office_id: r.current_office_id, locality: nn, loc_key: key(nn), aliases: [r.locality].concat(r.aliases || []), remarks: note || null });
+    // 1 ms later than the retire, so a beat-only edit (same name) is applied retire-then-add
+    R({ action:'add', office_id: r.current_office_id, locality: nn, loc_key: key(nn), aliases: key(nn) === r.loc_key ? (r.aliases || []) : [r.locality].concat(r.aliases || []), remarks: note || null, verified_at_ms: now + 1 });
   } else {
     if (r.kind === 'correction' && r.current_office_id) R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Corrected to ' + (OFF.get(r.proposed_office_id)||{}).n + (note ? ' — ' + note : '') });
     R({ action:'add', office_id: r.proposed_office_id, remarks: note || null });
