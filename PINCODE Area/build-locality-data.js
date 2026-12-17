@@ -417,12 +417,48 @@ function parseKL() {
   });
 }
 
+// ---------- AS: Aravakurichi Sub Division S.O beat-wise delivery areas ----------
+// One sheet per S.O, tied to the office by Facility ID (checked by hand, 17-12-2026). Column B carries
+// the beat label, column C the area; the Pallapatti sheet has a second beat in columns D / E.
+const AS_SHEETS = {
+  'AVK': 'PO29402102000', 'C.DP': 'PO29402103000', 'ISA': 'PO29402105000', 'MLP': 'PO29402109000',
+  'K.Paramathi': 'PO29402112000', 'VLY': 'PO29402123000', 'PLP': 'PO29402111000', 'PLP BZR': 'PO29402110000',
+  'TENNILAI': 'PO29402118000',
+};
+function parseAS() {
+  const wb = XLSX.readFile(path.join(DIR, 'SO delivery area of avk sdn on 16.12.26.xlsx'));
+  for (const sn of wb.SheetNames) {
+    const id = AS_SHEETS[sn];
+    const office = id && byId.get(id);
+    if (!office) { issue('OFFICE_UNRESOLVED', 'AS', sn, `Sheet "${sn}" has no office mapping — not published.`); continue; }
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
+    const own = phon(stripType(office.name));
+    const cols = [[1, 2], [3, 4]];                 // [beat label column, area column]
+    const beat = ['', ''];
+    rows.forEach((r, i) => {
+      if (i < 1) return;                           // header row
+      cols.forEach(([bc, ac], j) => {
+        const lab = clean(r[bc]).match(/^beat\s*(\d+)$/i);
+        if (lab) beat[j] = 'Postman Beat ' + lab[1];
+        const area = clean(r[ac]);
+        if (!area || !/[a-z]/i.test(area)) return;
+        // "Pallapatti Bazaar SO" in its own list just names the office itself
+        if (/\bS\.?O\b$/i.test(area) && phon(stripType(area.replace(/\bS\.?O\b$/i, ''))) === own) return;
+        // K.Paramathi lists its first area on the office row, just above the "BEAT 1" label
+        const b = beat[j] || (clean(rows[i + 1] && rows[i + 1][bc]).match(/^beat\s*(\d+)$/i) ? 'Postman Beat ' + clean(rows[i + 1][bc]).match(/(\d+)/)[1] : '');
+        addLocality(area, office, { k: 'beat', b, s: 'AS', r: `${sn} row ${i + 1}` });
+      });
+    });
+  }
+}
+
 (async () => {
   await parseVS();
   parseAV();
   await parseMN();
   parseDA();
   parseKL();
+  parseAS();
 
   // ---------- emit ----------
   const offOut = offices
@@ -447,6 +483,7 @@ function parseKL() {
       AV: { name: 'Village Sorting List — Aravakurichi Sub Division', note: 'Villages mapped to BO / SO and PIN Code, as on 03.12.2026' },
       MN: { name: 'SO Delivery Areas — Manaparai Sub Division', note: 'SO-wise / beat-wise delivery areas' },
       DA: { name: 'Postman Beats & Delivery Areas — Karur Sub Division', note: 'Beat-wise delivery areas of Karur H.O and its S.Os, 16-12-2026' },
+      AS: { name: 'Postman Beats & Delivery Areas — Aravakurichi Sub Division', note: 'Beat-wise delivery areas of the Aravakurichi Sub Division S.Os, 16-12-2026' },
       KL: { name: 'BO & SO Delivery Areas — Kulittalai Sub Division', note: 'Office-wise fixed / unfixed villages and delivery areas, 16-12-2026' },
     },
     offices: offOut,
