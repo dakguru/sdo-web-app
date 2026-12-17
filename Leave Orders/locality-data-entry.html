@@ -245,6 +245,10 @@ const CAT = { HO:['Head Post Office','H.O','c-navy'], SO:['Sub Post Office','S.O
 const OPEN = ['Submitted','Under Review','Clarification Required'];
 let D = null;
 const OFF = new Map();            // id -> office
+// Offices left out of data collection (user decision 2026-12-17): non-delivery S.Os whose areas
+// are delivered by another office.
+const HIDE = new Set(['PO29402205000' /* Kulittalai Bazaar S.O */, 'PO29402104000' /* Gandhigramam S.O */]);
+const listed = () => D.offices.filter(o => !HIDE.has(o.id));
 const AREAS = new Map();          // office id -> Map(loc_key -> {n, b, kind})
 const PEND = new Map();           // office id -> [request row]  (open add requests from everyone)
 let cloud = true;
@@ -331,7 +335,7 @@ $('back').onclick = () => { const p = parts(); if (p[0] === 'o'){ const o = OFF.
 function render(){
   if (!D) return;
   const p = parts();
-  if (p[0] === 'o' && OFF.has(p[1])) return renderOffice(OFF.get(p[1]));
+  if (p[0] === 'o' && OFF.has(p[1]) && !HIDE.has(p[1])) return renderOffice(OFF.get(p[1]));
   if (p[0] === 'sd' && p[1] && p[2] && CAT[p[2]]) return renderOffices(p[1], p[2]);
   if (p[0] === 'sd' && p[1]) return renderCats(p[1]);
   renderSubDivs();
@@ -339,15 +343,15 @@ function render(){
 
 function renderSubDivs(){
   header('Area Data Collection', 'Karur Postal Division · PIN Directory', 0);
-  const last = LS.get('locdata_last', null), lo = last && OFF.get(last);
-  const sds = SD_ORDER.filter(s => D.offices.some(o => o.sd === s));
-  const totalO = D.offices.length, emptyO = D.offices.filter(o => !areaCount(o.id)).length;
+  const last = LS.get('locdata_last', null), lo = last && !HIDE.has(last) && OFF.get(last);
+  const sds = SD_ORDER.filter(s => listed().some(o => o.sd === s));
+  const totalO = listed().length, emptyO = listed().filter(o => !areaCount(o.id)).length;
   $('main').innerHTML =
     '<h1>Help us map every area</h1><p class="lead">Add the streets, villages, areas and addressees your office delivers to. Each entry is checked by the office before it appears in the PIN Code Directory.</p>' +
     (lo ? '<a class="tile" href="#/o/' + encodeURIComponent(lo.id) + '" style="margin-bottom:6px;border-color:#c7d2fe;background:#f8faff"><span class="ic c-ok">' + ico('clock') + '</span><span class="tx"><b>Continue: ' + esc(lo.n) + '</b><small>PIN ' + fmtPin(lo.p) + ' · ' + plural(areaCount(lo.id), 'area', 'areas') + ' listed</small></span>' + ico('chev', 'chev') + '</a>' : '') +
     '<div class="sec">Step 1 · Select your Sub Division</div><div class="tiles two">' +
     sds.map(s => {
-      const os = D.offices.filter(o => o.sd === s), z = os.filter(o => !areaCount(o.id)).length;
+      const os = listed().filter(o => o.sd === s), z = os.filter(o => !areaCount(o.id)).length;
       return '<a class="tile" href="#/sd/' + encodeURIComponent(s) + '"><span class="ic c-navy">' + esc(s.slice(0, 2).toUpperCase()) + '</span><span class="tx"><b>' + esc(s) + '</b><small>' + plural(os.length, 'office', 'offices') + (z ? ' · <span style="color:var(--bad);font-weight:700">' + z + ' with no areas</span>' : '') + '</small></span>' + ico('chev', 'chev') + '</a>';
     }).join('') + '</div>' +
     '<div class="foot">' + (totalO - emptyO) + ' of ' + totalO + ' offices have at least one area listed</div>';
@@ -355,7 +359,7 @@ function renderSubDivs(){
 
 function renderCats(sd){
   header(sd + ' Sub Division', 'Step 2 · Category of the office', 1);
-  const os = D.offices.filter(o => o.sd === sd);
+  const os = listed().filter(o => o.sd === sd);
   $('main').innerHTML = '<h1>Category of the office</h1><p class="lead">Choose the type of your Post Office in ' + esc(sd) + ' Sub Division.</p><div class="tiles">' +
     ['HO','SO','BO'].map(t => {
       const n = os.filter(o => o.t === t).length;
@@ -365,7 +369,7 @@ function renderCats(sd){
 
 function renderOffices(sd, t){
   header(sd + ' · ' + t, 'Step 3 · Select the office', 2);
-  const os = D.offices.filter(o => o.sd === sd && o.t === t).sort((a, b) => a.n.localeCompare(b.n));
+  const os = listed().filter(o => o.sd === sd && o.t === t).sort((a, b) => a.n.localeCompare(b.n));
   $('main').innerHTML = '<h1>Select your office</h1><p class="lead">' + plural(os.length, CAT[t][0], CAT[t][0].replace('Office', 'Offices')) + ' in ' + esc(sd) + ' Sub Division.</p>' +
     (os.length > 6 ? '<div class="search">' + ico('search') + '<input class="inp" id="of" type="search" placeholder="Type office name or PIN" autocomplete="off" /></div>' : '') +
     '<div class="legend"><span><i style="background:var(--bad)"></i>No areas yet</span><span><i style="background:var(--warn)"></i>Under 5 areas</span></div>' +
@@ -525,7 +529,7 @@ function renderOffice(o){
     const f = clean($('exF').value), fk = key(f);
     const rows = [];
     for (const r of pd) if (!my.some(x => x.id === r.id)) rows.push({ n:r.locality, b:r.beat, tag:'<span class="b warn">Awaiting</span>' });
-    for (const a of ar) rows.push({ n:a.n, b:a.b, tag:a.kind === 'firm' ? '<span class="b off">Addressee</span>' : '' });
+    for (const a of ar) if (a.kind !== 'office') rows.push({ n:a.n, b:a.b, tag:a.kind === 'firm' ? '<span class="b off">Addressee</span>' : '' });
     const vis = fk ? rows.filter(r => key(r.n).includes(fk) || phon(r.n).includes(phon(f))) : rows;
     $('exN').textContent = rows.length;
     $('exList').innerHTML = vis.length
