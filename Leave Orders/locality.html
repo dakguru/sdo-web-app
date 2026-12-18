@@ -1752,7 +1752,7 @@ async function renderAdmin(){
   drawAdmTab();
 }
 async function loadReqs(){
-  try{ REQS = await SB.select('app_locality_requests', 'select=*&order=created_at_ms.desc&limit=1000'); }catch(e){ REQS = null; REQS_ERR = friendly(e); }
+  try{ REQS = await selectAll('app_locality_requests', 'select=*&order=created_at_ms.desc,id'); }catch(e){ REQS = null; REQS_ERR = friendly(e); }
   const open = (REQS||[]).filter(r => !['Implemented','Rejected','Approved'].includes(r.status)).length;
   const n = $('admN'); if (n){ n.textContent = open; n.style.display = open ? '' : 'none'; }
   ['adminDot','navDot'].forEach(id => { const d = $(id); if (d){ d.textContent = open; d.style.display = open ? '' : 'none'; } });
@@ -1952,12 +1952,7 @@ let RPT = { type:'notstarted', sd:'all', t:'all', from:'', to:'', n:3 }, RPT_REQ
 
 async function rptLoadReqs(force){
   if (RPT_REQS && !force && Date.now() - RPT_AT < 120000) return RPT_REQS;
-  const out = [];
-  for (let off = 0; ; off += 1000){
-    const rows = await SB.select('app_locality_requests', 'select=id,kind,locality,new_name,beat,current_office_id,proposed_office_id,status,submitted_by,submitter_office,details,review_note,reviewed_by,reviewed_at_ms,created_at_ms&order=created_at_ms.asc&limit=1000&offset=' + off);
-    out.push(...rows);
-    if (rows.length < 1000) break;
-  }
+  const out = await selectAll('app_locality_requests', 'select=id,kind,locality,new_name,beat,current_office_id,proposed_office_id,status,submitted_by,submitter_office,details,review_note,reviewed_by,reviewed_at_ms,created_at_ms&order=created_at_ms.asc,id');
   RPT_REQS = out; RPT_AT = Date.now();
   return out;
 }
