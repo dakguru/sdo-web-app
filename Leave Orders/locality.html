@@ -325,6 +325,24 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .tbl tr:hover td{background:#fafbfd}
 .tbl-wrap{overflow:auto;max-height:560px;border-radius:16px;border:1px solid var(--line);background:#fff}
 .num{font-variant-numeric:tabular-nums;text-align:right}
+/* report generator */
+.rpt{padding:18px;margin-bottom:18px}
+.rpt-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.rpt-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(160deg,var(--navy-3),var(--navy))}
+.rpt-h b{display:block;font:800 17px/1.25 var(--font-h);color:var(--ink)} .rpt-h span{font:500 13px/1.4 var(--font);color:var(--muted)}
+.rpt-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:14px}
+.rpt-types button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.rpt-types button b{display:block;font:800 13.5px/1.3 var(--font);color:var(--ink);margin-bottom:3px} .rpt-types button span{font:500 12px/1.35 var(--font);color:var(--muted)}
+.rpt-types button:hover{border-color:#cfd4dc} .rpt-types button.on{border-color:var(--red);background:var(--red-50)} .rpt-types button.on b{color:var(--red-d)}
+.rpt-f{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px} .rpt-f label{flex:1 1 150px;font:700 12px/1 var(--font);color:var(--muted);display:flex;flex-direction:column;gap:6px} .rpt-f .inp{padding:10px 12px;font-size:14px}
+.rpt-a{padding:0;flex-wrap:wrap} .rpt-a .btn[disabled]{opacity:.45;pointer-events:none}
+.rpt-out{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.rpt-t b{display:block;font:800 16px/1.3 var(--font-h);color:var(--ink)} .rpt-t span{font:500 12.5px/1.4 var(--font);color:var(--muted)}
+.rpt-sum{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px} .rpt-sum div{flex:1 1 120px;background:#f8f9fb;border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.rpt-sum b{display:block;font:800 20px/1.1 var(--font-h);color:var(--navy);font-variant-numeric:tabular-nums} .rpt-sum span{font:600 11.5px/1.3 var(--font);color:var(--muted)}
+.rpt-sum div:first-child{background:var(--red-50);border-color:#f9cdd4} .rpt-sum div:first-child b{color:var(--red)}
+.tbl tr.rpt-tot td{font-weight:800;background:#f8f9fb}
+.rpt-out .tbl td{white-space:nowrap} .rpt-out .tbl td:nth-child(3),.rpt-out .tbl td:nth-child(6){white-space:normal;min-width:130px}
 
 /* bottom nav */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
@@ -1901,7 +1919,7 @@ function drawReports(el){
   const sds = ['Karur','Aravakurichi','Kulittalai','Manaparai'];
   const row = sd => { const offs = [...OFF.values()].filter(o => o.sd === sd); const maps = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).length, 0); const ver = offs.reduce((a,o) => a + (OLOC.get(o.id)||[]).filter(x => x.m.v).length, 0); const cov = offs.filter(o => (OLOC.get(o.id)||[]).length).length;
     return `<tr><td><b>${sd}</b></td><td class="num">${offs.filter(o=>o.t==='HO').length}</td><td class="num">${offs.filter(o=>o.t==='SO').length}</td><td class="num">${offs.filter(o=>o.t==='BO').length}</td><td class="num">${new Set(offs.map(o=>o.p)).size}</td><td class="num">${maps}</td><td class="num">${ver}</td><td class="num">${offs.length?Math.round(cov/offs.length*100):0}%</td></tr>`; };
-  el.innerHTML = `<div class="grid g2">
+  el.innerHTML = `<div id="rptGen"></div><div class="grid g2">
     <div class="card pad"><b style="font:800 16px/1.3 var(--font-h)">Full directory</b><p class="muted" style="font-size:13px;margin:6px 0 14px">Localities, Post Offices and PIN Codes with source and verification status.</p><div class="actions" style="padding:0"><button class="btn pri" id="xAll">${ico('down')}Excel</button><button class="btn" id="cAll">${ico('down')}CSV</button></div></div>
     <div class="card pad"><b style="font:800 16px/1.3 var(--font-h)">Office-wise locality list</b><p class="muted" style="font-size:13px;margin:6px 0 10px">Printable jurisdiction list for an office.</p><select class="inp" id="rOff" style="margin-bottom:10px">${[...OFF.values()].filter(o => (OLOC.get(o.id)||[]).length).sort((a,b) => a.n.localeCompare(b.n)).map(o => `<option value="${esc(o.id)}">${esc(o.n)} · ${o.p}</option>`).join('')}</select><div class="actions" style="padding:0"><button class="btn pri" id="rPdf">${ico('down')}PDF</button><button class="btn" id="rXls">${ico('down')}Excel</button></div></div></div>
     <div class="section"><div class="sec-h"><h2>Sub division coverage</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sub Division</th><th class="num">HO</th><th class="num">SO</th><th class="num">BO</th><th class="num">PINs</th><th class="num">Localities</th><th class="num">Verified</th><th class="num">Offices covered</th></tr></thead><tbody>${sds.map(row).join('')}</tbody></table></div></div>`;
@@ -1909,6 +1927,234 @@ function drawReports(el){
   $('cAll').onclick = () => downloadCsv('Karur_Division_Locality_Directory.csv', directoryRows());
   $('rPdf').onclick = () => { const o = OFF.get($('rOff').value); exportOfficePdf(o, OLOC.get(o.id)||[]); };
   $('rXls').onclick = () => { const o = OFF.get($('rOff').value); exportOfficeXlsx(o, OLOC.get(o.id)||[]); };
+  drawRptGen($('rptGen'));
+}
+/* ---------- report generator (Administration › Reports & exports) ----------
+   Any registered user can build these whenever needed: pick a report, narrow it by sub division,
+   office type and dates, preview it, then download Excel, CSV or PDF. Area counts follow the staff
+   data collection page (/locality/data): the office's own village name is not counted, and the
+   three non-delivery S.Os left out of data collection are left out here too. */
+const RPT_HIDE = new Set(['PO29402205000' /* Kulittalai Bazaar S.O */, 'PO29402104000' /* Gandhigramam S.O */, 'PO29402108000' /* Karur West S.O */]);
+const RPT_SD = ['Karur','Kulittalai','Aravakurichi','Manaparai'];
+const RPT_OPEN = ['Submitted','Under Review','Clarification Required'];
+const RPT_KIND = { new:'Add area', firm:'Add addressee / firm', missing:'Missing area', modify:'Rename / change beat', delete:'Remove area' };
+const RPT_TYPES = [
+  { id:'notstarted', t:'Offices yet to start', d:'No areas listed and nothing submitted so far. Follow up with these first.' },
+  { id:'noareas', t:'Offices with no areas listed', d:'Every office with no published area, with what it has sent and what awaits approval.' },
+  { id:'summary', t:'Sub division progress summary', d:'Coverage, offices yet to start, entries received and approvals, per sub division.', dates:true },
+  { id:'register', t:'Office-wise status register', d:'Every office: areas listed, entries sent, awaiting approval, approved, last entry.', dates:true },
+  { id:'nodrive', t:'Offices that sent nothing in the period', d:'Offices with no entry through the data collection page between the dates chosen.', dates:true },
+  { id:'few', t:'Offices with few areas', d:'Offices listing only a handful of areas, to check whether their lists are complete.', n:true },
+  { id:'pending', t:'Requests awaiting approval', d:'Every open request, oldest first, with its age in days. For approvers.', dates:true },
+  { id:'activity', t:'Submission activity', d:'Entries received per office between the dates chosen, with their outcome.', dates:true },
+];
+let RPT = { type:'notstarted', sd:'all', t:'all', from:'', to:'', n:3 }, RPT_REQS = null, RPT_AT = 0, RPT_LAST = null;
+
+async function rptLoadReqs(force){
+  if (RPT_REQS && !force && Date.now() - RPT_AT < 120000) return RPT_REQS;
+  const out = [];
+  for (let off = 0; ; off += 1000){
+    const rows = await SB.select('app_locality_requests', 'select=id,kind,locality,new_name,beat,current_office_id,proposed_office_id,status,submitted_by,submitter_office,details,review_note,reviewed_by,reviewed_at_ms,created_at_ms&order=created_at_ms.asc&limit=1000&offset=' + off);
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  RPT_REQS = out; RPT_AT = Date.now();
+  return out;
+}
+const rptAreas = o => (OLOC.get(o.id) || []).filter(x => x.m.k !== 'office').length;
+const rptOff = r => r.proposed_office_id || r.current_office_id || '';
+const rptDay = s => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const rptAge = ms => Math.max(0, Math.floor((Date.now() - ms) / 864e5));
+const rptParent = o => { const p = o.pa && OFF.get(o.pa); return p ? p.n : ''; };
+function rptOffices(){
+  const ord = { HO:0, SO:1, BO:2 };
+  return [...OFF.values()].filter(o => !RPT_HIDE.has(o.id) && (RPT.sd === 'all' || o.sd === RPT.sd) && (RPT.t === 'all' || o.t === RPT.t))
+    .sort((a, b) => RPT_SD.indexOf(a.sd) - RPT_SD.indexOf(b.sd) || ord[a.t] - ord[b.t] || rptParent(a).localeCompare(rptParent(b)) || a.n.localeCompare(b.n));
+}
+function rptStats(reqs){
+  const from = rptDay(RPT.from), to = rptDay(RPT.to);
+  const inP = r => (!from || r.created_at_ms >= from) && (!to || r.created_at_ms < to + 864e5);
+  const S = new Map(), get = id => { if (!S.has(id)) S.set(id, { all:0, dcAll:0, sent:0, open:0, done:0, rej:0, first:0, last:0 }); return S.get(id); };
+  for (const r of reqs){
+    const id = rptOff(r); if (!id) continue;
+    const s = get(id), dc = isDC(r);
+    s.all++; if (dc) s.dcAll++;
+    if (RPT_OPEN.includes(r.status)) s.open++;
+    if (!inP(r)) continue;
+    s.sent++;
+    if (['Approved','Implemented'].includes(r.status)) s.done++;
+    if (r.status === 'Rejected') s.rej++;
+    if (dc){ s.first = s.first ? Math.min(s.first, r.created_at_ms) : r.created_at_ms; s.last = Math.max(s.last, r.created_at_ms); }
+  }
+  return { S:id => S.get(id) || { all:0, dcAll:0, sent:0, open:0, done:0, rej:0, first:0, last:0 }, inP };
+}
+function rptScope(){
+  const p = [RPT.sd === 'all' ? 'All sub divisions' : RPT.sd + ' Sub Division', RPT.t === 'all' ? 'all office types' : typeLabel[RPT.t] + 's'];
+  const T = RPT_TYPES.find(x => x.id === RPT.type);
+  if (T.dates) p.push(RPT.from || RPT.to ? (RPT.from ? fmtDate(rptDay(RPT.from)) : 'start') + ' to ' + (RPT.to ? fmtDate(rptDay(RPT.to)) : 'today') : 'all dates');
+  if (T.n) p.push(RPT.n + ' areas or fewer');
+  return p.join(' · ');
+}
+function rptBuild(reqs){
+  const offs = rptOffices(), { S, inP } = rptStats(reqs), T = RPT_TYPES.find(x => x.id === RPT.type);
+  const base = o => [o.sd, o.n, o.t, fmtPin(o.p), rptParent(o)];
+  const baseH = ['Sub Division','Post Office','Type','PIN','Account Office'];
+  const bySd = list => RPT_SD.filter(sd => list.some(o => o.sd === sd)).map(sd => [sd, list.filter(o => o.sd === sd).length]);
+  const out = { title:T.t, scope:rptScope(), head:[], rows:[], summary:[], num:[], tone:null };
+  if (RPT.type === 'notstarted' || RPT.type === 'noareas'){
+    let list = offs.filter(o => !rptAreas(o));
+    if (RPT.type === 'notstarted') list = list.filter(o => !S(o.id).all);
+    out.head = ['Sl.', ...baseH, 'Phone'];
+    if (RPT.type === 'noareas') out.head.push('Entries sent', 'Awaiting approval', 'Status');
+    out.rows = list.map((o, i) => {
+      const r = [i + 1, ...base(o), o.ph || ''];
+      if (RPT.type === 'noareas'){ const s = S(o.id); r.push(s.all, s.open, !s.all ? 'Not started' : s.open ? 'Awaiting approval' : 'Sent, none approved'); }
+      return r;
+    });
+    out.num = RPT.type === 'noareas' ? [0, 7, 8] : [0];
+    out.tone = RPT.type === 'noareas' ? (r => r[9] === 'Not started' ? 'bad' : r[9] === 'Awaiting approval' ? 'warn' : 'off') : null;
+    out.summary = [[RPT.type === 'notstarted' ? 'Offices yet to start' : 'Offices with no areas', list.length], ['Offices in scope', offs.length], ...bySd(list)];
+  }
+  else if (RPT.type === 'summary'){
+    out.head = ['Sub Division','Offices','With areas','No areas','Coverage','Yet to start','Offices that sent entries','Entries received','Awaiting approval','Approved'];
+    const tot = [0,0,0,0,0,0,0,0,0];
+    out.rows = RPT_SD.filter(sd => offs.some(o => o.sd === sd)).map(sd => {
+      const os = offs.filter(o => o.sd === sd), w = os.filter(o => rptAreas(o)).length, z = os.length - w;
+      const ns = os.filter(o => !rptAreas(o) && !S(o.id).all).length, act = os.filter(o => S(o.id).sent).length;
+      const sent = os.reduce((a, o) => a + S(o.id).sent, 0), open = os.reduce((a, o) => a + S(o.id).open, 0), done = os.reduce((a, o) => a + S(o.id).done, 0);
+      [os.length, w, z, 0, ns, act, sent, open, done].forEach((v, i) => tot[i] += v);
+      return [sd, os.length, w, z, (os.length ? Math.round(w / os.length * 100) : 0) + '%', ns, act, sent, open, done];
+    });
+    out.rows.push(['Total', tot[0], tot[1], tot[2], (tot[0] ? Math.round(tot[1] / tot[0] * 100) : 0) + '%', tot[4], tot[5], tot[6], tot[7], tot[8]]);
+    out.num = [1,2,3,4,5,6,7,8,9]; out.totalRow = true;
+    out.summary = [['Offices', tot[0]], ['With areas', tot[1]], ['Yet to start', tot[4]], ['Awaiting approval', tot[7]]];
+  }
+  else if (RPT.type === 'register'){
+    out.head = ['Sl.', ...baseH, 'Areas listed', 'Entries sent', 'Awaiting approval', 'Approved', 'Rejected', 'Last entry', 'Status'];
+    out.rows = offs.map((o, i) => { const s = S(o.id), a = rptAreas(o);
+      return [i + 1, ...base(o), a, s.sent, s.open, s.done, s.rej, s.last ? fmtDate(s.last) : '', !a && !s.all ? 'Not started' : !a ? 'Awaiting approval' : s.open ? 'Listed · more awaiting approval' : 'Listed']; });
+    out.num = [0, 6, 7, 8, 9, 10];
+    out.tone = r => r[12] === 'Not started' ? 'bad' : r[12] === 'Awaiting approval' ? 'warn' : 'ok';
+    out.summary = [['Offices', offs.length], ['Areas listed', offs.reduce((a, o) => a + rptAreas(o), 0)], ['Entries sent', offs.reduce((a, o) => a + S(o.id).sent, 0)], ['Not started', out.rows.filter(r => r[12] === 'Not started').length]];
+  }
+  else if (RPT.type === 'nodrive'){
+    const sentIn = new Set(reqs.filter(r => isDC(r) && inP(r)).map(rptOff));
+    const list = offs.filter(o => !sentIn.has(o.id));
+    out.head = ['Sl.', ...baseH, 'Phone', 'Areas listed', 'Ever sent'];
+    out.rows = list.map((o, i) => [i + 1, ...base(o), o.ph || '', rptAreas(o), S(o.id).dcAll ? 'Yes, before this period' : 'Never']);
+    out.num = [0, 7];
+    out.tone = r => r[8] === 'Never' ? 'bad' : 'off';
+    out.summary = [['Offices that sent nothing', list.length], ['Offices in scope', offs.length], ...bySd(list)];
+  }
+  else if (RPT.type === 'few'){
+    const n = Math.max(1, +RPT.n || 3), list = offs.filter(o => { const a = rptAreas(o); return a > 0 && a <= n; }).sort((a, b) => rptAreas(a) - rptAreas(b));
+    out.head = ['Sl.', ...baseH, 'Phone', 'Areas listed', 'Awaiting approval'];
+    out.rows = list.map((o, i) => [i + 1, ...base(o), o.ph || '', rptAreas(o), S(o.id).open]);
+    out.num = [0, 7, 8];
+    out.summary = [['Offices with 1–' + n + ' areas', list.length], ['Offices in scope', offs.length], ...bySd(list)];
+  }
+  else if (RPT.type === 'pending' || RPT.type === 'activity'){
+    const ids = new Set(offs.map(o => o.id));
+    const list = reqs.filter(r => ids.has(rptOff(r)) && inP(r));
+    if (RPT.type === 'pending'){
+      const open = list.filter(r => RPT_OPEN.includes(r.status));
+      out.head = ['Sl.', 'Received', 'Age (days)', 'Sub Division', 'Post Office', 'Type', 'Request', 'Area / Addressee', 'New name / Beat', 'Sent by', 'Status', 'Ref'];
+      out.rows = open.map((r, i) => { const o = OFF.get(rptOff(r));
+        return [i + 1, fmtDate(r.created_at_ms), rptAge(r.created_at_ms), o.sd, o.n, o.t, RPT_KIND[r.kind] || r.kind, r.locality || '', [r.new_name, r.beat].filter(Boolean).join(' · '), r.submitter_office || r.submitted_by || '', r.status, r.id]; });
+      out.num = [0, 2];
+      out.tone = r => r[2] >= 7 ? 'bad' : r[2] >= 3 ? 'warn' : 'off';
+      const old = open.filter(r => rptAge(r.created_at_ms) >= 7).length;
+      out.summary = [['Awaiting approval', open.length], ['Offices', new Set(open.map(rptOff)).size], ['7 days or older', old], ...Object.entries(open.reduce((a, r) => (a[RPT_KIND[r.kind] || r.kind] = (a[RPT_KIND[r.kind] || r.kind] || 0) + 1, a), {}))];
+    } else {
+      const by = new Map(); list.forEach(r => { const k = rptOff(r); if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+      const rowsO = offs.filter(o => by.has(o.id));
+      out.head = ['Sl.', ...baseH, 'Entries', 'Areas', 'Addressees', 'Edits / removals', 'Awaiting approval', 'Approved', 'Rejected', 'First entry', 'Last entry'];
+      out.rows = rowsO.map((o, i) => { const rs = by.get(o.id);
+        const c = f => rs.filter(f).length, t = rs.map(r => r.created_at_ms);
+        return [i + 1, ...base(o), rs.length, c(r => ['new','missing'].includes(r.kind)), c(r => r.kind === 'firm'), c(r => ['modify','delete'].includes(r.kind)), c(r => RPT_OPEN.includes(r.status)), c(r => ['Approved','Implemented'].includes(r.status)), c(r => r.status === 'Rejected'), fmtDate(Math.min(...t)), fmtDate(Math.max(...t))]; });
+      out.num = [0, 6, 7, 8, 9, 10, 11, 12];
+      const days = new Set(list.map(r => new Date(r.created_at_ms).toDateString())).size;
+      out.summary = [['Entries received', list.length], ['Offices that sent', rowsO.length], ['Days with entries', days], ['Awaiting approval', list.filter(r => RPT_OPEN.includes(r.status)).length]];
+    }
+  }
+  return out;
+}
+
+function drawRptGen(box){
+  const T = RPT_TYPES.find(x => x.id === RPT.type);
+  box.innerHTML = `<div class="card rpt">
+    <div class="rpt-h"><span class="rpt-ic">${ico('log')}</span><div><b>Report generator</b><span>Build a report whenever you need it. It uses the live directory and every request received so far.</span></div></div>
+    <div class="rpt-types">${RPT_TYPES.map(x => `<button data-rt="${x.id}" class="${x.id === RPT.type ? 'on' : ''}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></button>`).join('')}</div>
+    <div class="rpt-f">
+      <label>Sub division<select class="inp" id="rSd"><option value="all">All</option>${RPT_SD.map(s => `<option ${RPT.sd === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label>Office type<select class="inp" id="rT"><option value="all">All</option>${['HO','SO','BO'].map(t => `<option value="${t}" ${RPT.t === t ? 'selected' : ''}>${typeLabel[t]}</option>`).join('')}</select></label>
+      ${T.dates ? `<label>From<input class="inp" type="date" id="rFrom" value="${esc(RPT.from)}" /></label><label>To<input class="inp" type="date" id="rTo" value="${esc(RPT.to)}" /></label>` : ''}
+      ${T.n ? `<label>Areas or fewer<input class="inp" type="number" min="1" max="50" id="rN" value="${RPT.n}" /></label>` : ''}
+    </div>
+    <div class="actions rpt-a"><button class="btn pri" id="rGo">${ico('log')}Generate report</button><button class="btn" id="rXlsx" disabled>${ico('down')}Excel</button><button class="btn" id="rCsv" disabled>${ico('down')}CSV</button><button class="btn" id="rPdf2" disabled>${ico('down')}PDF</button><button class="btn" id="rFresh" title="Fetch the latest requests">${ico('clock')}Refresh data</button></div>
+    <div id="rOut"></div></div>`;
+  box.querySelector('.rpt-types').onclick = e => { const b = e.target.closest('[data-rt]'); if (b){ RPT.type = b.dataset.rt; RPT_LAST = null; drawRptGen(box); } };
+  const bind = (id, k) => { const i = $(id); if (i) i.onchange = () => { RPT[k] = i.value; RPT_LAST = null; ['rXlsx','rCsv','rPdf2'].forEach(x => $(x).disabled = true); }; };
+  bind('rSd', 'sd'); bind('rT', 't'); bind('rFrom', 'from'); bind('rTo', 'to'); bind('rN', 'n');
+  const go = async force => {
+    $('rOut').innerHTML = `<div class="skel" style="margin-top:14px"></div>`;
+    try{ RPT_LAST = rptBuild(await rptLoadReqs(force)); drawRptOut(); }
+    catch(e){ $('rOut').innerHTML = `<div class="alert warn" style="margin-top:14px">${ico('alert')}<div>${esc(friendly(e))}</div></div>`; }
+  };
+  $('rGo').onclick = () => go(false);
+  $('rFresh').onclick = () => go(true);
+  $('rXlsx').onclick = () => RPT_LAST && rptXlsx(RPT_LAST);
+  $('rCsv').onclick = () => RPT_LAST && downloadCsv(rptFile(RPT_LAST) + '.csv', [[RPT_LAST.title], [RPT_LAST.scope + ' · generated ' + fmtDT(Date.now())], [], RPT_LAST.head, ...RPT_LAST.rows]);
+  $('rPdf2').onclick = () => RPT_LAST && rptPdf(RPT_LAST);
+  if (RPT_LAST) drawRptOut();
+}
+function drawRptOut(){
+  const R = RPT_LAST, el = $('rOut'); if (!el) return;
+  ['rXlsx','rCsv','rPdf2'].forEach(x => $(x).disabled = !R.rows.length);
+  const show = R.rows.slice(0, 400);
+  const toneCol = R.head.length - 1;
+  el.innerHTML = `<div class="rpt-out">
+    <div class="rpt-t"><b>${esc(R.title)}</b><span>${esc(R.scope)} · as on ${fmtDT(Date.now())}</span></div>
+    <div class="rpt-sum">${R.summary.map(([k, v]) => `<div><b>${typeof v === 'number' ? v.toLocaleString('en-IN') : esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>
+    ${R.rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${R.head.map((h, i) => `<th class="${R.num.includes(i) ? 'num' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${show.map((r, ri) => `<tr${R.totalRow && ri === R.rows.length - 1 ? ' class="rpt-tot"' : ''}>${r.map((v, i) => `<td class="${R.num.includes(i) ? 'num' : ''}">${R.tone && i === toneCol && v !== '' ? `<span class="b ${R.tone(r)}">${esc(v)}</span>` : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${R.rows.length > show.length ? `<p class="muted" style="font-size:13px;margin:10px 2px 0">Showing the first ${show.length} of ${R.rows.length} rows. The downloads have all of them.</p>` : ''}`
+    : `<div class="empty" style="padding:26px 10px"><div class="em-ic">${ico('check')}</div><b>Nothing to report</b><div>No offices or requests match these choices.</div></div>`}
+  </div>`;
+}
+const rptFile = R => (R.title + ' ' + (RPT.sd === 'all' ? 'Karur Division' : RPT.sd) + ' ' + new Date().toISOString().slice(0, 10)).replace(/[^A-Za-z0-9]+/g, '_');
+async function rptXlsx(R){
+  try{
+    const wb = await xlsxBook(), ws = wb.addWorksheet('Report');
+    ws.addRow(R.head); R.rows.forEach(r => ws.addRow(r));
+    styleSheet(ws, R.title + ' — ' + R.scope, R.head.map(h => /Office|Area|Addressee|Account|Status|Sent by|Request|New name/.test(h) ? 26 : h === 'Sl.' ? 6 : 14));
+    if (R.totalRow) ws.lastRow.font = { bold:true };
+    const sum = wb.addWorksheet('Summary');
+    sum.addRow(['Item', 'Count']); R.summary.forEach(s => sum.addRow(s));
+    styleSheet(sum, R.title + ' — summary', [34, 14]);
+    await saveBook(wb, rptFile(R) + '.xlsx');
+  }catch(e){ toast(friendly(e), 'err'); }
+}
+async function rptPdf(R){
+  try{
+    await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+    const doc = new jspdf.jsPDF({ unit:'pt', format:'a4', orientation: R.head.length > 7 ? 'landscape' : 'portrait' });
+    const W = doc.internal.pageSize.getWidth();
+    doc.setFillColor(15,31,61); doc.rect(0, 0, W, 74, 'F'); doc.setFillColor(200,16,46); doc.rect(0, 74, W * .62, 3, 'F'); doc.setFillColor(201,162,39); doc.rect(W * .62, 74, W * .38, 3, 'F');
+    doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('DEPARTMENT OF POSTS · KARUR POSTAL DIVISION · KARUR PIN CODE DIRECTORY', 40, 28);
+    doc.setFontSize(17); doc.text(R.title, 40, 50);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(R.scope + ' · as on ' + fmtDT(Date.now()), 40, 64);
+    doc.setTextColor(16,24,40); doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+    doc.text(R.summary.map(([k, v]) => k + ': ' + v).join('     '), 40, 98, { maxWidth: W - 80 });
+    const numStyle = {}; R.num.forEach(i => numStyle[i] = { halign:'right' });
+    doc.autoTable({ startY: 112, head: [R.head], body: R.rows.map(r => r.map(v => String(v))),
+      styles:{ fontSize:8, cellPadding:3.5, lineColor:[230,232,238], lineWidth:.5, overflow:'linebreak' }, headStyles:{ fillColor:[15,31,61], textColor:255, fontStyle:'bold' }, alternateRowStyles:{ fillColor:[248,249,251] },
+      columnStyles: numStyle, margin:{ left:30, right:30 },
+      didParseCell: d => { if (R.totalRow && d.section === 'body' && d.row.index === R.rows.length - 1) d.cell.styles.fontStyle = 'bold'; },
+      didDrawPage: () => { const H = doc.internal.pageSize.getHeight(); doc.setFontSize(7.5); doc.setTextColor(120); doc.setFont('helvetica', 'normal'); doc.text(`Karur PIN Code Directory · ${R.title} · generated ${fmtDT(Date.now())} · Page ${doc.internal.getNumberOfPages()}`, 30, H - 18); doc.text('Developed by Arun Selvaraj, Instructor, WTC Karur', W - 30, H - 18, { align:'right' }); } });
+    doc.save(rptFile(R) + '.pdf');
+    toast('Downloaded ' + rptFile(R) + '.pdf', 'ok');
+  }catch(e){ toast(friendly(e), 'err'); }
 }
 async function drawAudit(el){
   el.innerHTML = `<div class="skel"></div>`;
