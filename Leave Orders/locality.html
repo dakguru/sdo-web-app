@@ -854,13 +854,15 @@ function indexData(){
     if (r.category) l.cat = r.category;
     if (r.remarks && r.action !== 'retire') l.rem = r.remarks;
     if (r.action === 'add' && r.office_id && OFF.has(r.office_id)){
+      // an edit (retire + add from one request) may change only capitals / spacing, which keeps the same key
+      if (r.request_id && l.m.some(x => x.o === r.office_id && x.ret && x.ret.rq === r.request_id)) l.n = r.locality;
       let m = l.m.find(x => x.o === r.office_id && !x.ret);
       if (!m){ m = { o:r.office_id, k: r.category === FIRM ? 'firm' : 'added', s:'APP', r:'Request '+(r.request_id||'') }; if (r.beat) m.b = r.beat; l.m.push(m); }
       m.v = { by:r.verified_by, at:r.verified_at_ms };
     } else if (r.action === 'verify' && r.office_id){
       l.m.filter(x => x.o === r.office_id).forEach(m => m.v = { by:r.verified_by, at:r.verified_at_ms });
     } else if (r.action === 'retire' && r.office_id){
-      l.m.filter(x => x.o === r.office_id).forEach(m => { m.ret = { by:r.verified_by, at:r.verified_at_ms, why:r.remarks }; delete m.v; });
+      l.m.filter(x => x.o === r.office_id).forEach(m => { if (!m.ret) m.ret = { by:r.verified_by, at:r.verified_at_ms, why:r.remarks, rq:r.request_id }; delete m.v; });
     }
   }
   LOCS = [...map.values()].filter(l => l.m.some(m => !m.ret));
@@ -1596,12 +1598,14 @@ async function sendBasket(o, items, btn){
 
 /* ---------- updates ---------- */
 const KIND_T = { correction:'Move to another office', new:'New area', missing:'Missing area', alias:'Alternative name', firm:'New addressee / firm', modify:'Rename area', delete:'Remove area' };
+const nameChanged = r => r.kind === 'modify' && !!r.new_name && r.new_name !== r.locality;
+const kindText = r => r.kind === 'modify' && (!nameChanged(r) || (r.proposed_office_id && r.proposed_office_id !== r.current_office_id)) ? 'Edit area' : (KIND_T[r.kind] || r.kind);
 const ST_CLS = { 'Submitted':'off', 'Under Review':'so', 'Clarification Required':'warn', 'Approved':'ok', 'Rejected':'bad', 'Implemented':'ok' };
 function reqItem(r, admin){
   const cur = r.current_office_id && OFF.get(r.current_office_id), nw = r.proposed_office_id && OFF.get(r.proposed_office_id);
-  const kindT = KIND_T[r.kind] || r.kind;
+  const kindT = kindText(r);
   const sel = admin && ['Submitted','Under Review','Clarification Required'].includes(r.status) && canApprove(r);
-  return `<div class="req" role="button" tabindex="0" data-req="${esc(r.id)}">${sel?`<input type="checkbox" class="check" data-pick-req="${esc(r.id)}" aria-label="Select" style="margin-top:10px" />`:''}<span class="ric qi ${r.kind==='delete'||r.status==='Rejected'?'o':r.status==='Implemented'||r.status==='Approved'?'g':'n'}">${ico({correction:'flag',delete:'x',modify:'log',firm:'office'}[r.kind]||'plus')}</span><span style="flex:1;min-width:0"><span class="rt" style="font:800 15px/1.3 var(--font-h);display:flex;gap:7px;flex-wrap:wrap;align-items:center">${esc(r.locality)}${r.kind==='modify'&&r.new_name?` → ${esc(r.new_name)}`:''} <span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span></span>
+  return `<div class="req" role="button" tabindex="0" data-req="${esc(r.id)}">${sel?`<input type="checkbox" class="check" data-pick-req="${esc(r.id)}" aria-label="Select" style="margin-top:10px" />`:''}<span class="ric qi ${r.kind==='delete'||r.status==='Rejected'?'o':r.status==='Implemented'||r.status==='Approved'?'g':'n'}">${ico({correction:'flag',delete:'x',modify:'log',firm:'office'}[r.kind]||'plus')}</span><span style="flex:1;min-width:0"><span class="rt" style="font:800 15px/1.3 var(--font-h);display:flex;gap:7px;flex-wrap:wrap;align-items:center">${esc(r.locality)}${nameChanged(r)?` → ${esc(r.new_name)}`:''} <span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span></span>
     <span class="rs" style="display:block;font:500 13px/1.45 var(--font);color:var(--muted);margin-top:3px">${kindT} · ${esc(r.id)} · ${fmtDate(r.created_at_ms)}${admin?` · by <b>${esc(r.submitted_by)}</b>, ${esc(r.submitter_office||'')}`:''}</span>
     ${cur||nw?`<span class="mrow">${cur&&(r.kind==='correction'||!nw||nw.id!==cur.id)?`<span class="pin">${fmtPin(cur.p)}</span>${esc(cur.n)}`:''}${cur&&nw&&nw.id!==cur.id?' → ':''}${nw&&(!cur||nw.id!==cur.id)?`<span class="pin">${fmtPin(nw.p)}</span><b>${esc(nw.n)}</b>`:''}${r.beat?` · ${esc(r.beat)}`:''}</span>`:''}
     ${r.review_note&&!admin?`<span class="rs" style="display:block;margin-top:6px;color:${r.status==='Rejected'?'var(--bad)':'var(--ink-2)'}"><b>Reviewer:</b> ${esc(r.review_note)}</span>`:''}</span></div>`;
@@ -1632,8 +1636,8 @@ function showReq(r, admin){
   if (!r) return;
   const cur = r.current_office_id && OFF.get(r.current_office_id), nw = r.proposed_office_id && OFF.get(r.proposed_office_id);
   let h = `<h3>${esc(r.locality)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px"><span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span><span class="b bo">${esc(r.id)}</span><span class="b bo">${fmtDT(r.created_at_ms)}</span></div>`;
-  h += `<div style="font:800 12px/1 var(--font);letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">${esc(KIND_T[r.kind]||r.kind)}${r.beat?' · '+esc(r.beat):''}</div>`;
-  if (r.kind === 'modify') h += `<div class="diff" style="margin-bottom:14px"><div><small>Current name</small><b>${esc(r.locality)}</b></div>${ico('chev')}<div class="new"><small>Corrected name</small><b>${esc(r.new_name||'')}</b></div></div><div class="muted" style="margin:-4px 0 14px;font-size:13px">Office: <b>${esc(cur?cur.n:'')}</b> · PIN ${fmtPin(cur&&cur.p)}</div>`;
+  h += `<div style="font:800 12px/1 var(--font);letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">${esc(kindText(r))}${r.beat?' · '+esc(r.beat):''}</div>`;
+  if (r.kind === 'modify') h += `<div class="diff" style="margin-bottom:14px"><div><small>Current name</small><b>${esc(r.locality)}</b></div>${ico('chev')}<div class="new"><small>Corrected name</small><b>${esc(r.new_name||'')}</b></div></div><div class="muted" style="margin:-4px 0 14px;font-size:13px">Office: <b>${esc(cur?cur.n:'')}</b> · PIN ${fmtPin(cur&&cur.p)}${nw&&cur&&nw.id!==cur.id?` → <b>${esc(nw.n)}</b> · PIN ${fmtPin(nw.p)}`:''}</div>`;
   else if (r.kind === 'delete') h += `<div class="alert bad" style="margin-bottom:14px">${ico('x')}<div>Remove <b>${esc(r.locality)}</b> from <b>${esc(cur?cur.n:'')}</b> (PIN ${fmtPin(cur&&cur.p)}).</div></div>`;
   else if (r.kind === 'new' || r.kind === 'firm' || r.kind === 'missing'){
     h += `<div class="alert ok" style="margin-bottom:14px">${ico('plus')}<div>Add <b>${esc(r.locality)}</b> under <b>${esc(nw?nw.n:'')}</b> — PIN ${fmtPin(nw&&nw.p)}${r.beat?' · '+esc(r.beat):''}.</div></div>`;
@@ -1648,7 +1652,11 @@ function showReq(r, admin){
     <div><dt>Submitted by</dt><dd>${esc(r.submitted_by)}<br><span class="muted" style="font-weight:600">${esc(r.submitter_office||'')}</span></dd></div>
     ${r.reviewed_by?`<div><dt>Reviewed by</dt><dd>${esc(r.reviewed_by)}<br><span class="muted" style="font-weight:600">${fmtDT(r.reviewed_at_ms)}</span></dd></div>`:''}
     ${r.review_note?`<div style="grid-column:1/-1"><dt>Reviewer's note</dt><dd>${esc(r.review_note)}</dd></div>`:''}</dl>`;
-  if (r.loc_key && LBK.get(r.loc_key)) h += `<a class="btn" style="margin-bottom:12px" href="#/loc/${encodeURIComponent(r.loc_key)}" data-close>${ico('pin')}Open locality in directory</a>`;
+  const done = ['Implemented','Approved'].includes(r.status), live = done ? liveEntry(r) : null;
+  const openK = live ? live.l.k : r.loc_key, canEdit = admin && IS_ADMIN && !!live;
+  if ((openK && LBK.get(openK)) || canEdit) h += `<div class="actions" style="padding:0;margin-bottom:12px">${canEdit?`<button class="btn pri" id="xOpen" aria-expanded="false" aria-controls="xBox">${ico('log')}Edit this area</button>`:''}${openK && LBK.get(openK)?`<a class="btn" href="#/loc/${encodeURIComponent(openK)}" data-close>${ico('pin')}Open locality in directory</a>`:''}</div>`;
+  if (canEdit) h += liveEditForm(live);
+  else if (admin && done && r.kind !== 'delete') h += `<div class="muted" style="font-size:13px;margin-bottom:12px">This entry is no longer listed under the office, so it cannot be edited here.</div>`;
   if (admin && !['Implemented','Rejected'].includes(r.status)){
     h += editReqForm(r);
     h += `<div class="form" style="border-top:1px solid var(--line);padding-top:14px"><div class="field"><label for="revNote">Note to the submitter <span class="opt">(required to reject or ask for clarification)</span></label><textarea class="inp" id="revNote" style="min-height:70px">${esc(r.review_note||'')}</textarea></div>
@@ -1659,12 +1667,89 @@ function showReq(r, admin){
         <button class="btn badb" data-act="reject">${ico('x')}Reject</button></div></div>`;
   }
   showSheet(h);
+  if (canEdit) bindLiveEdit(r, live);
   if (admin){
     $('sheetBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => reviewAct(r, b.dataset.act, b));
     const eo = $('eOff'), fillBeats = () => { const dl = $('eBeats'); if (dl && eo) dl.innerHTML = officeBeats(eo.value).map(b => '<option value="' + esc(b) + '">').join(''); };
     if (eo){ eo.onchange = fillBeats; fillBeats(); }
     const et = $('eType'); if (et) et.onclick = e => { const b = e.target.closest('button'); if (b){ et.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); } };
   }
+}
+
+/* ---------- edit an area that is already published (registered users) ---------- */
+// The directory entry a published request stands for today, following any later edits of it.
+function liveEntry(r){
+  if (r.kind === 'delete') return null;
+  let k = r.kind === 'modify' ? key(r.new_name) : r.loc_key;
+  let oid = r.kind === 'alias' ? r.current_office_id : (r.proposed_office_id || r.current_office_id);
+  if (!oid && LBK.get(k) && LBK.get(k).offices.length === 1) oid = LBK.get(k).offices[0];
+  for (let i = 0; i < 50 && k && oid; i++){
+    const x = (OLOC.get(oid)||[]).find(y => y.loc.k === k);
+    if (x) return { l:x.loc, m:x.m, o:OFF.get(oid) };
+    const ret = RECORDS.filter(y => y.active && y.action === 'retire' && y.loc_key === k && y.office_id === oid).pop();
+    const next = ret && ret.request_id && RECORDS.find(y => y.active && y.action === 'add' && y.request_id === ret.request_id);
+    if (!next || (next.loc_key === k && next.office_id === oid)) return null;
+    k = next.loc_key; oid = next.office_id;
+  }
+  return null;
+}
+const liveIsFirm = e => e.m.k === 'firm' || e.l.cat === FIRM;
+const liveBeat = e => [...new Set(e.l.live.filter(m => m.o === e.o.id).map(m => m.b).filter(Boolean))].join(', ');
+function liveEditForm(e){
+  const firm = liveIsFirm(e);
+  const offs = [...OFF.values()].sort((a,b) => (a.sd||'').localeCompare(b.sd||'') || ({HO:0,SO:1,BO:2}[a.t] - {HO:0,SO:1,BO:2}[b.t]) || a.n.localeCompare(b.n));
+  const pend = (REQS||[]).find(q => OPEN_ST.includes(q.status) && ['modify','delete','correction'].includes(q.kind) && q.loc_key === e.l.k && q.current_office_id === e.o.id);
+  return `<div class="card" id="xBox" style="display:none;margin-bottom:14px;padding:14px"><div class="form">
+      ${pend?`<div class="alert warn">${ico('alert')}<div>Request <b>${esc(pend.id)}</b> to change this entry is still open. Review that one first, or reject it after saving here.</div></div>`:''}
+      <div class="field"><label for="xName">Area / addressee name</label><input class="inp" id="xName" maxlength="120" value="${esc(e.l.n)}" /></div>
+      <div class="field"><label for="xOff">Office</label><select class="inp" id="xOff">${offs.map(o => `<option value="${esc(o.id)}" ${o.id===e.o.id?'selected':''}>${esc(o.n)} · ${fmtPin(o.p)}${o.sd?' · '+esc(o.sd):''}</option>`).join('')}</select></div>
+      <div class="field"><label for="xBeat">Beat <span class="opt">(optional)</span></label><input class="inp" id="xBeat" list="xBeats" maxlength="60" value="${esc(liveBeat(e))}" /><datalist id="xBeats"></datalist></div>
+      <div class="field"><label>Entry type</label><div class="seg" id="xType" style="margin:0"><button type="button" data-v="area" class="${firm?'':'on'}">Area</button><button type="button" data-v="firm" class="${firm?'on':''}">Addressee / firm</button></div></div>
+      <div class="field"><label for="xAli">Add alternative names <span class="opt">(comma separated, optional)</span></label><input class="inp" id="xAli" maxlength="300" />${e.l.al.length?`<div class="muted" style="font-size:12.5px;margin-top:6px">Already recorded: ${e.l.al.map(esc).join(', ')}</div>`:''}</div>
+      <div class="muted" style="font-size:12.5px">Saving publishes the change at once. If the name changes, the old name is kept as an alternative name so it can still be searched.</div>
+      <div class="actions" style="padding:6px 0 0"><button class="btn okb" id="xSave">${ico('check')}Save &amp; publish</button><button class="btn" id="xCancel">Cancel</button></div>
+    </div></div>`;
+}
+function bindLiveEdit(r, e){
+  const show = on => { $('xBox').style.display = on ? '' : 'none'; $('xOpen').style.display = on ? 'none' : ''; $('xOpen').setAttribute('aria-expanded', on); if (on){ $('xBox').scrollIntoView({ block:'nearest' }); $('xName').focus(); } };
+  const beats = () => { $('xBeats').innerHTML = officeBeats($('xOff').value).map(b => '<option value="' + esc(b) + '">').join(''); };
+  const orig = { beat: liveBeat(e), firm: liveIsFirm(e) };
+  $('xOpen').onclick = () => show(true); $('xCancel').onclick = () => show(false);
+  // a beat belongs to one office, so moving the area clears it
+  $('xOff').onchange = () => { $('xBeat').value = $('xOff').value === e.o.id ? orig.beat : ''; beats(); }; beats();
+  $('xType').onclick = ev => { const b = ev.target.closest('button'); if (b) $('xType').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  $('xSave').onclick = () => saveLiveEdit(r, e, orig);
+}
+async function saveLiveEdit(r, e, orig){
+  const nn = clean($('xName').value), nk = key(nn), to = OFF.get($('xOff').value), beat = clean($('xBeat').value), firm = $('xType').querySelector('.on').dataset.v === 'firm';
+  const known = new Set([nk, e.l.k].concat(e.l.al.map(key)));
+  const ali = $('xAli').value.split(',').map(clean).filter(a => a && !known.has(key(a)) && known.add(key(a)));
+  if (nk.length < 2) return toast('The name is too short', 'err');
+  if ((nk !== e.l.k || to.id !== e.o.id) && (OLOC.get(to.id)||[]).some(x => x.loc.k === nk)) return toast(nn + ' is already listed under ' + to.n, 'err');
+  const ch = [];
+  if (nn !== e.l.n) ch.push('name "' + e.l.n + '" → "' + nn + '"');
+  if (to.id !== e.o.id) ch.push('office ' + e.o.n + ' → ' + to.n);
+  if (beat !== orig.beat) ch.push('beat ' + (orig.beat || 'none') + ' → ' + (beat || 'none'));
+  if (firm !== orig.firm) ch.push('type ' + (orig.firm ? 'addressee' : 'area') + ' → ' + (firm ? 'addressee' : 'area'));
+  if (ali.length) ch.push('alternative names added: ' + ali.join(', '));
+  if (!ch.length) return toast('Nothing has been changed', 'err');
+  const btn = $('xSave'), now = Date.now(); btn.disabled = true;
+  // Recorded as its own request, so the original stays as history and this edit shows in reports and audit.
+  const row = {
+    id: uid('LR'), kind:'modify', locality: e.l.n, loc_key: e.l.k, current_office_id: e.o.id, current_pin: e.o.p, proposed_office_id: to.id, proposed_pin: to.p,
+    new_name: nn, entry_type: firm ? 'firm' : 'area', beat: beat || null,
+    // carry over only the names recorded for this office — other offices can share the same locality name
+    aliases: [...new Set(RECORDS.filter(x => x.active && x.action === 'add' && x.loc_key === e.l.k && x.office_id === e.o.id).flatMap(x => x.aliases || []).map(clean))].filter(a => a && key(a) !== nk).concat(ali),
+    category: firm ? FIRM : orig.firm ? 'Area' : (e.l.cat || null),
+    details: 'Edited after publishing (' + r.id + '): ' + ch.join('; '),
+    submitted_by: ME.displayName || ME.username, submitter_office: e.o.n, submitter_user: ME.username, status:'Submitted', created_at_ms: now, updated_at_ms: now,
+  };
+  try{ await sendRequest(row); }catch(err){ toast(friendly(err), 'err'); btn.disabled = false; return; }
+  let failed = '';
+  try{ await approveRequest(row, 'Edited and published by ' + ACTOR); }catch(err){ failed = friendly(err); }
+  hideSheet(); await loadReqs(); if ($('admTabs')) drawAdmTab(); if (CUR === 'area' && AREA_OFF) renderArea(AREA_OFF);
+  if (failed) toast('Not published — the edit is waiting under Open as ' + row.id + '. ' + failed, 'err');
+  else toast('Changes published', 'ok');
 }
 
 /* ---------- edit a request while reviewing (registered users) ---------- */
@@ -1834,10 +1919,10 @@ function recordsFor(r, note){
   if (r.kind === 'alias') R({ action:'alias', office_id: r.current_office_id || null, remarks: note || null });
   else if (r.kind === 'delete') R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Removed' + (r.details ? ': ' + r.details : '') + (note ? ' — ' + note : '') });
   else if (r.kind === 'modify'){
-    const nn = clean(r.new_name);
-    R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Renamed to ' + nn });
+    const nn = clean(r.new_name), to = r.proposed_office_id || r.current_office_id, moved = to !== r.current_office_id;
+    R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: moved ? 'Moved to ' + (OFF.get(to)||{}).n + (nn !== r.locality ? ' as ' + nn : '') : nn !== r.locality ? 'Renamed to ' + nn : 'Details edited' });
     // 1 ms later than the retire, so a beat-only edit (same name) is applied retire-then-add
-    R({ action:'add', office_id: r.current_office_id, locality: nn, loc_key: key(nn), aliases: key(nn) === r.loc_key ? (r.aliases || []) : [r.locality].concat(r.aliases || []), remarks: note || null, verified_at_ms: now + 1 });
+    R({ action:'add', office_id: to, locality: nn, loc_key: key(nn), aliases: key(nn) === r.loc_key ? (r.aliases || []) : [r.locality].concat(r.aliases || []), remarks: note || null, verified_at_ms: now + 1 });
   } else {
     if (r.kind === 'correction' && r.current_office_id) R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Corrected to ' + (OFF.get(r.proposed_office_id)||{}).n + (note ? ' — ' + note : '') });
     R({ action:'add', office_id: r.proposed_office_id, remarks: note || null });

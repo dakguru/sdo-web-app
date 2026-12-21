@@ -317,7 +317,7 @@ async function loadAll(){
   // 3. approved layer: add / retire, in time order
   for (const r of recs){
     if (!r.active || !r.office_id) continue;
-    if (r.action === 'add') setArea(r.office_id, r.locality, r.beat || '', r.category ? 'firm' : 'added');
+    if (r.action === 'add') setArea(r.office_id, r.locality, r.beat || '', r.category === 'Addressee / Firm' ? 'firm' : 'added');
     else if (r.action === 'retire'){ const m = AREAS.get(r.office_id); if (m) m.delete(r.loc_key); }
   }
   // 4. open requests (not yet approved)
