@@ -570,6 +570,10 @@ const canRaise=()=>!isMO();
 // Overseer included, for an allotted office — but only the Sub Divisional office
 // saves entries to it.
 const canReport=()=>canRaise()||canTrack();
+// Adding a scheme only ever appends notices, so a Mail Overseer may do it for an
+// allotted office. Raising afresh, re-raising and clearing replace or delete the
+// register, and stay with the Sub Divisional office.
+const canAdd=()=>canRaise()||canTrack();
 function canTrack(){ return state.office ? allottedToMe(state.office.branch_id) : false; }
 
 // ── the Final Report's five scheme columns ──
@@ -684,7 +688,7 @@ function renderScopeBar(){
   bar.classList.remove('hidden');
   const n=state.offices.length;
   bar.innerHTML=`<span class="role-pill">${esc(MY_ROLE)}</span>`+(isMO()
-    ? `You are seeing the <b>${n}</b> office${n===1?'':'s'} allotted to you. You may record what comes back against each notice; you may also open and download the Final Report. Raising a batch is done at the Sub Divisional office.`
+    ? `You are seeing the <b>${n}</b> office${n===1?'':'s'} allotted to you. You may record what comes back against each notice, add a scheme such as RPLI to a register already raised, and open and download the Final Report. Raising the first batch, re-raising and clearing are done at the Sub Divisional office.`
     : `You are seeing all <b>${n}</b> office${n===1?'':'s'} with verification lists stored.`);
 }
 
@@ -846,7 +850,7 @@ function renderRegisterHead(){
   $('#fScheme').value=state.f.scheme;
   const raised=N.length>0;
   $('#raisePanel').classList.toggle('hidden',raised||!canRaise());
-  $('#addBtn').classList.toggle('hidden',!canRaise()||!o.batches.some(b=>!onRegister(b)));
+  $('#addBtn').classList.toggle('hidden',!canAdd()||!o.batches.some(b=>!onRegister(b)));
   $('#regActs').classList.toggle('hidden',!raised);
   $('#regFilters').classList.toggle('hidden',!raised);
   $('#reRaiseBtn').classList.toggle('hidden',!canRaise());
@@ -1035,7 +1039,7 @@ function groupDepositors(recs,insurance){
 
 async function raiseBatch(){
   if(state.busy)return;
-  if(!canRaise()){toast('Raising a batch is done at the Sub Divisional office.','err');return;}
+  if(!(state.addMode?canAdd():canRaise())){toast('Raising a batch is done at the Sub Divisional office.','err');return;}
   const keys=chosenBatchKeys();
   if(!keys.length){toast('Pick at least one scheme list.','err');return;}
   const from=cclean($('#rbFrom').value).toUpperCase(), to=cclean($('#rbTo').value).toUpperCase();
