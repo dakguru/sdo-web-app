@@ -29,7 +29,7 @@ function rvLev(a, b){
 const rvPh = s => phon(s) + '#' + (key(s).match(/\d+/g) || []).join('.');
 // Auto-correct how a name is written: "Vip Nagar" → "VIP Nagar", "Mgr nagar" → "MGR Nagar", "School ,Athur" → "School, Athur".
 const RV_ACR = new Set('VIP MGR VOC KK KMC KVB TNEB EB PACCS PACS PHC GH NH LIC SBI IOB ICICI HDFC IDFC UCO IOCL BPCL HPCL BSNL TNPL VAO PWD RTO ADW GHSS HSS PUMS PUPS CSI RC ESI ITI TVS TNSTC SIPCOT AP KG KR KP KN RS SKS NKN AKC LRG LGB PKG VKG KGB OKR VGB SNM MLA AWPS NCPM NSK BC CAK AK APR AVP VMG TNHB CBCID SBCID IDC NDC KVSS OMYA SF CF MM TRD ATM ICDS BDO DEO CEO DSP SP TV KPR SRM SRV VKA'.split(' '));
-const RV_KEEP = new Set(['st','rd','dr','mr','mrs','ms','smt','nr','pvt','ltd','bldg','mkt','extn','thru','hr','jn','jn','sr','jr']);
+const RV_KEEP = new Set(['st','rd','dr','mr','mrs','ms','smt','nr','pvt','ltd','bldg','mkt','extn','thru','hr','jn','sr','jr','crs','strt','opp','bhd','nxt','km','kms','sqr']);
 const RV_SMALL = new Set(['of','and','the','for','to','in','at','on','by','or','near']);
 function rvTidy(s){
   s = clean(s).replace(/\s+([,.;:)])/g, '$1').replace(/([,;])(?=[A-Za-z0-9])/g, '$1 ').replace(/\(\s+/g, '(').replace(/[\s,;:\-]+$/, '')
