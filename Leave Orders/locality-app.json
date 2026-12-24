@@ -1,8 +1,11 @@
 {
-  "versionCode": 10,
-  "versionName": "1.0.9",
+  "versionCode": 11,
+  "versionName": "1.0.10",
   "url": "https://krrsdo.vercel.app/locality/android",
   "notes": [
-    "Manmangalam S.O now shows its correct PIN Code, 639009"
+    "Cleaner names: VIP Nagar, MGR Nagar, KK Nagar and other initials written correctly",
+    "Addressees show their place, e.g. Panchayat Office, Mayanur",
+    "Entries with several places or door numbers are stopped with a hint",
+    "Schools, banks, offices and temples typed as areas are saved as addressees"
   ]
 }

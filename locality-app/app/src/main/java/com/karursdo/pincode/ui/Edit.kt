@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.sp
 import com.karursdo.pincode.data.Change
 import com.karursdo.pincode.data.FIRM
 import com.karursdo.pincode.data.KIND
+import com.karursdo.pincode.data.Names
 import com.karursdo.pincode.data.KIND_TITLE
 import com.karursdo.pincode.data.LocAtOffice
 import com.karursdo.pincode.data.Office
@@ -143,14 +144,17 @@ fun EditOfficeScreen(nav: Nav, id: String, focus: String) {
     fun add() {
         val nm = clean(name)
         if (nm.length < 2) { toast("Type the ${if (tab == "area") "area" else "name"} first"); return }
+        Names.entryProblem(nm, tab == "firm").takeIf { it.isNotEmpty() }?.let { toast(it); return }
         val k = key(nm)
         if (all.any { it.loc.k == k }) { toast("$nm is already listed under this office"); return }
         if (mine.any { it.k == k || key(it.newName) == k }) { toast("$nm is already in your list"); return }
         Repo.setBeat(id, clean(beat))
-        Repo.basket += Change(id, if (tab == "firm") "firm" else "new", nm, k, beat = clean(beat).ifBlank { null }, type = tab)
+        // typed as an area but clearly an addressee (school, bank, office…): sent as an addressee
+        val firm = tab == "firm" || Names.looksFirm(Names.tidy(nm))
+        Repo.basket += Change(id, if (firm) "firm" else "new", nm, k, beat = clean(beat).ifBlank { null }, type = if (firm) "firm" else tab)
         Repo.saveBasket(); name = ""
         val elsewhere = d.lbk[k]?.offices?.firstOrNull()?.let { d.off[it] }
-        toast(if (elsewhere != null) "$nm added — note: also listed under ${elsewhere.n}" else "$nm added to your list")
+        toast(if (elsewhere != null) "$nm added — note: also listed under ${elsewhere.n}" else if (firm && tab != "firm") "$nm added as an addressee" else "$nm added to your list")
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -319,6 +323,8 @@ fun EditOfficeScreen(nav: Nav, id: String, focus: String) {
             confirmButton = {
                 TextButton({
                     val v = clean(nn)
+                    val bad = Names.entryProblem(v, tab == "firm")
+                    if (bad.isNotEmpty()) { toast(bad); return@TextButton }
                     if (v.isNotEmpty() && v != x.loc.n) { Repo.basket += Change(id, "modify", x.loc.n, x.loc.k, newName = v, type = tab); Repo.saveBasket(); toast("Rename added to your list") }
                     renaming = null
                 }) { Text("Add to my list", color = C.Red, fontWeight = FontWeight.Bold) }

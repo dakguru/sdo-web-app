@@ -292,9 +292,12 @@ function isPlace(text){
   if (!PLACE_KEYS){ PLACE_KEYS = new Set(); for (const m of AREAS.values()) for (const [k, a] of m) if (a.kind !== 'firm') PLACE_KEYS.add(k); }
   return PLACE_KEYS.has(key(text));
 }
-const pubName = (raw, o, firm) => firm ? LocNames.withPlace(raw, o, isPlace) : LocNames.tidy(raw);
+const pubName = (raw, o, firm) => firm ? LocNames.withPlace(raw, o, isPlace) : LocNames.area(raw);
+// typed under Area but clearly an addressee (school, bank, office, temple…): saved as an addressee
+const asFirm = raw => TYPE === 'firm' || LocNames.looksFirm(LocNames.tidy(raw));
 function setArea(oid, n, b, kind){
   PLACE_KEYS = null;
+  n = LocNames.tidy(n);           // "Angu nagar" → "Angu Nagar" (same key)
   const k = key(n); if (!k) return;
   if (!AREAS.has(oid)) AREAS.set(oid, new Map());
   const m = AREAS.get(oid), cur = m.get(k);
@@ -497,8 +500,11 @@ function renderOffice(o){
     const raw = nmI.value, q = key(raw), pq = phon(raw), box = $('match');
     similarOK = '';
     if (q.length < 3){ box.innerHTML = ''; $('add').disabled = false; return; }
-    const fin = pubName(raw, o, TYPE === 'firm');
-    const asSaved = clean(fin) !== clean(raw) ? '<div class="it"><span><small>Will be saved as</small><b>' + esc(fin) + '</b></span></div>' : '';
+    const firm = asFirm(raw);
+    const bad = LocNames.entryProblem(raw, firm);
+    if (bad){ box.innerHTML = '<div class="match dup"><div class="hd">' + ico('x', 'sm') + esc(bad) + '</div></div>'; $('add').disabled = true; return; }
+    const fin = pubName(raw, o, firm), switched = firm && TYPE !== 'firm';
+    const asSaved = switched || clean(fin) !== clean(raw) ? '<div class="it"><span><small>' + (switched ? 'Looks like an addressee — will be saved as an addressee' : 'Will be saved as') + '</small><b>' + esc(fin) + '</b></span></div>' : '';
     const t = taken(), exact = t.get(q) || t.get(key(fin));
     if (exact){
       box.innerHTML = '<div class="match dup"><div class="hd">' + ico('x', 'sm') + exact.why + ' under ' + esc(o.n) + ' — cannot add again</div><div class="it"><span><b>' + esc(exact.n) + '</b>' + (exact.b ? '<small>' + esc(exact.b) + '</small>' : '') + '</span><span class="b ' + exact.cls + '">' + exact.why + '</span></div></div>';
@@ -520,19 +526,21 @@ function renderOffice(o){
   let busy = false;
   async function add(){
     if (busy) return;
-    const raw = clean(nmI.value), nm = pubName(raw, o, TYPE === 'firm'), k = key(nm);
+    const raw = clean(nmI.value), firm = asFirm(raw), nm = pubName(raw, o, firm), k = key(nm);
+    const bad = LocNames.entryProblem(raw, firm);
+    if (bad){ showMatch(); toast(bad, 'err'); nmI.focus(); return; }
     if (key(raw).length < 3){ toast(raw ? 'Type the name in English letters' : 'Type the ' + (TYPE === 'area' ? 'area' : 'addressee') + ' name', 'err'); nmI.focus(); return; }
     if (taken().has(k) || taken().has(key(raw))){ showMatch(); toast('Already under ' + o.n, 'err'); return; }
-    if (similarOK === key(raw) && !confirm('A similar name is already listed under ' + o.n + '.\n\nAdd "' + nm + '" as a separate ' + (TYPE === 'area' ? 'area' : 'addressee') + '?')) return;
+    if (similarOK === key(raw) && !confirm('A similar name is already listed under ' + o.n + '.\n\nAdd "' + nm + '" as a separate ' + (firm ? 'addressee' : 'area') + '?')) return;
     const beat = beatLabel(o, btI.value);
     LS.set('locdata_beat_' + o.id, clean(btI.value));
     const now = Date.now();
     const row = {
-      id: uid('LR'), kind: TYPE === 'firm' ? 'firm' : 'new', locality: nm, loc_key: k,
+      id: uid('LR'), kind: firm ? 'firm' : 'new', locality: nm, loc_key: k,
       current_office_id: null, current_pin: null, proposed_office_id: o.id, proposed_pin: o.p,
-      new_name: null, entry_type: TYPE === 'firm' ? 'firm' : 'area', beat: beat || null,
-      aliases: [], category: TYPE === 'firm' ? 'Addressee / Firm' : null,
-      details: 'Data collection (/locality/data) · ' + (TYPE === 'firm' ? 'addressee' : 'area') + ' of ' + o.n,
+      new_name: null, entry_type: firm ? 'firm' : 'area', beat: beat || null,
+      aliases: [], category: firm ? 'Addressee / Firm' : null,
+      details: 'Data collection (/locality/data) · ' + (firm ? 'addressee' : 'area') + ' of ' + o.n + (firm && TYPE !== 'firm' ? ' (typed as an area, saved as an addressee)' : ''),
       submitted_by: 'Staff data collection' + (beat ? ' · ' + beat : ''), submitter_office: o.n, submitter_user: ME ? ME.username : null,
       status: 'Submitted', created_at_ms: now, updated_at_ms: now,
     };
@@ -615,6 +623,7 @@ function renderOffice(o){
     $('eSave').onclick = () => {
       const nn = pubName($('eNm').value, o, firm), nk = key(nn), nb = beatLabel(o, $('eBt').value);
       if (nk.length < 3) return toast('Type the name in English letters', 'err');
+      const bad = LocNames.entryProblem($('eNm').value, firm); if (bad) return toast(bad, 'err');
       if (nn === a.n && nb === (a.b || '')) return toast('Nothing changed', 'err');
       if (nk !== k){ const t = taken().get(nk); if (t) return toast(t.n + ': ' + t.why.toLowerCase() + ' under ' + o.n, 'err'); }
       const parts = [];

@@ -50,7 +50,7 @@ class Mapping(
     fun copy() = Mapping(o, k, s, r, b, lb, x, sp)
 }
 
-class Loc(val n: String, val k: String) {
+class Loc(var n: String, val k: String) {
     val al = mutableListOf<String>()
     var m = mutableListOf<Mapping>()
     var cat: String? = null

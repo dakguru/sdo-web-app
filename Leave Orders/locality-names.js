@@ -73,10 +73,31 @@ function rvHasPlace(nm, o, isPlace){
   }
   return false;
 }
+// One spelling for the commonest village ending: "Chinnagoundampaty" / "Arthampatty" → "-patti".
+const rvSpell = nm => clean(nm).replace(/(patty|paty|pety|pattty)\b/gi, m => m.charAt(0) === 'P' ? 'Patti' : 'patti');
+const rvArea = nm => rvSpell(rvTidy(nm));
 function rvWithPlace(nm, o, isPlace){
   const op = rvPlaceOf(o);
-  nm = rvTidy(nm);
+  nm = rvArea(nm);
   return !op || rvHasPlace(nm, o, isPlace) ? nm : nm + ', ' + op;
 }
-return { tidy: rvTidy, placeOf: rvPlaceOf, hasPlace: rvHasPlace, withPlace: rvWithPlace, FIRM: RV_FIRM, GENERIC: RV_GENERIC, ACR: RV_ACR };
+// What stops an entry at the door (staff data collection): only mistakes that are never right.
+function rvEntryProblem(nm, firm){
+  nm = clean(nm);
+  if (/[^\x00-\x7F]/.test(nm)) return 'Type the name in English letters only.';
+  if (/\d\s*(?:[,'&]|and)\s*\d|\b\d+\s*(?:to|-)\s*\d+\s*(?:st|nd|rd|th)?\s*cross/i.test(nm)) return 'Several crosses / parts in one entry — add each one separately (e.g. "Gandhi Nagar 1st Cross", then "Gandhi Nagar 2nd Cross").';
+  if (/\d+\s*\/\s*\d*|\bhouse\b|\bd\.?\s?no\b|\bdoor\b|\bplot\b|\d{3,}\s*to\s*\d+/i.test(nm)) return 'Leave out door / house numbers — type the area name only.';
+  const seps = (nm.match(/[,&;+]/g) || []).length;
+  if (firm){
+    if (seps >= 1 && nm.split(/[,&;+]|\band\b/i).filter(p => RV_FIRM.test(p)).length >= 2) return 'Several addressees in one entry — add each one separately.';
+  } else if (seps >= 2 || /&|[A-Za-z]\s*\/\s*[A-Za-z]/.test(nm)) return 'Several places in one entry — add each one separately.';
+  return '';
+}
+// An entry sent as an area that is really an addressee (school, bank, office, temple…) — it is published as one.
+// Names that end like an area ("LIC Colony", "KVB Gayathri Nagar") stay areas.
+const RV_AREA_END = /\b(nagar|colony|layout|lay out|street|extension|extn|road|salai|garden|gardens|city|avenue|enclave|park|cross|puram|pudur|puthur|patti|patty|palayam|kadu|medu|valasu|thottam|kalam|kulam|ur)\.?\s*(\d+(st|nd|rd|th)?\s*(cross|street)?)?$/i;
+const RV_AREA_WORD = /\b(street|nagar|colony|layout|lay out|theru|road|salai|veedhi|extension|extn|garden|gardens|avenue|enclave|cross|park)\b/i;
+// a village name after the institution still makes an addressee: "Govt Primary School Kannipatti"
+const rvLooksFirm = nm => { nm = clean(nm); if (!RV_FIRM.test(nm) || RV_AREA_WORD.test(nm)) return false; const head = nm.replace(/[\s,\-]*\S+$/, ''); return !RV_AREA_END.test(nm) || (/\s/.test(head) && RV_FIRM.test(head)); };
+return { looksFirm: rvLooksFirm, AREA_END: RV_AREA_END, tidy: rvTidy, spell: rvSpell, area: rvArea, placeOf: rvPlaceOf, hasPlace: rvHasPlace, withPlace: rvWithPlace, entryProblem: rvEntryProblem, FIRM: RV_FIRM, GENERIC: RV_GENERIC, ACR: RV_ACR };
 })();

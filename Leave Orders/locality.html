@@ -607,9 +607,9 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
             <a class="qcard" href="#/offices"><span class="qi g"><svg class="i"><use href="#i-office"/></svg></span><b>Find a Post Office</b><span>HO, SO and BO directory</span></a>
             <a class="qcard" href="#/area"><span class="qi o"><svg class="i"><use href="#i-flag"/></svg></span><b>Add/Modify Area</b><span>Send a correction for review</span></a>
           </div>
-          <a class="apkcard" href="/locality/android" download="KarurPinDirectory-v1.0.9.apk">
+          <a class="apkcard" href="/locality/android" download="KarurPinDirectory-v1.0.10.apk">
             <span class="apk-i"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.69-.4l-1.86 3.22a11.4 11.4 0 0 0-9.78 0L5.25 5.9a.4.4 0 0 0-.69.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></span>
-            <span class="apk-t"><b>Android app</b><span>Works offline · v1.0.9 · 2.9 MB</span></span>
+            <span class="apk-t"><b>Android app</b><span>Works offline · v1.0.10 · 2.9 MB</span></span>
             <span class="apk-b"><svg class="i"><use href="#i-down"/></svg>Download</span>
           </a>
         </div>
@@ -726,7 +726,7 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
 
 <footer>
   <div class="f1">Department of Posts · Karur Postal Division · Tamil Nadu Circle</div>
-  <a class="f-apk" href="/locality/android" download="KarurPinDirectory-v1.0.9.apk" style="display:inline-block;margin:2px 0 8px;font:600 12.5px/1.4 var(--font);color:var(--navy-3)">Download the Android app (APK)</a><span class="f-sep" aria-hidden="true">·</span><button type="button" class="f-link" id="fDisclaimer">Disclaimer</button><br>
+  <a class="f-apk" href="/locality/android" download="KarurPinDirectory-v1.0.10.apk" style="display:inline-block;margin:2px 0 8px;font:600 12.5px/1.4 var(--font);color:var(--navy-3)">Download the Android app (APK)</a><span class="f-sep" aria-hidden="true">·</span><button type="button" class="f-link" id="fDisclaimer">Disclaimer</button><br>
   <span class="credit">Developed by Arun Selvaraj, Instructor, WTC Karur</span>
   <span class="credit-line"></span>
 </footer>
@@ -860,10 +860,18 @@ function indexData(){
       // an edit (retire + add from one request) may change only capitals / spacing, which keeps the same key
       if (r.request_id && l.m.some(x => x.o === r.office_id && x.ret && x.ret.rq === r.request_id)) l.n = rvTidy(r.locality);
       let m = l.m.find(x => x.o === r.office_id && !x.ret);
-      if (!m){ m = { o:r.office_id, k: r.category === FIRM ? 'firm' : 'added', s:'APP', r:'Request '+(r.request_id||'') }; if (r.beat) m.b = r.beat; l.m.push(m); }
+      if (!m){
+        // a clean-up rename / beat change keeps what the mapping was (village, beat area…): find the mapping it replaced
+        const was = l.m.find(x => x.o === r.office_id && x.ret) || ((map.get(key((r.aliases || [])[0] || '')) || {}).m || []).find(x => x.o === r.office_id && x.ret);
+        m = { o:r.office_id, k: r.category === FIRM ? 'firm' : was && was.k !== 'firm' ? was.k : 'added', s: was ? was.s : 'APP', r: was ? was.r : 'Request '+(r.request_id||'') };
+        if (r.beat) m.b = r.beat; l.m.push(m);
+      }
       m.v = { by:r.verified_by, at:r.verified_at_ms };
     } else if (r.action === 'verify' && r.office_id){
       l.m.filter(x => x.o === r.office_id).forEach(m => m.v = { by:r.verified_by, at:r.verified_at_ms });
+      // decisions from the clean-up tools, so the same item is not offered again
+      if (/^Shared name confirmed/.test(r.remarks || '')) l.shared = true;
+      if (/^Not a duplicate/.test(r.remarks || '')) (l.nodup = l.nodup || new Set()).add(r.office_id);
     } else if (r.action === 'retire' && r.office_id){
       l.m.filter(x => x.o === r.office_id).forEach(m => { if (!m.ret) m.ret = { by:r.verified_by, at:r.verified_at_ms, why:r.remarks, rq:r.request_id }; delete m.v; });
     }
@@ -872,6 +880,7 @@ function indexData(){
   for (const l of LOCS){
     l.m = l.m.filter(m => OFF.has(m.o));
     l.live = l.m.filter(m => !m.ret);
+    l.raw = l.n; l.n = rvTidy(l.n);          // capitals / punctuation fixed for display; the key does not change
     l.ph = phon(l.n);
     l.ak = l.al.map(a => ({ k:key(a), p:phon(a) }));
     l.w = clean(l.n).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -1511,6 +1520,7 @@ async function drawAreaOffice(o){
         const save = () => {
           const nn = clean($('aEditIn').value);
           if (!nn || key(nn) === l.k && nn === l.n){ AREA_EDIT = null; return drawRows(); }
+          const bad = LocNames.entryProblem(nn, AREA_TAB === 'firm'); if (bad) return toast(bad, 'err');
           BASKET.push({ o:o.id, kind:'modify', name:l.n, k:l.k, newName:nn, beat:'', type:AREA_TAB }); saveBasket(); AREA_EDIT = null; paint(); toast('Rename added to your list', 'ok');
         };
         ok.onclick = save; $('aEditNo').onclick = () => { AREA_EDIT = null; drawRows(); };
@@ -1522,6 +1532,7 @@ async function drawAreaOffice(o){
     const add = () => {
       const nm = clean($('aNew').value), beat = clean($('aBeat').value);
       if (nm.length < 2) return toast('Type the ' + (AREA_TAB === 'area' ? 'area' : 'name') + ' first', 'err');
+      const bad = LocNames.entryProblem(nm, AREA_TAB === 'firm'); if (bad) return toast(bad, 'err');
       const k = key(nm);
       if ((OLOC.get(o.id)||[]).some(x => x.loc.k === k)) return toast(nm + ' is already listed under this office', 'err');
       if (BASKET.some(b => b.o === o.id && (b.k === k || key(b.newName||'') === k))) return toast(nm + ' is already in your list', 'err');
@@ -1601,7 +1612,7 @@ async function sendBasket(o, items, btn){
 
 /* ---------- smart review: flag open requests that look wrongly entered ---------- */
 /* @rv-begin (pure: tested offline against the live requests) */
-const RV_AREA_END = /\b(nagar|colony|layout|lay out|street|extension|extn|road|salai|garden|gardens|city|avenue|enclave|park|cross|puram|pudur|puthur|patti|patty|palayam|kadu|medu|valasu|thottam|kalam|kulam|ur)\.?\s*(\d+(st|nd|rd|th)?\s*(cross|street)?)?$/i;
+const RV_AREA_END = LocNames.AREA_END;
 // Names that legitimately repeat in many villages: a clash with another office means nothing.
 const RV_COMMON = /\b(nagar|street|st|colony|cross|layout|lay out|extension|extn|road|salai|garden|gardens|city|avenue|enclave|park|lane|quarters|main|bazaar|veedhi|theru|samathuvapuram|samathuvapuram|housing|board|indira|kudiyiruppu|ward|north|south|east|west|middle|new|old|mettu|kalani|ac|harijan|adi\s?dravidar|ad colony|periyar|ambedkar|ambethkar|anna|gandhi|kamaraj|mgr|nehru|vinayagar|mariamman|amman|murugan|pillaiyar|perumal|bus stand|market)\b/i;
 const rvDistinct = (nm, firm) => !RV_COMMON.test(nm) && !(firm && rvNoPlace(nm));
@@ -1635,7 +1646,7 @@ const rvOff = id => (OFF.get(id) || {}).n || '?';
 function rvCheck(r, X){
   const out = [], add = (s, t) => { if (!out.some(x => x.t === t)) out.push({ s, t }); };
   const nm = rvTidy(rvName(r)), k = key(nm), ph = rvPh(nm), to = r.proposed_office_id || r.current_office_id;
-  const isFirm = r.kind === 'firm' || r.category === FIRM;
+  const isFirm = rvIsFirm(r);
   const isArea = ['new','missing','modify','correction'].includes(r.kind) && !isFirm;
   const words = nm.split(/\s+/);
   // --- how the name is written ---
@@ -1651,7 +1662,6 @@ function rvCheck(r, X){
   if (k.length < 4) add('high', 'Name too short to be a real place');
   if (nm.length > 60) add('med', 'Very long — looks like a description or address, not a name');
   // --- kind of entry ---
-  if (isArea && RV_FIRM.test(nm) && !RV_AREA_END.test(nm) && !/\b(street|nagar|colony|layout|lay out|theru|road|salai|veedhi)\b/i.test(nm)) add('med', 'Looks like an addressee / firm, entered as an area');
   if (isFirm && !RV_FIRM.test(nm)) add('med', 'No institution / firm word — is this really an area?');
   // --- against the directory ---
   if (['new','missing','firm','correction'].includes(r.kind) || (r.kind === 'modify' && key(r.new_name) !== r.loc_key)){
@@ -1701,9 +1711,163 @@ function rvIsPlace(g){
   return !!(l && l.live && l.live.some(m => m.k !== 'firm'));
 }
 const rvWithPlace = (nm, officeId) => LocNames.withPlace(nm, OFF.get(officeId), rvIsPlace);
-const rvIsFirm = r => r.kind === 'firm' || r.category === FIRM;
+// sent as an addressee, or sent as a new area but clearly an addressee (school, bank, office…): published as an addressee
+const rvAutoFirm = r => ['new','missing'].includes(r.kind) && r.category !== FIRM && LocNames.looksFirm(rvTidy(r.locality));
+const rvIsFirm = r => r.kind === 'firm' || r.category === FIRM || rvAutoFirm(r);
 // the name a request will be published under
-const rvPub = r => rvIsFirm(r) && r.kind !== 'delete' ? rvWithPlace(rvName(r), r.proposed_office_id || r.current_office_id) : rvTidy(rvName(r));
+const rvPub = r => r.kind === 'delete' ? rvTidy(rvName(r)) : rvIsFirm(r) ? rvWithPlace(rvName(r), r.proposed_office_id || r.current_office_id) : LocNames.area(rvName(r));
+
+/* ---------- clean-up tools (Data quality tab) ---------- */
+// Every fix is a set of records, like an approved request: retire the old mapping, then add the new name
+// (or, when that name is already listed under the office, keep the old one as its alternative name).
+function cleanRecs(l, m, nn, why, now, beat){
+  const nk = key(nn), out = [], b = beat === undefined ? (m.b || null) : (beat || null);
+  const rec = o => out.push(Object.assign({ id: uid('LV'), request_id: null, verified_by: ACTOR, active: true, category: m.k === 'firm' ? FIRM : (l.cat || null) }, o));
+  rec({ action:'retire', locality: l.n, loc_key: l.k, office_id: m.o, aliases: [], beat: m.b || null, remarks: why, verified_at_ms: now });
+  const tgt = LBK.get(nk);
+  if (tgt && tgt !== l && tgt.live.some(x => x.o === m.o)) rec({ action:'alias', locality: tgt.n, loc_key: nk, office_id: m.o, aliases: [l.n].concat(l.al || []), beat: null, remarks: why, verified_at_ms: now + 1 });
+  else rec({ action:'add', locality: nn, loc_key: nk, office_id: m.o, aliases: nk === l.k ? (l.al || []) : [l.n].concat(l.al || []), beat: b, remarks: why, verified_at_ms: now + 1 });
+  return out;
+}
+const markRec = (l, oid, remarks, now) => ({ id: uid('LV'), request_id: null, verified_by: ACTOR, active: true, category: l.cat || null, action:'verify', locality: l.n, loc_key: l.k, office_id: oid, aliases: [], beat: null, remarks, verified_at_ms: now });
+const retireRec = (l, m, why, now) => ({ id: uid('LV'), request_id: null, verified_by: ACTOR, active: true, category: l.cat || null, action:'retire', locality: l.n, loc_key: l.k, office_id: m.o, aliases: [], beat: m.b || null, remarks: why, verified_at_ms: now });
+async function saveClean(recs, what, count){
+  for (let i = 0; i < recs.length; i += 200) await SB.upsert('app_locality_records', recs.slice(i, i + 200));
+  audit('edit', ACTOR, { detail: { what, count, records: recs.length } });
+  RECORDS.push(...recs); indexData();
+  toast(what + ' · ' + count + ' done', 'ok');
+}
+const VILLAGE_K = ['office','fixed','unfixed','village','closed'];
+// neighbouring offices: one accounts to the other, or two B.Os of the same account office — a shared village name there is most likely one village
+const nearOff = (a, b) => { a = OFF.get(a); b = OFF.get(b); return !!(a && b && (a.pa === b.id || b.pa === a.id || (a.t === 'BO' && b.t === 'BO' && a.pa && a.pa === b.pa))); };
+const isJunk = l => key(l.n).length < 4 || /^[a-z]{1,5}[0-9&]+$/i.test(key(l.n).replace(/[^a-z0-9&]/gi, '')) || /^[a-z]{2,5}\d+(&\d+)*$/i.test(clean(l.n).replace(/\s/g, ''));
+function cleanLists(){
+  const conflicts = LOCS.filter(l => l.offices.length > 1 && !l.shared && l.live.some(m => VILLAGE_K.includes(m.k)) && !/\b(nagar|street|colony|cross|road)\b/i.test(l.n) && !/^(agraharam|samathuvapuram|harijan colony|colony|pudur|puthur)$/i.test(l.n))
+    .map(l => Object.assign(l, { near: l.offices.some((a, i) => l.offices.some((b, j) => j > i && nearOff(a, b))) }))
+    .sort((a, b) => (b.near && b.offices.length <= 3) - (a.near && a.offices.length <= 3) || (a.offices.length > 3) - (b.offices.length > 3) || b.pins.length - a.pins.length || a.n.localeCompare(b.n));
+  const variants = [];
+  for (const [oid, arr] of OLOC){
+    const g = new Map();
+    for (const x of arr){ if (x.loc.nodup && x.loc.nodup.has(oid)) continue; const k = rvPh(x.loc.n); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+    for (const v of g.values()) if (v.length > 1) variants.push({ oid, items: v });
+  }
+  const spell = [];
+  for (const l of LOCS){ const nn = LocNames.spell(l.n); if (nn !== l.n) for (const m of l.live) spell.push({ l, m, nn }); }
+  const junk = LOCS.filter(isJunk);
+  const places = [];
+  for (const l of LOCS) for (const m of l.live){ if (m.k !== 'firm') continue; const nn = rvWithPlace(l.n, m.o); if (key(nn) !== key(LocNames.area(l.n))) places.push({ l, m, nn }); }
+  const thin = [...OFF.values()].filter(o => o.dl !== 'ND' && (OLOC.get(o.id) || []).filter(x => x.m.k !== 'office').length < 3)
+    .sort((a, b) => a.sd.localeCompare(b.sd) || a.n.localeCompare(b.n));
+  const nobeat = new Map();
+  for (const [oid, arr] of OLOC){ const o = OFF.get(oid); if (o.t === 'BO' || o.dl === 'ND') continue; const miss = arr.filter(x => !x.m.b && !['office','firm'].includes(x.m.k)); if (miss.length) nobeat.set(oid, miss); }
+  return { conflicts, variants, spell, junk, places, thin, nobeat };
+}
+let CLEAN_T = 'conflicts', CLEAN_N = 40, BEAT_OFF = null;
+function drawCleanup(box, redraw){
+  if (REQS && !RV_X) rvRefresh();
+  const L = cleanLists(), nBeat = [...L.nobeat.values()].reduce((a, v) => a + v.length, 0);
+  const tabs = [['conflicts','Village under 2+ offices', L.conflicts.length], ['variants','Spelling variants', L.variants.length], ['spell','-patti spelling', L.spell.length], ['junk','Junk names', L.junk.length], ['places','Addressees without a place', L.places.length], ['thin','Offices with few areas', L.thin.length], ['beats','Areas without a beat', nBeat]];
+  const offN = id => { const o = OFF.get(id); return `<b>${esc(o.n)}</b> <span class="pin">${fmtPin(o.p)}</span>`; };
+  let body = '';
+  const more = n => n > CLEAN_N ? `<div class="actions" style="justify-content:center;padding:10px 0 0"><button class="btn" id="cMore">Show more (${n - CLEAN_N} left)</button></div>` : '';
+  if (CLEAN_T === 'conflicts'){
+    body = `<div class="alert info" style="margin-bottom:10px">${ico('info')}<div>A village should be delivered by one office. Pick the office that really delivers it — the other links are retired. If they are different villages with the same name, press <b>Different places</b>.</div></div>` +
+      (() => { const few = L.conflicts.filter(l => l.offices.length <= 3), many = L.conflicts.filter(l => l.offices.length > 3); box._many = many;
+        return few.slice(0, CLEAN_N).map(conflictCard).join('') + more(few.length) +
+          (many.length ? `<div class="sec-h" style="margin-top:18px"><h2>Common village names · ${many.length}</h2><button class="btn" id="cMany">Mark all ${many.length} as different places</button></div><div class="alert warn" style="margin-bottom:10px">${ico('info')}<div>Names under 4 or more offices (Mettupatti, Ayyampalayam…) are almost always different villages with the same name. Check the list, then mark them all — or resolve one by one.</div></div>` + many.slice(0, 20).map(conflictCard).join('') : ''); })();
+    function conflictCard(l){ return `<div class="card pad" style="margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b style="font:800 15px/1.3 var(--font-h)">${esc(l.n)}</b>${l.pins.length > 1 ? `<span class="b bad">${l.pins.length} PIN Codes</span>` : ''}<span class="b warn">${l.offices.length} offices</span>${l.near ? '<span class="b off">Neighbouring offices — likely one village</span>' : ''}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${l.offices.map(id => `<button class="btn" data-keep="${esc(l.k)}|${esc(id)}" title="Keep only this office">${ico('check','sm')}Only ${offN(id)}</button>`).join('')}<button class="btn ghost" data-shared="${esc(l.k)}">Different places</button></div></div>`; }
+  } else if (CLEAN_T === 'variants'){
+    body = `<div class="alert info" style="margin-bottom:10px">${ico('info')}<div>The same place listed twice under one office with different spellings. Press the spelling to keep — the other becomes its alternative name, so search still finds it.</div></div>` +
+      L.variants.slice(0, CLEAN_N).map((v, i) => `<div class="card pad" style="margin-bottom:8px"><div class="muted" style="font-size:12.5px;margin-bottom:6px">${offN(v.oid)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${v.items.map((x, j) => `<button class="btn" data-merge="${i}|${j}">${ico('check','sm')}Keep “${esc(x.loc.n)}”</button>`).join('')}<button class="btn ghost" data-nodup="${i}">Not the same place</button></div></div>`).join('') + more(L.variants.length);
+  } else if (CLEAN_T === 'spell' || CLEAN_T === 'places'){
+    const rows = L[CLEAN_T];
+    body = `<div class="toolbar" style="margin-bottom:10px;justify-content:space-between"><div class="alert info" style="margin:0;flex:1">${ico('info')}<div>${CLEAN_T === 'spell' ? 'Village names ending -patty / -paty are changed to the directory’s usual <b>-patti</b>. New entries are saved this way automatically.' : 'New addressees are published with their place automatically. These were published before that.'} The old name stays as an alternative, so search still finds it.</div></div>${rows.length ? `<button class="btn okb" id="cAll">${ico('check')}Fix all ${rows.length}</button>` : ''}</div>
+      <div class="tbl-wrap" style="max-height:420px;overflow:auto"><table class="tbl"><thead><tr><th>Now</th><th>Becomes</th><th>Office</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.l.n)}</td><td><b>${esc(x.nn)}</b></td><td>${esc(OFF.get(x.m.o).n)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nothing to fix.</td></tr>'}</tbody></table></div>`;
+  } else if (CLEAN_T === 'junk'){
+    body = `<div class="alert info" style="margin-bottom:10px">${ico('info')}<div>Names too short or coded to be a real place (“GH”, “KVB1&amp;2&amp;3”). Type the full name and press <b>Rename</b>, or <b>Remove</b> it.</div></div>` +
+      L.junk.map((l, i) => l.live.map(m => `<div class="card pad" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="min-width:150px"><b>${esc(l.n)}</b><small class="muted" style="display:block">${esc(OFF.get(m.o).n)}</small></span><input class="inp" style="flex:1;min-width:180px;height:38px" data-jn="${i}|${esc(m.o)}" value="${esc(l.n)}" /><button class="btn okb" data-jren="${i}|${esc(m.o)}">Rename</button><button class="btn danger" data-jdel="${i}|${esc(m.o)}">Remove</button></div>`).join('')).join('') || '<div class="card"><div class="empty"><b>No junk names</b></div></div>';
+  } else if (CLEAN_T === 'thin'){
+    const link = o => location.origin + '/locality/data#/o/' + encodeURIComponent(o.id);
+    body = `<div class="toolbar" style="margin-bottom:10px;justify-content:space-between"><div class="alert info" style="margin:0;flex:1">${ico('info')}<div>Delivery offices with fewer than 3 areas besides their own name. Send each office its data-collection link so the staff can add their areas.</div></div><button class="btn" id="cCopy">${ico('copy')}Copy all links</button><button class="btn" id="cCsv">${ico('down')}CSV</button></div>
+      <div class="tbl-wrap" style="max-height:460px;overflow:auto"><table class="tbl"><thead><tr><th>Sub Division</th><th>Office</th><th>Areas</th><th>Data-collection link</th></tr></thead><tbody>${L.thin.map(o => `<tr><td>${esc(o.sd)}</td><td>${typeBadge(o.t)} ${esc(o.n)}</td><td>${(OLOC.get(o.id) || []).filter(x => x.m.k !== 'office').length}</td><td><a href="${esc(link(o))}" target="_blank" rel="noopener">Open</a> · <button class="f-link" data-cl="${esc(link(o))}">Copy</button></td></tr>`).join('')}</tbody></table></div>`;
+    box._thin = { rows: L.thin, link };
+  } else if (CLEAN_T === 'beats'){
+    const offs = [...L.nobeat.keys()].map(id => OFF.get(id)).sort((a, b) => a.n.localeCompare(b.n));
+    if (!BEAT_OFF || !L.nobeat.has(BEAT_OFF)) BEAT_OFF = offs[0] && offs[0].id;
+    const miss = L.nobeat.get(BEAT_OFF) || [];
+    const used = [...new Set((OLOC.get(BEAT_OFF) || []).map(x => x.m.b).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));
+    body = offs.length ? `<div class="alert info" style="margin-bottom:10px">${ico('info')}<div>Areas of a sub / head office need a postman beat. Pick the beat for each area and press <b>Save beats</b>.</div></div>
+      <div class="toolbar" style="margin-bottom:10px"><select class="inp" id="bOff" style="max-width:420px">${offs.map(o => `<option value="${esc(o.id)}" ${o.id === BEAT_OFF ? 'selected' : ''}>${esc(o.n)} (${L.nobeat.get(o.id).length} without beat)</option>`).join('')}</select><button class="btn okb" id="bSave">${ico('check')}Save beats</button></div>
+      <datalist id="bList">${used.map(b => `<option value="${esc(b)}">`).join('')}${Array.from({ length: 12 }, (_, i) => `<option value="Postman Beat ${i + 1}">`).join('')}</datalist>
+      <div class="card">${miss.map((x, i) => `<div class="vrow"><span class="nm">${esc(x.loc.n)}<small>${esc((KIND[x.m.k] || {}).t || '')}</small></span><input class="inp" list="bList" data-bt="${i}" placeholder="Postman Beat …" style="max-width:220px;height:38px" /></div>`).join('')}</div>` : '<div class="card"><div class="empty"><b>Every sub / head office area has a beat</b></div></div>';
+    box._beat = miss;
+  }
+  box.innerHTML = `<div class="seg" id="cTabs" style="margin-bottom:12px">${tabs.map(([v, t, n]) => `<button data-v="${v}" class="${CLEAN_T === v ? 'on' : ''}">${t} · ${n.toLocaleString('en-IN')}</button>`).join('')}</div>` + body;
+  const again = () => drawCleanup(box, redraw);
+  const run = async (btn, recs, what, count) => {
+    if (!recs.length) return;
+    if (btn) btn.disabled = true;
+    try{ await saveClean(recs, what, count); again(); redraw && redraw(); }catch(e){ toast(friendly(e), 'err'); if (btn) btn.disabled = false; }
+  };
+  $('cTabs').onclick = e => { const b = e.target.closest('button'); if (b){ CLEAN_T = b.dataset.v; CLEAN_N = 40; again(); } };
+  const mo = $('cMore'); if (mo) mo.onclick = () => { CLEAN_N += 40; again(); };
+  box.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => {
+    const [k, oid] = b.dataset.keep.split('|'), l = LBK.get(k); if (!l) return;
+    const now = Date.now(), recs = l.live.filter(m => m.o !== oid).map(m => retireRec(l, m, 'Village conflict resolved: delivered by ' + OFF.get(oid).n, now));
+    run(b, recs, 'Village conflict resolved', 1);
+  });
+  box.querySelectorAll('[data-shared]').forEach(b => b.onclick = () => {
+    const l = LBK.get(b.dataset.shared); if (!l) return;
+    const now = Date.now(); run(b, l.offices.map(oid => markRec(l, oid, 'Shared name confirmed — different places with the same name', now)), 'Marked as different places', 1);
+  });
+  const cm = $('cMany'); if (cm) cm.onclick = () => {
+    const many = box._many; if (!confirm('Mark ' + many.length + ' common village names as different places with the same name?')) return;
+    const now = Date.now(), recs = []; many.forEach(l => l.offices.forEach(oid => recs.push(markRec(l, oid, 'Shared name confirmed — different places with the same name', now))));
+    run(cm, recs, 'Marked as different places', many.length);
+  };
+  box.querySelectorAll('[data-merge]').forEach(b => b.onclick = () => {
+    const [i, j] = b.dataset.merge.split('|').map(Number), v = L.variants[i], keep = v.items[j];
+    const now = Date.now(), recs = [];
+    v.items.forEach((x, n) => { if (n !== j) recs.push(...cleanRecs(x.loc, x.m, keep.loc.n, 'Merged into ' + keep.loc.n + ' (spelling variant)', now + n * 2)); });
+    run(b, recs, 'Spelling variants merged', 1);
+  });
+  box.querySelectorAll('[data-nodup]').forEach(b => b.onclick = () => {
+    const v = L.variants[+b.dataset.nodup], now = Date.now();
+    run(b, v.items.map(x => markRec(x.loc, v.oid, 'Not a duplicate — different places', now)), 'Marked as different places', 1);
+  });
+  const all = $('cAll'); if (all) all.onclick = () => {
+    const rows = L[CLEAN_T]; if (!confirm((CLEAN_T === 'spell' ? 'Change the spelling of ' : 'Add the place to ') + rows.length + ' names?\n\nExample: ' + rows[0].l.n + ' → ' + rows[0].nn)) return;
+    const now = Date.now(), recs = [];
+    rows.forEach((x, n) => recs.push(...cleanRecs(x.l, x.m, x.nn, CLEAN_T === 'spell' ? 'Spelling standardised to -patti' : 'Place added to the addressee name', now + n * 2)));
+    run(all, recs, CLEAN_T === 'spell' ? 'Spelling standardised' : 'Place added to addressees', rows.length);
+  };
+  box.querySelectorAll('[data-jren]').forEach(b => b.onclick = () => {
+    const [i, oid] = b.dataset.jren.split('|'), l = L.junk[+i], m = l.live.find(x => x.o === oid);
+    const nn = (m.k === 'firm' ? rvWithPlace : (s => LocNames.area(s)))(box.querySelector(`[data-jn="${i}|${CSS.escape(oid)}"]`).value, oid);
+    if (key(nn).length < 4 || key(nn) === l.k) return toast('Type the full, correct name', 'err');
+    run(b, cleanRecs(l, m, nn, 'Renamed from ' + l.n + ' (junk name)', Date.now()), 'Junk name renamed', 1);
+  });
+  box.querySelectorAll('[data-jdel]').forEach(b => b.onclick = () => {
+    const [i, oid] = b.dataset.jdel.split('|'), l = L.junk[+i], m = l.live.find(x => x.o === oid);
+    if (!confirm('Remove “' + l.n + '” from ' + OFF.get(oid).n + '?')) return;
+    run(b, [retireRec(l, m, 'Removed: junk name', Date.now())], 'Junk name removed', 1);
+  });
+  const bo = $('bOff'); if (bo) bo.onchange = () => { BEAT_OFF = bo.value; again(); };
+  const bs = $('bSave'); if (bs) bs.onclick = () => {
+    const now = Date.now(), recs = []; let n = 0;
+    box.querySelectorAll('[data-bt]').forEach(inp => {
+      const v = clean(inp.value); if (!v) return;
+      const beat = /^\d+$/.test(v) ? 'Postman Beat ' + v : v, x = box._beat[+inp.dataset.bt];
+      recs.push(...cleanRecs(x.loc, x.m, x.loc.n, 'Beat set to ' + beat, now + (n++) * 2, beat));
+    });
+    if (!n) return toast('Type a beat for at least one area', 'err');
+    run(bs, recs, 'Beats saved', n);
+  };
+  box.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => copy(b.dataset.cl, 'Link copied'));
+  const cc = $('cCopy'); if (cc) cc.onclick = () => copy(box._thin.rows.map(o => o.n + ' — ' + box._thin.link(o)).join('\n'), 'Links copied');
+  const cv = $('cCsv'); if (cv) cv.onclick = () => downloadCsv('Offices_with_few_areas.csv', [['Sub Division','Office','Type','PIN','Areas','Data-collection link']].concat(box._thin.rows.map(o => [o.sd, o.n, o.t, o.p, (OLOC.get(o.id) || []).filter(x => x.m.k !== 'office').length, box._thin.link(o)])));
+}
 /* @rv-end */
 let RV_X = null, RV_OF = null, RV_FLAGS = new Map(), REQ_CHK = 'all';
 function rvRefresh(){
@@ -1717,7 +1881,8 @@ const rvLevel = r => { const f = RV_FLAGS.get(r.id); return !f ? '' : !f.length 
 function rvRowNote(r){
   if (!rvOpen(r)) return '';
   const f = RV_FLAGS.get(r.id) || [], raw = rvName(r), fixed = rvPub(r);
-  return (fixed !== raw && r.kind !== 'delete' ? `<span class="rvfix" style="display:block">Will publish as <b>${esc(fixed)}</b> (${key(fixed) !== key(raw) ? 'place added' : 'auto-corrected'})</span>` : '') +
+  const auto = rvAutoFirm(r);
+  return (auto || (fixed !== raw && r.kind !== 'delete') ? `<span class="rvfix" style="display:block">Will publish as ${auto ? 'addressee: ' : ''}<b>${esc(fixed)}</b> (${[auto ? 'sent as an area — switched to Addressee' : '', key(fixed) !== key(LocNames.area(raw)) ? 'place added' : '', key(LocNames.area(raw)) !== key(raw) ? '-patti spelling' : '', !auto && key(fixed) === key(raw) ? 'auto-corrected' : ''].filter(Boolean).join(', ')})</span>` : '') +
     (f.length ? `<span class="rvl">${f.map(x => `<span class="rvf ${x.s}">${ico('alert')}${esc(x.t)}</span>`).join('')}</span>` : '');
 }
 
@@ -2046,7 +2211,7 @@ function canApprove(r){
 }
 function recordsFor(r, note){
   const now = Date.now(), recs = [];
-  const base = { locality: rvTidy(r.locality), loc_key: r.loc_key, request_id: r.id, verified_by: ACTOR, verified_at_ms: now, active: true, aliases: r.aliases || [], category: r.kind === 'firm' ? FIRM : (r.category || null), beat: r.beat || null };
+  const base = { locality: rvTidy(r.locality), loc_key: r.loc_key, request_id: r.id, verified_by: ACTOR, verified_at_ms: now, active: true, aliases: r.aliases || [], category: rvIsFirm(r) && r.kind !== 'modify' ? FIRM : (r.category || null), beat: r.beat || null };
   const R = (o) => recs.push(Object.assign({ id: uid('LV') }, base, o));
   if (r.kind === 'alias') R({ action:'alias', office_id: r.current_office_id || null, remarks: note || null });
   else if (r.kind === 'delete') R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Removed' + (r.details ? ': ' + r.details : '') + (note ? ' — ' + note : '') });
@@ -2121,17 +2286,7 @@ function drawQuality(el){
   const srcPin = LOCS.filter(l => l.live.some(m => m.sp));
   const S = (k, v, cls) => `<div class="stat ${cls||''}"><div class="k">${k}</div><div class="v">${Number(v).toLocaleString('en-IN')}</div></div>`;
   const issues = D.issues || [];
-  // published addressees that do not yet name their place: "Library" → "Library, Paluvanji"
-  if (REQS && !RV_X) rvRefresh();
-  const noPlace = [];
-  for (const l of LOCS) for (const m of l.live){
-    if (m.k !== 'firm') continue;
-    const nn = rvWithPlace(l.n, m.o);
-    if (key(nn) !== l.k) noPlace.push({ l, m, nn });
-  }
-  el.innerHTML = `${noPlace.length ? `<div class="section" style="margin-top:0"><div class="sec-h"><h2>Addressees without a place · ${noPlace.length}</h2><button class="btn okb" id="qPlace">${ico('check')}Add the place to all ${noPlace.length}</button></div>
-      <div class="alert info" style="margin-bottom:10px">${ico('info')}<div>New addressees are published with their place automatically. These were published before that — the button renames each one, keeping the old name as an alternative so search still finds it.</div></div>
-      <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table class="tbl"><thead><tr><th>Now</th><th>Becomes</th><th>Office</th></tr></thead><tbody>${noPlace.map(x => `<tr><td>${esc(x.l.n)}</td><td><b>${esc(x.nn)}</b></td><td>${esc(OFF.get(x.m.o).n)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+  el.innerHTML = `<div class="section" style="margin-top:0"><div class="sec-h"><h2>Clean-up tools</h2><span class="aside">Each fix is recorded in Audit history under your name</span></div><div id="qTools"></div></div>
     <div class="grid g4">${S('Office links', allMaps)}${S('Verified', ver, 'ok')}${S('Awaiting verification', allMaps-ver, 'warn')}${S('Names under 2+ offices', multi.length, 'warn')}${S('Names with 2+ PIN Codes', pinConf.length, 'red')}${S('Offices with no localities', noLoc.length, '')}${S('Source PIN mismatches', srcPin.length, 'red')}${S('Import notes', issues.length, '')}</div>
     <div class="section"><div class="sec-h"><h2>Import reconciliation notes</h2><span class="aside">From the last data build · ${fmtDate(Date.parse(D.generated))}</span></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Source</th><th>Ref</th><th>Detail</th></tr></thead><tbody>${issues.map(i => `<tr><td><span class="b ${/UNRESOLVED|INVALID|MISMATCH/.test(i.c)?'bad':'warn'}">${esc(i.c.replace(/_/g,' '))}</span></td><td>${esc(i.s)}</td><td>${esc(i.r)}</td><td>${esc(i.t)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No open notes.</td></tr>'}</tbody></table></div></div>
@@ -2144,24 +2299,7 @@ function drawQuality(el){
     LOCS.forEach(l => l.live.filter(m => m.sp).forEach(m => { const o = OFF.get(m.o); rows.push([l.n, 'Source PIN ' + m.sp + ' vs ' + o.p, o.n, o.t, o.p, o.sd, (D.sources[String(m.s).split(',')[0]]||{}).name]); }));
     downloadCsv('Unresolved_Localities_Karur_Division.csv', rows);
   };
-  const qp = $('qPlace');
-  if (qp) qp.onclick = async () => {
-    if (!confirm('Rename ' + noPlace.length + ' published addressees to include their place?\n\nExample: ' + noPlace[0].l.n + ' → ' + noPlace[0].nn)) return;
-    qp.disabled = true;
-    const now = Date.now(), recs = [];
-    const rec = o => recs.push(Object.assign({ id: uid('LV'), request_id: null, verified_by: ACTOR, active: true, category: FIRM }, o));
-    for (const x of noPlace){
-      rec({ action:'retire', locality: x.l.n, loc_key: x.l.k, office_id: x.m.o, aliases: [], beat: x.m.b || null, remarks: 'Renamed to ' + x.nn + ' (place added)', verified_at_ms: now });
-      rec({ action:'add', locality: x.nn, loc_key: key(x.nn), office_id: x.m.o, aliases: [x.l.n].concat(x.l.al || []), beat: x.m.b || null, remarks: 'Place added to the addressee name', verified_at_ms: now + 1 });
-    }
-    try{
-      for (let i = 0; i < recs.length; i += 200) await SB.upsert('app_locality_records', recs.slice(i, i + 200));
-      audit('edit', ACTOR, { detail: { what: 'place added to addressee names', count: noPlace.length } });
-      RECORDS.push(...recs); indexData();
-      toast(noPlace.length + ' addressees renamed', 'ok');
-      drawAdmTab();
-    }catch(e){ toast(friendly(e), 'err'); qp.disabled = false; }
-  };
+  drawCleanup($('qTools'), () => { if ($('admTabs')) drawAdmTab(); });
 }
 function drawReports(el){
   const sds = ['Karur','Aravakurichi','Kulittalai','Manaparai'];

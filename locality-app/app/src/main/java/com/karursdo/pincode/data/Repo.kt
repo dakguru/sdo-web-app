@@ -399,18 +399,24 @@ object Repo {
                 put("id", uid("LV")); put("action", action); put("locality", locality); put("loc_key", locKey)
                 put("office_id", office?.let { JsonPrimitive(it) } ?: JsonNull)
                 put("aliases", JsonArray(aliases.map { JsonPrimitive(it) }))
-                put("category", (if (r.kind == "firm") FIRM else r.category)?.let { JsonPrimitive(it) } ?: JsonNull)
+                put("category", (if (r.kind == "firm" || (r.kind in setOf("new", "missing") && Names.looksFirm(Names.tidy(r.locality)))) FIRM else r.category)?.let { JsonPrimitive(it) } ?: JsonNull)
                 put("remarks", remarks?.let { JsonPrimitive(it) } ?: JsonNull)
                 put("request_id", r.id); put("verified_by", s.actor); put("verified_at_ms", verifiedAt); put("active", true)
                 put("beat", r.beat?.let { JsonPrimitive(it) } ?: JsonNull)
             }
         }
         val n = note.ifBlank { null }
+        // sent as an area but clearly an addressee (school, bank, office…): published as an addressee
+        val isFirm = r.kind == "firm" || r.category == FIRM || (r.kind in setOf("new", "missing") && Names.looksFirm(Names.tidy(r.locality)))
+        // the name it is published under — same rules as the website (Names.kt ⇄ locality-names.js)
+        val isPlace: (String) -> Boolean = { g -> d?.lbk?.get(key(g))?.live?.any { it.k != "firm" } == true }
+        fun pub(raw: String?, officeId: String?): String =
+            if (isFirm) Names.withPlace(raw, d?.off?.get(officeId), isPlace) else Names.area(raw)
         when (r.kind) {
             "alias" -> rec("alias", r.currentOfficeId, remarks = n)
             "delete" -> rec("retire", r.currentOfficeId, aliases = emptyList(), remarks = "Removed" + (r.details?.let { ": $it" } ?: "") + (n?.let { " — $it" } ?: ""))
             "modify" -> {
-                val nn = clean(r.newName)
+                val nn = pub(r.newName, r.proposedOfficeId ?: r.currentOfficeId)
                 rec("retire", r.currentOfficeId, aliases = emptyList(), remarks = "Renamed to $nn")
                 // Records apply in verified_at_ms, id order (ids are random), so the add is stamped
                 // 1 ms after the retire — otherwise a beat-only or case-only edit, whose loc_key is
@@ -423,7 +429,9 @@ object Repo {
             else -> {
                 if (r.kind == "correction" && r.currentOfficeId != null)
                     rec("retire", r.currentOfficeId, aliases = emptyList(), remarks = "Corrected to " + (d?.off?.get(r.proposedOfficeId)?.n ?: "") + (n?.let { " — $it" } ?: ""))
-                rec("add", r.proposedOfficeId, remarks = n)
+                val nm = pub(r.locality, r.proposedOfficeId); val nk = key(nm)
+                rec("add", r.proposedOfficeId, locality = nm, locKey = nk,
+                    aliases = if (nk == r.locKey) r.aliases else listOf(Names.tidy(r.locality)) + r.aliases, remarks = n)
             }
         }
         Supabase.upsert("app_locality_records", JsonArray(recs))

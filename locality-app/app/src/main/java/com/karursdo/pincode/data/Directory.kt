@@ -100,7 +100,11 @@ class Directory private constructor(
                 r.action == "add" && r.officeId != null && off.containsKey(r.officeId) -> {
                     var m = l.m.find { it.o == r.officeId && it.ret == null }
                     if (m == null) {
-                        m = Mapping(r.officeId, if (r.category == FIRM) "firm" else "added", "APP", "Request " + (r.requestId ?: ""), r.beat)
+                        // a clean-up rename / beat change keeps what the mapping was (village, beat area…)
+                        val was = l.m.find { it.o == r.officeId && it.ret != null }
+                            ?: map[key(r.aliases.firstOrNull())]?.m?.find { it.o == r.officeId && it.ret != null }
+                        val kind = if (r.category == FIRM) "firm" else if (was != null && was.k != "firm") was.k else "added"
+                        m = Mapping(r.officeId, kind, was?.s ?: "APP", was?.r ?: ("Request " + (r.requestId ?: "")), r.beat)
                         l.m += m
                     }
                     m.v = stamp
@@ -115,6 +119,7 @@ class Directory private constructor(
             l.m = l.m.filter { off.containsKey(it.o) }.toMutableList()
             l.live = l.m.filter { it.ret == null }
             if (l.live.isEmpty()) continue
+            l.n = Names.tidy(l.n)          // capitals / punctuation fixed for display; the key does not change
             l.ph = phon(l.n)
             l.ak = l.al.map { key(it) to phon(it) }
             l.w = clean(l.n).lowercase().split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
