@@ -4,18 +4,32 @@
 
    Renders into <div id="dir-export"></div> using the host page's card styles.
    Data (staff, mobiles, office master) is fetched fresh at download time, so
-   edits made on any page are always reflected. Pay details are never included.
+   edits made on any page are always reflected.
 
-   Columns: Sl. No · Name of the Official · Designation · Name of their Office
-   · BO/SO · Office ID · Account Office · Mobile Number
-   Sorted office-name ascending, then official-name ascending, grouped
-   sub-division-wise (Excel: one sheet per sub-division; PDF: one section). */
+   Every personal, service, office, identity and bank detail held for the
+   official is exported; pay amounts (earnings / deductions) are not.
+   Excel: one column per detail (see COLS) — columns with no data at all in the
+   selection are dropped. PDF: the same details stacked into fewer columns so
+   they fit A4 landscape (see PDF_COLS).
+   Grouped sub-division-wise (Excel: one sheet each; PDF: one section each). */
 (function(){
   const host=document.getElementById('dir-export');
   if(!host) return;
   const cln=v=>(v==null?'':String(v)).trim();
   const say=(m,err)=>{ if(typeof toast==='function') toast(m,err); else alert(m); };
-  const HEADERS=['Sl. No','Name of the Official','Designation','Name of their Office','BO/SO','Office ID','Account Office','Mobile Number'];
+  // Excel columns: [heading, row key, width, kind]. 'must' columns stay even when empty.
+  const COLS=[
+    ['Name of the Official','name',30,'must'],['Employee / Resource ID','id',14,'must'],['Staff Type','typeLabel',13,'must'],
+    ['Designation','desig',24,'must'],['Name of their Office','officeName',28,'must'],['BO/SO','boso',7,'must'],
+    ['Office ID','oid',11,'must'],['Account Office','acct',24,'must'],['Mobile Number','mobile',14,'must'],
+    ['Date of Birth','dob',13,'date'],['Date of Joining','doj',14,'date'],['Gender','gender',9],['Level','level',8],
+    ['Father / Guardian','father',26],['Community','community',11],['Education','education',16],
+    ['Email','email',30],['Address','address',44],['PIN Code','pin',10],
+    ['PAN','pan',13],['Aadhaar','aadhaar',15],
+    ['Bank Account No.','bankAcc',19],['IFSC','ifsc',14],['Bank Type','bankType',10],
+    ['Establishment','est',26],['Est. Key','estKey',12],['Post ID','postId',12],['Payroll ID','payrollId',12],['DDO Office ID','ddo',13],
+    ['Status','status',13],['Date of Exit','exitDate',13,'date'],['Exit Reason','exitReason',22],['Remarks','remarks',28],
+  ];
   const BOSO={BPO:'BO',SPO:'SO',SDO:'SO',HPO:'HO'};
   const UNMAPPED='(Not in office master)';
 
@@ -37,7 +51,7 @@
       '<button class="btn" id="dx-xlsx">&#128202; Download Excel</button>'+
       '<button class="btn" id="dx-pdf">&#128196; Download PDF</button>'+
     '</div>'+
-    '<div class="muted" style="font-size:12px;margin-top:8px">Sl. No &middot; Name of the Official &middot; Designation &middot; Name of their Office &middot; BO/SO &middot; Office ID &middot; Account Office &middot; Mobile Number &mdash; sorted by Account Office, then office, then designation (BPM &middot; ABPM &middot; Dak Sevak); grouped sub-division-wise. Pay details are never included.</div>';
+    '<div class="muted" style="font-size:12px;margin-top:8px">All details of each official: name, employee ID, designation, office, account office, mobile, date of birth, date of joining, gender, level, PAN, bank account, establishment and post IDs, status (plus father&rsquo;s name, address, Aadhaar etc. for outsiders) &mdash; sorted by Account Office, then office, then designation (BPM &middot; ABPM &middot; Dak Sevak); grouped sub-division-wise. Contains personal and bank details &mdash; share with care. Pay amounts are not included.</div>';
   const subSel=host.querySelector('#dx-sub'), typeSel=host.querySelector('#dx-type'), xlsBtn=host.querySelector('#dx-xlsx'), pdfBtn=host.querySelector('#dx-pdf');
 
   // ---- Data sources: Supabase first (the app's real store), /api/* only as a
@@ -99,6 +113,15 @@
     }catch(e){}
   },0);
 
+  // yyyy-mm-dd → dd-mm-yyyy; anything else unchanged.
+  const dmy=v=>{ const t=cln(v), m=t.match(/^(\d{4})-(\d{2})-(\d{2})/); return m? m[3]+'-'+m[2]+'-'+m[1] : t; };
+  // dd-mm-yyyy → a real Excel date cell (sortable / filterable); other text stays as text.
+  const dateCell=v=>{
+    const m=v.match(/^(\d{2})-(\d{2})-(\d{4})$/); if(!m) return v;
+    const serial=Date.UTC(+m[3],+m[2]-1,+m[1])/86400000+25569;
+    return serial>60? {t:'n',v:serial,z:'dd-mm-yyyy'} : v;
+  };
+
   /* ---------- data assembly (always fetched fresh) ---------- */
   async function buildRows(){
     if(window.KarurScope){ try{ await KarurScope.load(); }catch(e){} }
@@ -126,6 +149,29 @@
         name,
         desig: isOut? (cln(e.post_desc)||'Outsider') : cln(e.Post_desc),
         mobile: isOut? cln(e.mobile_no) : cln(mobiles[cln(e.Employee_id)]),
+        typeLabel: isOut?'Outsider':(e._type==='GDS'?'GDS':'Departmental'),
+        id: cln(isOut? e.resource_id : e.Employee_id),
+        dob: dmy(isOut? e.date_of_birth : e.Date_of_birth),
+        doj: isOut? '' : dmy(cln(e.Date_of_join)||e._joinedDeptDate),
+        gender: cln(isOut? e.gender : e.Gender),
+        level: cln(e.Level),
+        father: cln(e.father_name),
+        community: cln(e.community),
+        education: cln(e.education_qualification),
+        email: cln(e.personal_email_id),
+        address: [e.address1,e.address2,e.address3,e.address4].map(cln).filter(Boolean).join(', '),
+        pin: cln(e.pin_code),
+        pan: cln(isOut? e.pan_number : e.Pancard_number),
+        aadhaar: cln(e.aadhaar_number),
+        bankAcc: cln(isOut? e.bank_acc_no : e.Bank_acc_no),
+        ifsc: cln(isOut? e.ifsc_code : e.IFSC_code),
+        bankType: cln(isOut? e.bank_type : e.Bank_type),
+        est: cln(e.Est_description), estKey: cln(e.Est_key), postId: cln(e.Post_id),
+        payrollId: cln(e.Payroll_id), ddo: cln(e.DDO_Office_ID),
+        // Directory status, as shown on the page (not the payroll bill's "Approved" / "Paid").
+        status: isOut? cln(e.resource_status) : (cln(e._status)||'Active'),
+        exitDate: dmy(e._exitDate), exitReason: cln(e._exitReason),
+        remarks: cln(isOut? e.remarks : (e._exitRemarks||e._addRemarks)),
       });
     }
     return rows;
@@ -166,12 +212,15 @@
   function downloadExcel(groups,sub,typeKey){
     const wb=XLSX.utils.book_new();
     const used=new Set();
+    const cols=COLS.filter(c=>c[3]==='must'||groups.some(([,rows])=>rows.some(r=>r[c[1]])));
     for(const [g,rows] of groups){
       let nm=g.replace(/[\\\/?*\[\]:]/g,' ').trim().slice(0,31)||'Sheet';
       let i=2; while(used.has(nm)){ nm=nm.slice(0,28)+' '+(i++); } used.add(nm);
-      const aoa=[HEADERS, ...rows.map((r,i2)=>[i2+1,r.name,r.desig,r.officeName,r.boso,r.oid,r.acct,r.mobile])];
+      const aoa=[['Sl. No',...cols.map(c=>c[0])],
+        ...rows.map((r,i2)=>[i2+1,...cols.map(c=>c[3]==='date'?dateCell(r[c[1]]):r[c[1]])])];
       const ws=XLSX.utils.aoa_to_sheet(aoa);
-      ws['!cols']=[{wch:6},{wch:32},{wch:24},{wch:30},{wch:7},{wch:11},{wch:26},{wch:14}];
+      ws['!cols']=[{wch:6},...cols.map(c=>({wch:c[2]}))];
+      ws['!autofilter']={ref:ws['!ref']};
       XLSX.utils.book_append_sheet(wb,ws,nm);
     }
     XLSX.writeFile(wb,fileBase(sub,typeKey)+'.xlsx');
@@ -187,6 +236,19 @@
       .catch(e=>{ pdfLoad=null; throw e; });
     return pdfLoad;
   }
+  // Stacked cells: "Label: value" lines, blanks skipped.
+  const lines=(...a)=>a.map(x=>Array.isArray(x)?(x[1]?x[0]+': '+x[1]:''):x).filter(Boolean).join('\n');
+  const PDF_COLS=[
+    ['Sl.',24,(r,i)=>String(i+1)],
+    ['Name / ID',112,r=>lines(r.name,['ID',r.id],['Father',r.father],r.gender,r.community)],
+    ['Designation',88,r=>lines(r.desig,r.typeLabel===r.desig?'':r.typeLabel,['Level',r.level],['Edn',r.education])],
+    ['Office','auto',r=>lines(r.officeName+(r.boso?' ('+r.boso+')':''),['ID',r.oid],['A/c Office',r.acct])],
+    ['Birth / Joining',76,r=>lines(['DOB',r.dob],['DOJ',r.doj])],
+    ['Contact',104,r=>lines(r.mobile,r.email,r.address,['PIN',r.pin])],
+    ['PAN / Bank',112,r=>lines(['PAN',r.pan],['Aadhaar',r.aadhaar],['A/c',r.bankAcc],['IFSC',r.ifsc],['Bank',r.bankType])],
+    ['Establishment / IDs',104,r=>lines(r.est,['Est. key',r.estKey],['Post ID',r.postId],['Payroll ID',r.payrollId],['DDO',r.ddo])],
+    ['Status',60,r=>lines(r.status,['Exit',r.exitDate],r.exitReason,r.remarks)],
+  ];
   function downloadPdf(groups,sub,typeKey){
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
@@ -199,20 +261,21 @@
       doc.text('Sub Division: '+g+'   ·   '+(TYPES[typeKey]||TYPES.BOTH).label+'   ·   '+rows.length+' officials   ·   generated '+today(),pageW/2,58,{align:'center'});
       doc.autoTable({
         startY:72,
-        head:[HEADERS],
-        body:rows.map((r,i)=>[String(i+1),r.name,r.desig,r.officeName,r.boso,r.oid,r.acct,r.mobile]),
-        styles:{font:'helvetica',fontSize:8,cellPadding:3.5,overflow:'linebreak',textColor:[30,41,59]},
+        head:[PDF_COLS.map(c=>c[0])],
+        body:rows.map((r,i)=>PDF_COLS.map(c=>c[2](r,i))),
+        rowPageBreak:'avoid',
+        styles:{font:'helvetica',fontSize:7,cellPadding:3,overflow:'linebreak',textColor:[30,41,59]},
         headStyles:{fillColor:[31,56,100],textColor:255,fontStyle:'bold'},
         alternateRowStyles:{fillColor:[243,246,252]},
-        columnStyles:{0:{cellWidth:36,halign:'right'},4:{cellWidth:42,halign:'center'},5:{cellWidth:64},7:{cellWidth:84}},
-        margin:{left:24,right:24,top:72,bottom:34},
+        columnStyles:Object.fromEntries(PDF_COLS.map((c,i)=>[i,{cellWidth:c[1],...(i===0?{halign:'right'}:{}),...(i===1?{textColor:[15,23,42]}:{})}])),
+        margin:{left:24,right:24,top:28,bottom:34},
       });
     });
     const n=doc.getNumberOfPages();
     for(let i=1;i<=n;i++){
       doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120,130,145);
       doc.text('Page '+i+' of '+n,pageW-24,pageH-16,{align:'right'});
-      doc.text('No pay details included · generated from the Employee Directory',24,pageH-16);
+      doc.text('Contains personal and bank details — for official use only · generated from the Employee Directory',24,pageH-16);
     }
     doc.save(fileBase(sub,typeKey)+'.pdf');
   }
