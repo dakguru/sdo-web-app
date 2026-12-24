@@ -1737,6 +1737,17 @@ async function saveClean(recs, what, count){
   RECORDS.push(...recs); indexData();
   toast(what + ' · ' + count + ' done', 'ok');
 }
+// An area that was stored as an addressee: drop the place that was added to it and list it as an area again.
+const bareName = (l, oid) => { const p = LocNames.placeOf(OFF.get(oid)); const re = p && new RegExp(',\\s*' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'); return re && re.test(l.n) ? clean(l.n.replace(re, '')) : l.n; };
+function toAreaRecs(l, m, nn, now){
+  const nk = key(nn), why = 'Listed as an area, not an addressee', out = [];
+  const rec = o => out.push(Object.assign({ id: uid('LV'), request_id: null, verified_by: ACTOR, active: true, category: 'Area' }, o));
+  out.push(Object.assign(retireRec(l, m, why, now), { category: FIRM }));
+  const tgt = LBK.get(nk);
+  if (tgt && tgt !== l && tgt.live.some(x => x.o === m.o && x.k !== 'firm')) rec({ action:'alias', locality: tgt.n, loc_key: nk, office_id: m.o, aliases: [l.n], beat: null, remarks: why, verified_at_ms: now + 1 });
+  else rec({ action:'add', locality: nn, loc_key: nk, office_id: m.o, aliases: nk === l.k ? (l.al || []) : [l.n].concat(l.al || []), beat: m.b || null, remarks: why, verified_at_ms: now + 1 });
+  return out;
+}
 const VILLAGE_K = ['office','fixed','unfixed','village','closed'];
 // neighbouring offices: one accounts to the other, or two B.Os of the same account office — a shared village name there is most likely one village
 const nearOff = (a, b) => { a = OFF.get(a); b = OFF.get(b); return !!(a && b && (a.pa === b.id || b.pa === a.id || (a.t === 'BO' && b.t === 'BO' && a.pa && a.pa === b.pa))); };
@@ -1756,17 +1767,30 @@ function cleanLists(){
   const junk = LOCS.filter(isJunk);
   const places = [];
   for (const l of LOCS) for (const m of l.live){ if (m.k !== 'firm') continue; const nn = rvWithPlace(l.n, m.o); if (key(nn) !== key(LocNames.area(l.n))) places.push({ l, m, nn }); }
+  // addressees whose name is really an area: ends like one ("College Nagar", "E.B Office Road") or is a known village / area name
+  const firmArea = [];
+  for (const l of LOCS) for (const m of l.live){
+    if (m.k !== 'firm') continue;
+    const nn = bareName(l, m.o);
+    if (LocNames.looksFirm(nn)) continue;
+    // an address after a firm ("KVB Central Office, Erode Road") is still an addressee: only short or firm-free names count
+    if (nn.includes(',')) continue;
+    const areaShaped = LocNames.AREA_END.test(nn) || /\b(street|nagar|colony|theru|road|salai|veedhi|layout)\b/i.test(nn);
+    const villageEnd = /(karai|kottai|kurichi|thurai|malai|mangalam|nallur|vadi|valasu|medu|kadu|pudur|puram|patti|palayam|ur)$/i.test(key(nn));
+    if (!RV_FIRM.test(nn) ? (areaShaped || villageEnd || rvIsPlace(nn)) : (areaShaped && nn.split(/\s+/).length <= 3)) firmArea.push({ l, m, nn, sure: areaShaped || nn !== l.n });
+  }
   const thin = [...OFF.values()].filter(o => o.dl !== 'ND' && (OLOC.get(o.id) || []).filter(x => x.m.k !== 'office').length < 3)
     .sort((a, b) => a.sd.localeCompare(b.sd) || a.n.localeCompare(b.n));
   const nobeat = new Map();
   for (const [oid, arr] of OLOC){ const o = OFF.get(oid); if (o.t === 'BO' || o.dl === 'ND') continue; const miss = arr.filter(x => !x.m.b && !['office','firm'].includes(x.m.k)); if (miss.length) nobeat.set(oid, miss); }
-  return { conflicts, variants, spell, junk, places, thin, nobeat };
+  firmArea.sort((a, b) => b.sure - a.sure);
+  return { conflicts, variants, spell, junk, places, firmArea, thin, nobeat };
 }
 let CLEAN_T = 'conflicts', CLEAN_N = 40, BEAT_OFF = null;
 function drawCleanup(box, redraw){
   if (REQS && !RV_X) rvRefresh();
   const L = cleanLists(), nBeat = [...L.nobeat.values()].reduce((a, v) => a + v.length, 0);
-  const tabs = [['conflicts','Village under 2+ offices', L.conflicts.length], ['variants','Spelling variants', L.variants.length], ['spell','-patti spelling', L.spell.length], ['junk','Junk names', L.junk.length], ['places','Addressees without a place', L.places.length], ['thin','Offices with few areas', L.thin.length], ['beats','Areas without a beat', nBeat]];
+  const tabs = [['conflicts','Village under 2+ offices', L.conflicts.length], ['variants','Spelling variants', L.variants.length], ['spell','-patti spelling', L.spell.length], ['junk','Junk names', L.junk.length], ['places','Addressees without a place', L.places.length], ['firmArea','Areas listed as addressees', L.firmArea.length], ['thin','Offices with few areas', L.thin.length], ['beats','Areas without a beat', nBeat]];
   const offN = id => { const o = OFF.get(id); return `<b>${esc(o.n)}</b> <span class="pin">${fmtPin(o.p)}</span>`; };
   let body = '';
   const more = n => n > CLEAN_N ? `<div class="actions" style="justify-content:center;padding:10px 0 0"><button class="btn" id="cMore">Show more (${n - CLEAN_N} left)</button></div>` : '';
@@ -1784,6 +1808,10 @@ function drawCleanup(box, redraw){
     const rows = L[CLEAN_T];
     body = `<div class="toolbar" style="margin-bottom:10px;justify-content:space-between"><div class="alert info" style="margin:0;flex:1">${ico('info')}<div>${CLEAN_T === 'spell' ? 'Village names ending -patty / -paty are changed to the directory’s usual <b>-patti</b>. New entries are saved this way automatically.' : 'New addressees are published with their place automatically. These were published before that.'} The old name stays as an alternative, so search still finds it.</div></div>${rows.length ? `<button class="btn okb" id="cAll">${ico('check')}Fix all ${rows.length}</button>` : ''}</div>
       <div class="tbl-wrap" style="max-height:420px;overflow:auto"><table class="tbl"><thead><tr><th>Now</th><th>Becomes</th><th>Office</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.l.n)}</td><td><b>${esc(x.nn)}</b></td><td>${esc(OFF.get(x.m.o).n)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nothing to fix.</td></tr>'}</tbody></table></div>`;
+  } else if (CLEAN_T === 'firmArea'){
+    body = `<div class="toolbar" style="margin-bottom:10px;justify-content:space-between"><div class="alert info" style="margin:0;flex:1">${ico('info')}<div>These are streets, colonies or villages that were stored as addressees, so a place was added to them. <b>Make area</b> lists each one as an area again, without the added place. The sure ones are ticked; the rest (village-like names) are left for you to check. Fix the ticked ones together, or one at a time.</div></div>${L.firmArea.length ? `<button class="btn okb" id="faAll">${ico('check')}Make ticked ones areas</button>` : ''}</div>
+      <div class="tbl-wrap" style="max-height:460px;overflow:auto"><table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="faTick" title="Tick all" /></th><th>Listed now as addressee</th><th>Becomes area</th><th>Office</th><th></th></tr></thead><tbody>${L.firmArea.map((x, i) => `<tr><td><input type="checkbox" data-fat="${i}" ${x.sure ? 'checked' : ''} /></td><td>${esc(x.l.n)}${x.sure ? '' : ' <span class="b warn">check</span>'}</td><td><b>${esc(x.nn)}</b></td><td>${esc(OFF.get(x.m.o).n)}</td><td><button class="btn" data-fa="${i}">Make area</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing to fix.</td></tr>'}</tbody></table></div>`;
+    box._fa = L.firmArea;
   } else if (CLEAN_T === 'junk'){
     body = `<div class="alert info" style="margin-bottom:10px">${ico('info')}<div>Names too short or coded to be a real place (“GH”, “KVB1&amp;2&amp;3”). Type the full name and press <b>Rename</b>, or <b>Remove</b> it.</div></div>` +
       L.junk.map((l, i) => l.live.map(m => `<div class="card pad" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="min-width:150px"><b>${esc(l.n)}</b><small class="muted" style="display:block">${esc(OFF.get(m.o).n)}</small></span><input class="inp" style="flex:1;min-width:180px;height:38px" data-jn="${i}|${esc(m.o)}" value="${esc(l.n)}" /><button class="btn okb" data-jren="${i}|${esc(m.o)}">Rename</button><button class="btn danger" data-jdel="${i}|${esc(m.o)}">Remove</button></div>`).join('')).join('') || '<div class="card"><div class="empty"><b>No junk names</b></div></div>';
@@ -1841,6 +1869,14 @@ function drawCleanup(box, redraw){
     const now = Date.now(), recs = [];
     rows.forEach((x, n) => recs.push(...cleanRecs(x.l, x.m, x.nn, CLEAN_T === 'spell' ? 'Spelling standardised to -patti' : 'Place added to the addressee name', now + n * 2)));
     run(all, recs, CLEAN_T === 'spell' ? 'Spelling standardised' : 'Place added to addressees', rows.length);
+  };
+  box.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const x = box._fa[+b.dataset.fa]; run(b, toAreaRecs(x.l, x.m, x.nn, Date.now()), 'Made an area', 1); });
+  const fat = $('faTick'); if (fat) fat.onchange = () => box.querySelectorAll('[data-fat]').forEach(c => c.checked = fat.checked);
+  const faa = $('faAll'); if (faa) faa.onclick = () => {
+    const pick = [...box.querySelectorAll('[data-fat]')].filter(c => c.checked).map(c => box._fa[+c.dataset.fat]);
+    if (!pick.length) return toast('Tick at least one', 'err');
+    if (!confirm('List ' + pick.length + ' entr' + (pick.length === 1 ? 'y' : 'ies') + ' as areas (without the added place)?')) return;
+    const now = Date.now(); run(faa, pick.flatMap(x => toAreaRecs(x.l, x.m, x.nn, now)), 'Made areas', pick.length);
   };
   box.querySelectorAll('[data-jren]').forEach(b => b.onclick = () => {
     const [i, oid] = b.dataset.jren.split('|'), l = L.junk[+i], m = l.live.find(x => x.o === oid);
