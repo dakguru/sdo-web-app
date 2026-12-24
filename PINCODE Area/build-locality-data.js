@@ -144,6 +144,17 @@ if (snapPath && fs.existsSync(snapPath)) {
   }
 }
 
+// --- PIN corrections (confirmed by the Karur SDO) — win over both office masters ---
+const PIN_FIX = [
+  { name: 'Manmangalam S.O', pin: '639009' },   // 24-12-2026: the masters still carry Vengamedu's 639006
+];
+for (const f of PIN_FIX) {
+  const o = offices.find(x => x.name === f.name);
+  if (!o) { issue('PIN_FIX', 'SDO', '', `${f.name} has a confirmed PIN ${f.pin} but was not found in the office masters.`); continue; }
+  if (o.pin !== f.pin) issue('PIN_FIX', 'SDO', o.id, `${o.name}: PIN ${o.pin} in the office masters corrected to ${f.pin} (confirmed by the Karur SDO).`);
+  o.pin = f.pin;
+}
+
 // --- Closed offices (confirmed by the Karur SDO, 16-12-2026) ---
 // They leave the directory; the place name stays as a locality of the office that now delivers it.
 const CLOSED = [
