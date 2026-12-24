@@ -23,8 +23,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // -Pvc=<n> builds a test copy that reports an older version code (to see the update banner).
-        versionCode = (findProperty("vc") as String?)?.toInt() ?: 11
-        versionName = "1.0.10"
+        versionCode = (findProperty("vc") as String?)?.toInt() ?: 12
+        versionName = "1.0.11"
         buildConfigField("String", "SUPABASE_URL", "\"${secret("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${secret("SUPABASE_ANON_KEY")}\"")
     }

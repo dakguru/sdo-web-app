@@ -1,11 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.10",
+  "versionCode": 12,
+  "versionName": "1.0.11",
   "url": "https://krrsdo.vercel.app/locality/android",
   "notes": [
-    "Cleaner names: VIP Nagar, MGR Nagar, KK Nagar and other initials written correctly",
-    "Addressees show their place, e.g. Panchayat Office, Mayanur",
-    "Entries with several places or door numbers are stopped with a hint",
-    "Schools, banks, offices and temples typed as areas are saved as addressees"
+    "Latest build of the PIN Directory app",
+    "Includes the name clean-up, addressee places and entry checks"
   ]
 }
