@@ -506,6 +506,9 @@ function parseAS() {
     const window = {};
     new Function('window', fs.readFileSync(path.join(ROOT, 'Leave Orders', 'locality-names.js'), 'utf8'))(window);
     for (const L of locOut) L.n = window.LocNames.tidy(L.n);
+    // spacing and commas corrected on 24-12-2026 (same letters, so the search key does not change)
+    const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'name-fixes.json'), 'utf8'));
+    for (const L of locOut) L.n = FIX[L.n] || L.n;
   }
   fs.writeFileSync(OUT, JSON.stringify(data));
   console.log(`offices ${offOut.length} (HO ${offOut.filter(o => o.t === 'HO').length}, SO ${offOut.filter(o => o.t === 'SO').length}, BO ${offOut.filter(o => o.t === 'BO').length})`);
