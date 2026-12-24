@@ -289,6 +289,8 @@ mark{background:#fff3c4;color:inherit;border-radius:3px;padding:0}
 .seg{display:inline-flex;background:#eceff4;padding:4px;border-radius:13px;gap:3px;flex-wrap:wrap}
 .seg button{border:0;background:transparent;padding:8px 13px;border-radius:10px;font:700 12.5px/1 var(--font);color:var(--muted);transition:all .15s}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(16,24,40,.1)}
+.rvl{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.rvf{display:inline-flex;align-items:flex-start;gap:5px;padding:4px 8px;border-radius:7px;font:600 12px/1.35 var(--font);background:var(--warn-50);color:#93370d}.rvf.high{background:var(--bad-50);color:#b42318}.rvf .i{width:13px;height:13px;flex:none;margin-top:1px}.rvfix{font:500 12px/1.4 var(--font);color:var(--muted);margin-top:4px}.rvfix b{color:#067647}
+#reqChk button.hi.on{color:#b42318}#reqChk button.md.on{color:#b54708}#reqChk button.fine.on{color:#067647}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .lpill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;font:600 13.5px/1.3 var(--font);text-align:left;transition:border-color .15s,background .15s}
 .lpill:hover{border-color:#c9cfd9;background:#fafbfc}
@@ -848,14 +850,14 @@ function indexData(){
   for (const r of RECORDS){
     if (!r.active) continue;
     let l = map.get(r.loc_key);
-    if (!l && (r.action === 'add' || r.action === 'alias')){ l = { n:r.locality, k:r.loc_key, al:[], m:[] }; map.set(l.k, l); }
+    if (!l && (r.action === 'add' || r.action === 'alias')){ l = { n:rvTidy(r.locality), k:r.loc_key, al:[], m:[] }; map.set(l.k, l); }
     if (!l) continue;
     (r.aliases||[]).forEach(a => { a = clean(a); if (a && !l.al.includes(a)) l.al.push(a); });
     if (r.category) l.cat = r.category;
     if (r.remarks && r.action !== 'retire') l.rem = r.remarks;
     if (r.action === 'add' && r.office_id && OFF.has(r.office_id)){
       // an edit (retire + add from one request) may change only capitals / spacing, which keeps the same key
-      if (r.request_id && l.m.some(x => x.o === r.office_id && x.ret && x.ret.rq === r.request_id)) l.n = r.locality;
+      if (r.request_id && l.m.some(x => x.o === r.office_id && x.ret && x.ret.rq === r.request_id)) l.n = rvTidy(r.locality);
       let m = l.m.find(x => x.o === r.office_id && !x.ret);
       if (!m){ m = { o:r.office_id, k: r.category === FIRM ? 'firm' : 'added', s:'APP', r:'Request '+(r.request_id||'') }; if (r.beat) m.b = r.beat; l.m.push(m); }
       m.v = { by:r.verified_by, at:r.verified_at_ms };
@@ -1596,6 +1598,147 @@ async function sendBasket(o, items, btn){
   }catch(e){ toast(friendly(e), 'err'); btn.disabled = false; }
 }
 
+/* ---------- smart review: flag open requests that look wrongly entered ---------- */
+/* @rv-begin (pure: tested offline against the live requests) */
+// Auto-correct how a name is written: "Vip Nagar" → "VIP Nagar", "Mgr nagar" → "MGR Nagar", "School ,Athur" → "School, Athur".
+const RV_ACR = new Set('VIP MGR VOC KK KMC KVB TNEB EB PACCS PACS PHC GH NH LIC SBI IOB ICICI HDFC IDFC UCO IOCL BPCL HPCL BSNL TNPL VAO PWD RTO ADW GHSS HSS PUMS PUPS CSI RC ESI ITI TVS TNSTC SIPCOT AP KG KR KP KN RS SKS NKN AKC LRG LGB PKG VKG KGB OKR VGB SNM MLA AWPS NCPM NSK BC CAK AK APR AVP VMG TNHB CBCID SBCID IDC NDC KVSS OMYA SF CF MM TRD ATM ICDS BDO DEO CEO DSP SP TV KPR SRM SRV VKA'.split(' '));
+const RV_KEEP = new Set(['st','rd','dr','mr','mrs','ms','smt','nr','pvt','ltd','bldg','mkt','extn','thru','hr','jn','jn','sr','jr']);
+const RV_SMALL = new Set(['of','and','the','for','to','in','at','on','by','or','near']);
+function rvTidy(s){
+  s = clean(s).replace(/\s+([,.;:)])/g, '$1').replace(/([,;])(?=[A-Za-z0-9])/g, '$1 ').replace(/\(\s+/g, '(').replace(/[\s,;:\-]+$/, '')
+    .replace(/([a-z]{3,})\.$/i, '$1').replace(/\s+/g, ' ');
+  // written all in capitals: start from lower case (initials come back from the list)
+  if (/[A-Z]{3}/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
+  let first = true;
+  return s.replace(/[A-Za-z]+/g, (w, at) => {
+    const prev = s.charAt(at - 1), isFirst = first; first = false;
+    if (/\d/.test(prev) && /^(st|nd|rd|th)$/i.test(w)) return w.toLowerCase();       // 1st, 2nd
+    if (prev === "'" ) return w;                                                       // St.Joseph's
+    const U = w.toUpperCase(), lo = w.toLowerCase();
+    if (RV_ACR.has(U)) return U;
+    if (w === lo || (w.length > 1 && w === U && w.length > 5) || /^[A-Z]?[a-z]+[A-Z]/.test(w)){
+      if (!isFirst && RV_SMALL.has(lo)) return lo;
+      // vowel-less short words are initials: "Kvb" → "KVB" (but keep St, Rd, Pvt, Ltd…)
+      if (w.length >= 2 && w.length <= 4 && !/[aeiouy]/i.test(w) && !RV_KEEP.has(lo)) return U;
+      return w === U && w.length <= 5 ? w : lo.charAt(0).toUpperCase() + lo.slice(1);
+    }
+    if (/^[A-Z][a-z]+$/.test(w) && w.length >= 2 && w.length <= 4 && !/[aeiouy]/i.test(w) && !RV_KEEP.has(lo)) return U;
+    return w;
+  });
+}
+const RV_FIRM = /\b(schools?|college|universit\w*|society|socity|bank|temples?|kovil|koil|church\w*|mosque|masjid|darga|offices?|hospital|clinic|medicals?|pharmacy|mills?|tex|textiles?|traders?|trading|company|industr\w*|enterprises?|agenc\w*|stores?|shops?|hall|mahal|hotels?|restaurants?|hostels?|centre|center|station|substation|paccs|pacs|cooperative|co-?operative|coperative|depot|factory|ltd|limited|pvt|private|corporation|board|union|panchayath?|vao|ang[ae]n[wv]+adi|balvadi|balwadi|police|court|library|bunk|petrol|fuels?|motors?|garage|metals?|bricks|blocks|packers|packag\w*|process(ing)?|unit|coach|services?|sales|trust|sangam|convent|matric\w*|academy|institut\w*|polytechnic|iti|lodge|theat(re|er)|bakery|kalyana|marriage|godown|warehouse|plant|farms?|dairy|milk|bsnl|tneb|tnpl|ration|veterinary|phc|ghss|hss|pups|adw|kvb|sbi|iob|icici|hdfc|axis|lic|construction|shelter|showroom|agro|spinning|weaving|exports?|imports?|fashions?|home|residency|apartments?|church|mutt|ashram|seminary|nursery|creche|quarters|camp|tower|complex|plaza|mall|market|bazaar|gas|lpg|cinemas?|works|workshop|press|printers|studio|cable|finance|chit|fund|insurance|courier|transports?|travels|logistics|hardwares?|electricals?|electronics|furniture|jewel\w*|gold|silks?|sarees?|readymades?|tailors?|steels?|cements?|timber|saw|rice|oil|flour|sugar|cotton|yarn|tiles|granites?|quarry|crusher|blue|hollow|hallow|bus|lorry|auto|tractors?|lubricators?|mission|foundation|hr|sec|middle|primary|elementary|higher|government|govt|panchayatunion|commission\w*|director|inspector|disability|welfare|agriculture|agricultural|horticulture|cooperatives?|credit|teachers?|pension\w*|pums|pups|mines|packs|chits|grama|educational|statistics|resource|development|ccc|dam|gh|mobiles?|dairies|polymers?|chamber|committee|market\w*|pues|churuch|apartments?|mandapam|cooperative|sosaity)\b/i;
+const RV_GENERIC = /\b(the|of|and|for|in|at|a|an|govt|government|panchayat|panchayath|union|primary|middle|high|higher|secondary|elementary|aided|school|schools|hr|sec|girls|boys|matric|matriculation|cooperative|co|operative|coperative|credit|society|socity|agricultural|agriculture|bank|office|offices|vao|health|centre|center|sub|post|temple|church|mosque|hostel|social|justice|veterinary|hospital|anganvadi|anganwadi|ration|shop|library|police|station|milk|producers|adw|pups|ghss|hss|phc|paccs|pacs|tneb|eb|assistant|director|inspector|staff|teachers|for|new|old|main|branch|primaryschool)\b/gi;
+const RV_AREA_END = /\b(nagar|colony|layout|lay out|street|extension|extn|road|salai|garden|gardens|city|avenue|enclave|park|cross|puram|pudur|puthur|patti|patty|palayam|kadu|medu|valasu|thottam|kalam|kulam|ur)\.?\s*(\d+(st|nd|rd|th)?\s*(cross|street)?)?$/i;
+// Names that legitimately repeat in many villages: a clash with another office means nothing.
+const RV_COMMON = /\b(nagar|street|st|colony|cross|layout|lay out|extension|extn|road|salai|garden|gardens|city|avenue|enclave|park|lane|quarters|main|bazaar|veedhi|theru|samathuvapuram|samathuvapuram|housing|board|indira|kudiyiruppu|ward|north|south|east|west|middle|new|old|mettu|kalani|ac|harijan|adi\s?dravidar|ad colony|periyar|ambedkar|ambethkar|anna|gandhi|kamaraj|mgr|nehru|vinayagar|mariamman|amman|murugan|pillaiyar|perumal|bus stand|market)\b/i;
+const rvDistinct = (nm, firm) => !RV_COMMON.test(nm) && !(firm && rvNoPlace(nm));
+const rvNoPlace = nm => clean(nm.replace(RV_GENERIC, ' ').replace(/[^A-Za-z ]/g, ' ')).replace(/\b\w{1,2}\b/g, '').trim().length < 3;
+function rvLev(a, b){
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let p = Array.from({length:b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++){ const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j-1] + 1, p[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); p = c; }
+  return p[b.length];
+}
+// sound-alike key that keeps the numbers: "9th Cross" and "10th Cross" are different places
+const rvPh = s => phon(s) + '#' + (key(s).match(/\d+/g) || []).join('.');
+const rvSim = (a, b) => { a = phon(a); b = phon(b); return 1 - rvLev(a, b) / Math.max(a.length, b.length, 1); };
+// Built once per load of the requests: what the directory and the other pending entries already hold.
+function rvIndex(reqs){
+  const byPh = new Map(), place = new Map(), pend = new Map();
+  const put = (m, k, v) => { if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  for (const l of LOCS){
+    put(byPh, rvPh(l.n), l);
+    // villages / office names only: street names ("Gandhi Nagar") repeat across offices
+    if (l.live.some(m => ['office','fixed','unfixed','village','closed'].includes(m.k))) put(place, rvPh(l.n), l);
+  }
+  for (const r of reqs){ if (rvOpen(r)) put(pend, rvPh(rvName(r)), r); }
+  return { byPh, place, pend };
+}
+const l0n = l => l && l.n;
+const rvOpen = r => ['Submitted','Under Review','Clarification Required'].includes(r.status);
+const rvName = r => clean(r.kind === 'modify' && r.new_name ? r.new_name : r.locality);
+const rvOff = id => (OFF.get(id) || {}).n || '?';
+// → [{s:'high'|'med', t:'why'}]; empty when nothing looks wrong
+function rvCheck(r, X){
+  const out = [], add = (s, t) => { if (!out.some(x => x.t === t)) out.push({ s, t }); };
+  const nm = rvTidy(rvName(r)), k = key(nm), ph = rvPh(nm), to = r.proposed_office_id || r.current_office_id;
+  const isFirm = r.kind === 'firm' || r.category === FIRM;
+  const isArea = ['new','missing','modify','correction'].includes(r.kind) && !isFirm;
+  const words = nm.split(/\s+/);
+  // --- how the name is written ---
+  const seps = (nm.match(/[,&;+]|\band\b/gi) || []).length;
+  if (/\d\s*(?:[,'&]|and)\s*\d|\b\d+\s*(?:to|-)\s*\d+\s*(?:st|nd|rd|th)?\s*cross/i.test(nm)) add('high', 'Several crosses / parts in one entry — enter each separately');
+  else if (seps >= 2 || (isArea && (/&|[A-Za-z]\s*\/\s*[A-Za-z]/.test(nm) || /\band\b/i.test(nm)))) add('high', 'Looks like several places in one entry — split it');
+  else if (isFirm && seps >= 1 && nm.split(/[,&;+]|\band\b/i).filter(p => RV_FIRM.test(p)).length >= 2) add('high', 'Looks like several addressees in one entry — split it');
+  if (/\d+\s*\/\s*\d*|\bhouse\b|\bd\.?\s?no\b|\bdoor\b|\bplot\b|\d{3,}\s*to\s*\d+/i.test(nm)) add('high', 'Has a door / house number — enter the area name only');
+  if (/[^\x00-\x7F]/.test(nm)) add('med', 'Has Tamil or other non-English letters');
+  if (/_|[a-z]{2,}\d|\d(?!(?:st|nd|rd|th)\b)[a-z]{2,}/i.test(nm.replace(/\b\d+(?:st|nd|rd|th)\b/gi, ''))) add('med', 'Letters and numbers run together — check spelling');
+  if (/^\s*\d+\s*[.)\-]|\s-\s?\d+\s*$|^[^A-Za-z0-9(]|[,.]{2,}|'s[A-Z]/.test(nm)) add('med', 'Stray numbering or punctuation');
+  if (/\b[a-z]+[A-Z]/.test(nm)) add('med', 'Mixed capitals — check spelling');
+  if (k.length < 4) add('high', 'Name too short to be a real place');
+  if (nm.length > 60) add('med', 'Very long — looks like a description or address, not a name');
+  // --- kind of entry ---
+  if (isArea && RV_FIRM.test(nm) && !RV_AREA_END.test(nm) && !/\b(street|nagar|colony|layout|lay out|theru|road|salai|veedhi)\b/i.test(nm)) add('med', 'Looks like an addressee / firm, entered as an area');
+  if (isFirm && !RV_FIRM.test(nm)) add('med', 'No institution / firm word — is this really an area?');
+  if (isFirm && rvNoPlace(nm)) add('high', 'No place in the name — the same addressee exists in many villages');
+  // --- against the directory ---
+  if (['new','missing','firm','correction'].includes(r.kind) || (r.kind === 'modify' && key(r.new_name) !== r.loc_key)){
+    const distinct = rvDistinct(nm, isFirm) && rvDistinct(l0n(LBK.get(k)) || nm, isFirm);
+    const same = LBK.get(k), alike = (X.byPh.get(ph) || []).filter(l => l !== same);
+    for (const l of [same].concat(alike).filter(Boolean)){
+      const offs = l.offices;
+      if (!offs.length) continue;
+      if (r.kind === 'correction' && offs.includes(r.proposed_office_id)) continue;
+      if (offs.includes(to)) add(l === same ? 'high' : 'med', l === same ? 'Already in the directory for this office — duplicate' : `Same as “${l.n}”, already listed here — spelling variant?`);
+      else if (distinct) add('high', `“${l.n}” is already listed under ${offs.slice(0, 2).map(rvOff).join(', ')}${offs.length > 2 ? ' +' + (offs.length - 2) : ''} — check which office delivers it`);
+    }
+  }
+  // a village named inside the entry ("School, Kurinikulathupatti") that belongs to another office
+  if ((isFirm || /,/.test(nm)) && ['new','missing','firm'].includes(r.kind) && words.length > 1){
+    const parts = nm.split(/[,(]/), last = clean(parts[parts.length - 1]).replace(/[).]/g, '');
+    const cands = new Set([last, words[words.length - 1], words.slice(-2).join(' '), words[0], words.slice(0, 2).join(' ')].map(clean).filter(c => key(c).length >= 7 && key(c) !== k && !RV_COMMON.test(c) && !RV_FIRM.test(c) && !/^(agr?aharam|pudh?ur|puthur|kalam|medu|palayam|pudupatti|colony|nagar)$/i.test(key(c))));
+    for (const c of cands){
+      const hits = (X.place.get(rvPh(c)) || []).filter(l => !l.offices.includes(to));
+      const own = (X.byPh.get(rvPh(c)) || []).some(l => l.offices.includes(to));
+      if (hits.length && !own){ add('high', `Mentions “${hits[0].n}”, a village of ${hits[0].offices.slice(0, 2).map(rvOff).join(', ')} — right office?`); break; }
+    }
+  }
+  // --- against the other pending entries ---
+  const twins = (X.pend.get(ph) || []).filter(x => x !== r && x.id !== r.id);
+  const elsewhere = rvDistinct(nm, isFirm) ? twins.filter(x => (x.proposed_office_id || x.current_office_id) !== to) : [];
+  if (elsewhere.length) add('high', `Also sent for ${[...new Set(elsewhere.map(x => rvOff(x.proposed_office_id || x.current_office_id)))].slice(0, 2).join(', ')} (${elsewhere[0].id}) — only one office can deliver it`);
+  const here = twins.filter(x => (x.proposed_office_id || x.current_office_id) === to && x.kind === r.kind);
+  if (here.length) add('med', `Entered more than once for this office (${here.map(x => x.id).slice(0, 2).join(', ')})`);
+  // --- renames and removals ---
+  if (r.kind === 'modify' && r.new_name && key(r.new_name) !== r.loc_key && rvSim(r.locality, r.new_name) < 0.55) add('high', `Rename changes the name completely: “${clean(r.locality)}” → “${clean(r.new_name)}”`);
+  if (r.kind === 'delete'){
+    const l = LBK.get(r.loc_key);
+    if (l && l.live.some(m => m.o === r.current_office_id && m.k === 'office')) add('high', 'Removes the village the post office is named after');
+    if (!/:\s*\S/.test(String(r.details || '').replace(/^Data collection[^·]*·/, ''))) add('med', 'Removal with no reason given');
+    if (l && l.offices.length === 1 && l.offices[0] === r.current_office_id) add('med', 'No other office lists it — it will vanish from the directory');
+  }
+  // --- missing details ---
+  const o = OFF.get(to);
+  if (isArea && r.kind !== 'modify' && o && o.t !== 'BO' && !r.beat) add('med', 'No postman beat chosen for a ' + (o.t === 'HO' ? 'head' : 'sub') + ' office area');
+  return out.sort((a, b) => (a.s === 'high' ? 0 : 1) - (b.s === 'high' ? 0 : 1));
+}
+/* @rv-end */
+let RV_X = null, RV_OF = null, RV_FLAGS = new Map(), REQ_CHK = 'all';
+function rvRefresh(){
+  if (RV_OF === REQS) return;
+  RV_OF = REQS; RV_FLAGS = new Map();
+  if (!REQS) return;
+  RV_X = rvIndex(REQS);
+  for (const r of REQS) if (rvOpen(r)) RV_FLAGS.set(r.id, rvCheck(r, RV_X));
+}
+const rvLevel = r => { const f = RV_FLAGS.get(r.id); return !f ? '' : !f.length ? 'fine' : f.some(x => x.s === 'high') ? 'high' : 'med'; };
+function rvRowNote(r){
+  if (!rvOpen(r)) return '';
+  const f = RV_FLAGS.get(r.id) || [], raw = rvName(r), fixed = rvTidy(raw);
+  return (fixed !== raw ? `<span class="rvfix" style="display:block">Will publish as <b>${esc(fixed)}</b> (auto-corrected)</span>` : '') +
+    (f.length ? `<span class="rvl">${f.map(x => `<span class="rvf ${x.s}">${ico('alert')}${esc(x.t)}</span>`).join('')}</span>` : '');
+}
+
 /* ---------- updates ---------- */
 const KIND_T = { correction:'Move to another office', new:'New area', missing:'Missing area', alias:'Alternative name', firm:'New addressee / firm', modify:'Rename area', delete:'Remove area' };
 const nameChanged = r => r.kind === 'modify' && !!r.new_name && r.new_name !== r.locality;
@@ -1605,7 +1748,7 @@ function reqItem(r, admin){
   const cur = r.current_office_id && OFF.get(r.current_office_id), nw = r.proposed_office_id && OFF.get(r.proposed_office_id);
   const kindT = kindText(r);
   const sel = admin && ['Submitted','Under Review','Clarification Required'].includes(r.status) && canApprove(r);
-  return `<div class="req" role="button" tabindex="0" data-req="${esc(r.id)}">${sel?`<input type="checkbox" class="check" data-pick-req="${esc(r.id)}" aria-label="Select" style="margin-top:10px" />`:''}<span class="ric qi ${r.kind==='delete'||r.status==='Rejected'?'o':r.status==='Implemented'||r.status==='Approved'?'g':'n'}">${ico({correction:'flag',delete:'x',modify:'log',firm:'office'}[r.kind]||'plus')}</span><span style="flex:1;min-width:0"><span class="rt" style="font:800 15px/1.3 var(--font-h);display:flex;gap:7px;flex-wrap:wrap;align-items:center">${esc(r.locality)}${nameChanged(r)?` → ${esc(r.new_name)}`:''} <span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span></span>
+  return `<div class="req" role="button" tabindex="0" data-req="${esc(r.id)}">${sel?`<input type="checkbox" class="check" data-pick-req="${esc(r.id)}" aria-label="Select" style="margin-top:10px" />`:''}<span class="ric qi ${r.kind==='delete'||r.status==='Rejected'?'o':r.status==='Implemented'||r.status==='Approved'?'g':'n'}">${ico({correction:'flag',delete:'x',modify:'log',firm:'office'}[r.kind]||'plus')}</span><span style="flex:1;min-width:0"><span class="rt" style="font:800 15px/1.3 var(--font-h);display:flex;gap:7px;flex-wrap:wrap;align-items:center">${esc(r.locality)}${nameChanged(r)?` → ${esc(r.new_name)}`:''} <span class="b ${ST_CLS[r.status]||'off'}">${esc(r.status)}</span></span>${admin?rvRowNote(r):''}
     <span class="rs" style="display:block;font:500 13px/1.45 var(--font);color:var(--muted);margin-top:3px">${kindT} · ${esc(r.id)} · ${fmtDate(r.created_at_ms)}${admin?` · by <b>${esc(r.submitted_by)}</b>, ${esc(r.submitter_office||'')}`:''}</span>
     ${cur||nw?`<span class="mrow">${cur&&(r.kind==='correction'||!nw||nw.id!==cur.id)?`<span class="pin">${fmtPin(cur.p)}</span>${esc(cur.n)}`:''}${cur&&nw&&nw.id!==cur.id?' → ':''}${nw&&(!cur||nw.id!==cur.id)?`<span class="pin">${fmtPin(nw.p)}</span><b>${esc(nw.n)}</b>`:''}${r.beat?` · ${esc(r.beat)}`:''}</span>`:''}
     ${r.review_note&&!admin?`<span class="rs" style="display:block;margin-top:6px;color:${r.status==='Rejected'?'var(--bad)':'var(--ink-2)'}"><b>Reviewer:</b> ${esc(r.review_note)}</span>`:''}</span></div>`;
@@ -1851,21 +1994,28 @@ function drawAdmTab(){
     const groups = { open:r => ['Submitted','Under Review','Clarification Required'].includes(r.status), done:r => ['Approved','Implemented'].includes(r.status), rejected:r => r.status === 'Rejected', all:() => true };
     const srcOK = r => REQ_SRC === 'all' || (REQ_SRC === 'dc') === isDC(r);
     const qk = key(REQ_Q), qOK = r => !qk || key(r.locality).includes(qk) || key((OFF.get(r.proposed_office_id || r.current_office_id) || {}).n || r.submitter_office || '').includes(qk) || key(r.submitted_by).includes(qk);
+    rvRefresh();
+    const chkOK = r => REQ_CHK === 'all' || (REQ_CHK === 'review' ? ['high','med'].includes(rvLevel(r)) : rvLevel(r) === REQ_CHK);
     const base = REQS.filter(r => srcOK(r) && qOK(r));
-    const rows = base.filter(groups[REQ_ST]);
+    const openBase = base.filter(groups.open);
+    const nChk = { high: openBase.filter(r => rvLevel(r) === 'high').length, med: openBase.filter(r => rvLevel(r) === 'med').length, fine: openBase.filter(r => rvLevel(r) === 'fine').length };
+    let rows = base.filter(groups[REQ_ST]).filter(chkOK);
+    if (REQ_CHK !== 'all') rows = rows.slice().sort((a, b) => (rvLevel(a) === 'high' ? 0 : 1) - (rvLevel(b) === 'high' ? 0 : 1) || (RV_FLAGS.get(b.id)||[]).length - (RV_FLAGS.get(a.id)||[]).length);
     const nDC = REQS.filter(r => isDC(r) && groups.open(r)).length;
     el.innerHTML = `<div class="seg" id="reqSeg" style="margin-bottom:10px">${[['open','Open'],['done','Implemented'],['rejected','Rejected'],['all','All']].map(([v,t]) => `<button data-v="${v}" class="${REQ_ST===v?'on':''}">${t} · ${base.filter(groups[v]).length}</button>`).join('')}</div>` +
       `<div class="toolbar" style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" id="reqSrc" style="margin:0">${[['all','All sources'],['dc','Staff data collection' + (nDC ? ' · ' + nDC + ' open' : '')],['other','Other requests']].map(([v,t]) => `<button data-v="${v}" class="${REQ_SRC===v?'on':''}">${t}</button>`).join('')}</div><input class="inp" id="reqQ" type="search" placeholder="Filter by office, area or name" value="${esc(REQ_Q)}" style="flex:1;min-width:200px;height:40px" /></div>` +
-      (rows.length ? rows.map(r => reqItem(r, true)).join('') : `<div class="card"><div class="empty"><div class="em-ic">${ico('check')}</div><b>Nothing here</b><div>No ${REQ_ST === 'open' ? 'pending' : ''} requests.</div></div></div>`);
+      (REQ_ST === 'open' || REQ_ST === 'all' ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-4px 0 14px"><span style="font:800 11px/1 var(--font);letter-spacing:1px;text-transform:uppercase;color:var(--muted)">${ico('shield','sm')} Smart check</span><div class="seg" id="reqChk" style="margin:0">${[['all','Everything',''],['review','Needs review · ' + (nChk.high + nChk.med),''],['high','Likely wrong · ' + nChk.high,'hi'],['med','Worth a look · ' + nChk.med,'md'],['fine','Looks fine · ' + nChk.fine,'fine']].map(([v,t,c]) => `<button data-v="${v}" class="${c} ${REQ_CHK===v?'on':''}" title="${esc({all:'Every request',review:'Entries the smart check thinks were entered wrongly — verify these first',high:'Very likely wrong: clashes with another office, several places in one entry, door numbers, no place in a firm name…',med:'Probably fine but worth a look: firm filed as an area, no beat, spelling…',fine:'No problems found — safe to approve in bulk'}[v])}">${t}</button>`).join('')}</div></div>` : '') +
+      (rows.length ? rows.map(r => reqItem(r, true)).join('') : `<div class="card"><div class="empty"><div class="em-ic">${ico('check')}</div><b>Nothing here</b><div>${REQ_CHK !== 'all' && REQ_CHK !== 'fine' ? 'The smart check found nothing to flag here.' : 'No ' + (REQ_ST === 'open' ? 'pending ' : '') + 'requests.'}</div></div></div>`);
     $('reqSeg').onclick = e => { const b = e.target.closest('button'); if (b){ REQ_ST = b.dataset.v; drawAdmTab(); } };
     $('reqSrc').onclick = e => { const b = e.target.closest('button'); if (b){ REQ_SRC = b.dataset.v; drawAdmTab(); } };
+    const chk = $('reqChk'); if (chk) chk.onclick = e => { const b = e.target.closest('button'); if (b){ REQ_CHK = b.dataset.v; drawAdmTab(); } };
     let qT; $('reqQ').oninput = e => { clearTimeout(qT); qT = setTimeout(() => { REQ_Q = e.target.value; drawAdmTab(); const i = $('reqQ'); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
     el.querySelectorAll('[data-req]').forEach(b => b.onclick = e => { if (e.target.closest('[data-pick-req]')) return; showReq(REQS.find(r => r.id === b.dataset.req), true); });
     const picks = [...el.querySelectorAll('[data-pick-req]')];
     if (picks.length){
       const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.marginBottom = '12px';
       bar.innerHTML = `<label style="display:flex;gap:8px;align-items:center;font:700 13px/1 var(--font)"><input type="checkbox" class="check" id="pickAll" /> Select all (${picks.length})</label><button class="btn okb" id="bulkOk" disabled>${ico('check')}Approve selected</button>`;
-      $('reqQ').parentNode.after(bar);
+      ($('reqChk') ? $('reqChk').parentNode : $('reqQ').parentNode).after(bar);
       const upd = () => { const n = picks.filter(c => c.checked).length; $('bulkOk').disabled = !n; $('bulkOk').lastChild.textContent = n ? 'Approve selected (' + n + ')' : 'Approve selected'; };
       picks.forEach(c => c.onchange = upd);
       $('pickAll').onchange = e => { picks.forEach(c => c.checked = e.target.checked); upd(); };
@@ -1914,15 +2064,15 @@ function canApprove(r){
 }
 function recordsFor(r, note){
   const now = Date.now(), recs = [];
-  const base = { locality: r.locality, loc_key: r.loc_key, request_id: r.id, verified_by: ACTOR, verified_at_ms: now, active: true, aliases: r.aliases || [], category: r.kind === 'firm' ? FIRM : (r.category || null), beat: r.beat || null };
+  const base = { locality: rvTidy(r.locality), loc_key: r.loc_key, request_id: r.id, verified_by: ACTOR, verified_at_ms: now, active: true, aliases: r.aliases || [], category: r.kind === 'firm' ? FIRM : (r.category || null), beat: r.beat || null };
   const R = (o) => recs.push(Object.assign({ id: uid('LV') }, base, o));
   if (r.kind === 'alias') R({ action:'alias', office_id: r.current_office_id || null, remarks: note || null });
   else if (r.kind === 'delete') R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Removed' + (r.details ? ': ' + r.details : '') + (note ? ' — ' + note : '') });
   else if (r.kind === 'modify'){
-    const nn = clean(r.new_name), to = r.proposed_office_id || r.current_office_id, moved = to !== r.current_office_id;
+    const nn = rvTidy(r.new_name), to = r.proposed_office_id || r.current_office_id, moved = to !== r.current_office_id;
     R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: moved ? 'Moved to ' + (OFF.get(to)||{}).n + (nn !== r.locality ? ' as ' + nn : '') : nn !== r.locality ? 'Renamed to ' + nn : 'Details edited' });
     // 1 ms later than the retire, so a beat-only edit (same name) is applied retire-then-add
-    R({ action:'add', office_id: to, locality: nn, loc_key: key(nn), aliases: key(nn) === r.loc_key ? (r.aliases || []) : [r.locality].concat(r.aliases || []), remarks: note || null, verified_at_ms: now + 1 });
+    R({ action:'add', office_id: to, locality: nn, loc_key: key(nn), aliases: key(nn) === r.loc_key ? (r.aliases || []) : [rvTidy(r.locality)].concat(r.aliases || []), remarks: note || null, verified_at_ms: now + 1 });
   } else {
     if (r.kind === 'correction' && r.current_office_id) R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Corrected to ' + (OFF.get(r.proposed_office_id)||{}).n + (note ? ' — ' + note : '') });
     R({ action:'add', office_id: r.proposed_office_id, remarks: note || null });
