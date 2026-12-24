@@ -1680,7 +1680,6 @@ function rvCheck(r, X){
   // --- kind of entry ---
   if (isArea && RV_FIRM.test(nm) && !RV_AREA_END.test(nm) && !/\b(street|nagar|colony|layout|lay out|theru|road|salai|veedhi)\b/i.test(nm)) add('med', 'Looks like an addressee / firm, entered as an area');
   if (isFirm && !RV_FIRM.test(nm)) add('med', 'No institution / firm word — is this really an area?');
-  if (isFirm && rvNoPlace(nm)) add('high', 'No place in the name — the same addressee exists in many villages');
   // --- against the directory ---
   if (['new','missing','firm','correction'].includes(r.kind) || (r.kind === 'modify' && key(r.new_name) !== r.loc_key)){
     const distinct = rvDistinct(nm, isFirm) && rvDistinct(l0n(LBK.get(k)) || nm, isFirm);
@@ -1722,6 +1721,33 @@ function rvCheck(r, X){
   if (isArea && r.kind !== 'modify' && o && o.t !== 'BO' && !r.beat) add('med', 'No postman beat chosen for a ' + (o.t === 'HO' ? 'head' : 'sub') + ' office area');
   return out.sort((a, b) => (a.s === 'high' ? 0 : 1) - (b.s === 'high' ? 0 : 1));
 }
+// Addressee names carry their place: "Panchayat Office" under Mayanur S.O → "Panchayat Office, Mayanur".
+const rvPlaceOf = o => o ? clean(String(o.n).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\b[HSB]\.?\s?O\.?\s*$/i, '')) : '';
+const RV_PLACE_END = /(pa[td]{1,2}[iy]|patty|palayam|palaiyam|pudur|puthur|pudhur|puram|nallur|kurichi|kurichy|kulam|kottai|medu|valasu|chatram|chathiram|pettai|kadu|malai|thurai|mangalam|samudram|nagar|nagaram|ur|oor|vadi|vasal|vayal|pakkam|kalam|kovil|koil|thottam|thoppu|pallam|pallai)$/i;
+function rvHasPlace(nm, o){
+  const words = clean(nm).replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  const plain = words.filter(w => !RV_FIRM.test(w) && w.replace(RV_GENERIC, '') !== '');
+  const op = rvPlaceOf(o);
+  // the office's own place, or a distinctive word of it ("Puliyur" for Puliyur Cement Factory)
+  if (op && plain.length && (phon(plain.join(' ')).includes(phon(op)) || rvSim(plain.join(' '), op) >= 0.8)) return true;
+  if (op && op.split(/\s+/).some(w => w.length >= 5 && !RV_FIRM.test(w) && plain.some(p => phon(p) === phon(w)))) return true;
+  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= plain.length; i++){
+    const g = plain.slice(i, i + n).join(' '), gk = key(g);
+    if (gk.length < 5) continue;
+    if (gk.length >= 6 && RV_PLACE_END.test(gk)) return true;                     // "...patti", "...palayam"
+    const l = LBK.get(gk) || (RV_X && (RV_X.byPh.get(rvPh(g)) || [])[0]);
+    if (l && l.live && l.live.some(m => m.k !== 'firm')) return true;            // a known village / area
+  }
+  return false;
+}
+function rvWithPlace(nm, officeId){
+  const o = OFF.get(officeId), op = rvPlaceOf(o);
+  nm = rvTidy(nm);
+  return !op || rvHasPlace(nm, o) ? nm : nm + ', ' + op;
+}
+const rvIsFirm = r => r.kind === 'firm' || r.category === FIRM;
+// the name a request will be published under
+const rvPub = r => rvIsFirm(r) && r.kind !== 'delete' ? rvWithPlace(rvName(r), r.proposed_office_id || r.current_office_id) : rvTidy(rvName(r));
 /* @rv-end */
 let RV_X = null, RV_OF = null, RV_FLAGS = new Map(), REQ_CHK = 'all';
 function rvRefresh(){
@@ -1734,8 +1760,8 @@ function rvRefresh(){
 const rvLevel = r => { const f = RV_FLAGS.get(r.id); return !f ? '' : !f.length ? 'fine' : f.some(x => x.s === 'high') ? 'high' : 'med'; };
 function rvRowNote(r){
   if (!rvOpen(r)) return '';
-  const f = RV_FLAGS.get(r.id) || [], raw = rvName(r), fixed = rvTidy(raw);
-  return (fixed !== raw ? `<span class="rvfix" style="display:block">Will publish as <b>${esc(fixed)}</b> (auto-corrected)</span>` : '') +
+  const f = RV_FLAGS.get(r.id) || [], raw = rvName(r), fixed = rvPub(r);
+  return (fixed !== raw && r.kind !== 'delete' ? `<span class="rvfix" style="display:block">Will publish as <b>${esc(fixed)}</b> (${key(fixed) !== key(raw) ? 'place added' : 'auto-corrected'})</span>` : '') +
     (f.length ? `<span class="rvl">${f.map(x => `<span class="rvf ${x.s}">${ico('alert')}${esc(x.t)}</span>`).join('')}</span>` : '');
 }
 
@@ -2069,13 +2095,15 @@ function recordsFor(r, note){
   if (r.kind === 'alias') R({ action:'alias', office_id: r.current_office_id || null, remarks: note || null });
   else if (r.kind === 'delete') R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Removed' + (r.details ? ': ' + r.details : '') + (note ? ' — ' + note : '') });
   else if (r.kind === 'modify'){
-    const nn = rvTidy(r.new_name), to = r.proposed_office_id || r.current_office_id, moved = to !== r.current_office_id;
+    const nn = rvPub(r), to = r.proposed_office_id || r.current_office_id, moved = to !== r.current_office_id;
     R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: moved ? 'Moved to ' + (OFF.get(to)||{}).n + (nn !== r.locality ? ' as ' + nn : '') : nn !== r.locality ? 'Renamed to ' + nn : 'Details edited' });
     // 1 ms later than the retire, so a beat-only edit (same name) is applied retire-then-add
     R({ action:'add', office_id: to, locality: nn, loc_key: key(nn), aliases: key(nn) === r.loc_key ? (r.aliases || []) : [rvTidy(r.locality)].concat(r.aliases || []), remarks: note || null, verified_at_ms: now + 1 });
   } else {
     if (r.kind === 'correction' && r.current_office_id) R({ action:'retire', office_id: r.current_office_id, aliases: [], remarks: 'Corrected to ' + (OFF.get(r.proposed_office_id)||{}).n + (note ? ' — ' + note : '') });
-    R({ action:'add', office_id: r.proposed_office_id, remarks: note || null });
+    // an addressee is published with its place: "Panchayat Office, Mayanur" (search still finds "Panchayat Office")
+    const nm = rvPub(r), bare = rvTidy(r.locality);
+    R({ action:'add', office_id: r.proposed_office_id, remarks: note || null, locality: nm, loc_key: key(nm), aliases: key(nm) === r.loc_key ? (r.aliases || []) : [bare].concat(r.aliases || []) });
   }
   return recs;
 }
@@ -2137,7 +2165,18 @@ function drawQuality(el){
   const srcPin = LOCS.filter(l => l.live.some(m => m.sp));
   const S = (k, v, cls) => `<div class="stat ${cls||''}"><div class="k">${k}</div><div class="v">${Number(v).toLocaleString('en-IN')}</div></div>`;
   const issues = D.issues || [];
-  el.innerHTML = `<div class="grid g4">${S('Office links', allMaps)}${S('Verified', ver, 'ok')}${S('Awaiting verification', allMaps-ver, 'warn')}${S('Names under 2+ offices', multi.length, 'warn')}${S('Names with 2+ PIN Codes', pinConf.length, 'red')}${S('Offices with no localities', noLoc.length, '')}${S('Source PIN mismatches', srcPin.length, 'red')}${S('Import notes', issues.length, '')}</div>
+  // published addressees that do not yet name their place: "Library" → "Library, Paluvanji"
+  if (REQS && !RV_X) rvRefresh();
+  const noPlace = [];
+  for (const l of LOCS) for (const m of l.live){
+    if (m.k !== 'firm') continue;
+    const nn = rvWithPlace(l.n, m.o);
+    if (key(nn) !== l.k) noPlace.push({ l, m, nn });
+  }
+  el.innerHTML = `${noPlace.length ? `<div class="section" style="margin-top:0"><div class="sec-h"><h2>Addressees without a place · ${noPlace.length}</h2><button class="btn okb" id="qPlace">${ico('check')}Add the place to all ${noPlace.length}</button></div>
+      <div class="alert info" style="margin-bottom:10px">${ico('info')}<div>New addressees are published with their place automatically. These were published before that — the button renames each one, keeping the old name as an alternative so search still finds it.</div></div>
+      <div class="tbl-wrap" style="max-height:320px;overflow:auto"><table class="tbl"><thead><tr><th>Now</th><th>Becomes</th><th>Office</th></tr></thead><tbody>${noPlace.map(x => `<tr><td>${esc(x.l.n)}</td><td><b>${esc(x.nn)}</b></td><td>${esc(OFF.get(x.m.o).n)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    <div class="grid g4">${S('Office links', allMaps)}${S('Verified', ver, 'ok')}${S('Awaiting verification', allMaps-ver, 'warn')}${S('Names under 2+ offices', multi.length, 'warn')}${S('Names with 2+ PIN Codes', pinConf.length, 'red')}${S('Offices with no localities', noLoc.length, '')}${S('Source PIN mismatches', srcPin.length, 'red')}${S('Import notes', issues.length, '')}</div>
     <div class="section"><div class="sec-h"><h2>Import reconciliation notes</h2><span class="aside">From the last data build · ${fmtDate(Date.parse(D.generated))}</span></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Source</th><th>Ref</th><th>Detail</th></tr></thead><tbody>${issues.map(i => `<tr><td><span class="b ${/UNRESOLVED|INVALID|MISMATCH/.test(i.c)?'bad':'warn'}">${esc(i.c.replace(/_/g,' '))}</span></td><td>${esc(i.s)}</td><td>${esc(i.r)}</td><td>${esc(i.t)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No open notes.</td></tr>'}</tbody></table></div></div>
     <div class="section"><div class="sec-h"><h2>Names mapped to more than one office · ${multi.length}</h2><button class="btn" id="qExp">${ico('down')}Export unresolved (CSV)</button></div>
@@ -2148,6 +2187,24 @@ function drawQuality(el){
     multi.forEach(l => l.live.forEach(m => { const o = OFF.get(m.o); rows.push([l.n, l.pins.length>1?'PIN conflict':'Multiple offices', o.n, o.t, o.p, o.sd, (D.sources[String(m.s).split(',')[0]]||{}).name || m.s]); }));
     LOCS.forEach(l => l.live.filter(m => m.sp).forEach(m => { const o = OFF.get(m.o); rows.push([l.n, 'Source PIN ' + m.sp + ' vs ' + o.p, o.n, o.t, o.p, o.sd, (D.sources[String(m.s).split(',')[0]]||{}).name]); }));
     downloadCsv('Unresolved_Localities_Karur_Division.csv', rows);
+  };
+  const qp = $('qPlace');
+  if (qp) qp.onclick = async () => {
+    if (!confirm('Rename ' + noPlace.length + ' published addressees to include their place?\n\nExample: ' + noPlace[0].l.n + ' → ' + noPlace[0].nn)) return;
+    qp.disabled = true;
+    const now = Date.now(), recs = [];
+    const rec = o => recs.push(Object.assign({ id: uid('LV'), request_id: null, verified_by: ACTOR, active: true, category: FIRM }, o));
+    for (const x of noPlace){
+      rec({ action:'retire', locality: x.l.n, loc_key: x.l.k, office_id: x.m.o, aliases: [], beat: x.m.b || null, remarks: 'Renamed to ' + x.nn + ' (place added)', verified_at_ms: now });
+      rec({ action:'add', locality: x.nn, loc_key: key(x.nn), office_id: x.m.o, aliases: [x.l.n].concat(x.l.al || []), beat: x.m.b || null, remarks: 'Place added to the addressee name', verified_at_ms: now + 1 });
+    }
+    try{
+      for (let i = 0; i < recs.length; i += 200) await SB.upsert('app_locality_records', recs.slice(i, i + 200));
+      audit('edit', ACTOR, { detail: { what: 'place added to addressee names', count: noPlace.length } });
+      RECORDS.push(...recs); indexData();
+      toast(noPlace.length + ' addressees renamed', 'ok');
+      drawAdmTab();
+    }catch(e){ toast(friendly(e), 'err'); qp.disabled = false; }
   };
 }
 function drawReports(el){
