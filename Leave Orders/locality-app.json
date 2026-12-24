@@ -1,10 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "1.0.8",
+  "versionCode": 10,
+  "versionName": "1.0.9",
   "url": "https://krrsdo.vercel.app/locality/android",
   "notes": [
-    "Approving an edit request (rename or beat change) now keeps the area listed with its new name and beat",
-    "Cards, icons and text resize to fit your phone's screen",
-    "Aravakurichi and Kulittalai Sub Division delivery areas"
+    "Manmangalam S.O now shows its correct PIN Code, 639009"
   ]
 }
