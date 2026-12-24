@@ -744,6 +744,7 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
 <div class="toast" id="toast"></div>
 
 <script src="/leave-orders/supabase-sync.js"></script>
+<script src="/leave-orders/locality-names.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1600,34 +1601,6 @@ async function sendBasket(o, items, btn){
 
 /* ---------- smart review: flag open requests that look wrongly entered ---------- */
 /* @rv-begin (pure: tested offline against the live requests) */
-// Auto-correct how a name is written: "Vip Nagar" → "VIP Nagar", "Mgr nagar" → "MGR Nagar", "School ,Athur" → "School, Athur".
-const RV_ACR = new Set('VIP MGR VOC KK KMC KVB TNEB EB PACCS PACS PHC GH NH LIC SBI IOB ICICI HDFC IDFC UCO IOCL BPCL HPCL BSNL TNPL VAO PWD RTO ADW GHSS HSS PUMS PUPS CSI RC ESI ITI TVS TNSTC SIPCOT AP KG KR KP KN RS SKS NKN AKC LRG LGB PKG VKG KGB OKR VGB SNM MLA AWPS NCPM NSK BC CAK AK APR AVP VMG TNHB CBCID SBCID IDC NDC KVSS OMYA SF CF MM TRD ATM ICDS BDO DEO CEO DSP SP TV KPR SRM SRV VKA'.split(' '));
-const RV_KEEP = new Set(['st','rd','dr','mr','mrs','ms','smt','nr','pvt','ltd','bldg','mkt','extn','thru','hr','jn','jn','sr','jr']);
-const RV_SMALL = new Set(['of','and','the','for','to','in','at','on','by','or','near']);
-function rvTidy(s){
-  s = clean(s).replace(/\s+([,.;:)])/g, '$1').replace(/([,;])(?=[A-Za-z0-9])/g, '$1 ').replace(/\(\s+/g, '(').replace(/[\s,;:\-]+$/, '')
-    .replace(/([a-z]{3,})\.$/i, '$1').replace(/\s+/g, ' ');
-  // written all in capitals: start from lower case (initials come back from the list)
-  if (/[A-Z]{3}/.test(s) && s === s.toUpperCase()) s = s.toLowerCase();
-  let first = true;
-  return s.replace(/[A-Za-z]+/g, (w, at) => {
-    const prev = s.charAt(at - 1), isFirst = first; first = false;
-    if (/\d/.test(prev) && /^(st|nd|rd|th)$/i.test(w)) return w.toLowerCase();       // 1st, 2nd
-    if (prev === "'" ) return w;                                                       // St.Joseph's
-    const U = w.toUpperCase(), lo = w.toLowerCase();
-    if (RV_ACR.has(U)) return U;
-    if (w === lo || (w.length > 1 && w === U && w.length > 5) || /^[A-Z]?[a-z]+[A-Z]/.test(w)){
-      if (!isFirst && RV_SMALL.has(lo)) return lo;
-      // vowel-less short words are initials: "Kvb" → "KVB" (but keep St, Rd, Pvt, Ltd…)
-      if (w.length >= 2 && w.length <= 4 && !/[aeiouy]/i.test(w) && !RV_KEEP.has(lo)) return U;
-      return w === U && w.length <= 5 ? w : lo.charAt(0).toUpperCase() + lo.slice(1);
-    }
-    if (/^[A-Z][a-z]+$/.test(w) && w.length >= 2 && w.length <= 4 && !/[aeiouy]/i.test(w) && !RV_KEEP.has(lo)) return U;
-    return w;
-  });
-}
-const RV_FIRM = /\b(schools?|college|universit\w*|society|socity|bank|temples?|kovil|koil|church\w*|mosque|masjid|darga|offices?|hospital|clinic|medicals?|pharmacy|mills?|tex|textiles?|traders?|trading|company|industr\w*|enterprises?|agenc\w*|stores?|shops?|hall|mahal|hotels?|restaurants?|hostels?|centre|center|station|substation|paccs|pacs|cooperative|co-?operative|coperative|depot|factory|ltd|limited|pvt|private|corporation|board|union|panchayath?|vao|ang[ae]n[wv]+adi|balvadi|balwadi|police|court|library|bunk|petrol|fuels?|motors?|garage|metals?|bricks|blocks|packers|packag\w*|process(ing)?|unit|coach|services?|sales|trust|sangam|convent|matric\w*|academy|institut\w*|polytechnic|iti|lodge|theat(re|er)|bakery|kalyana|marriage|godown|warehouse|plant|farms?|dairy|milk|bsnl|tneb|tnpl|ration|veterinary|phc|ghss|hss|pups|adw|kvb|sbi|iob|icici|hdfc|axis|lic|construction|shelter|showroom|agro|spinning|weaving|exports?|imports?|fashions?|home|residency|apartments?|church|mutt|ashram|seminary|nursery|creche|quarters|camp|tower|complex|plaza|mall|market|bazaar|gas|lpg|cinemas?|works|workshop|press|printers|studio|cable|finance|chit|fund|insurance|courier|transports?|travels|logistics|hardwares?|electricals?|electronics|furniture|jewel\w*|gold|silks?|sarees?|readymades?|tailors?|steels?|cements?|timber|saw|rice|oil|flour|sugar|cotton|yarn|tiles|granites?|quarry|crusher|blue|hollow|hallow|bus|lorry|auto|tractors?|lubricators?|mission|foundation|hr|sec|middle|primary|elementary|higher|government|govt|panchayatunion|commission\w*|director|inspector|disability|welfare|agriculture|agricultural|horticulture|cooperatives?|credit|teachers?|pension\w*|pums|pups|mines|packs|chits|grama|educational|statistics|resource|development|ccc|dam|gh|mobiles?|dairies|polymers?|chamber|committee|market\w*|pues|churuch|apartments?|mandapam|cooperative|sosaity)\b/i;
-const RV_GENERIC = /\b(the|of|and|for|in|at|a|an|govt|government|panchayat|panchayath|union|primary|middle|high|higher|secondary|elementary|aided|school|schools|hr|sec|girls|boys|matric|matriculation|cooperative|co|operative|coperative|credit|society|socity|agricultural|agriculture|bank|office|offices|vao|health|centre|center|sub|post|temple|church|mosque|hostel|social|justice|veterinary|hospital|anganvadi|anganwadi|ration|shop|library|police|station|milk|producers|adw|pups|ghss|hss|phc|paccs|pacs|tneb|eb|assistant|director|inspector|staff|teachers|for|new|old|main|branch|primaryschool)\b/gi;
 const RV_AREA_END = /\b(nagar|colony|layout|lay out|street|extension|extn|road|salai|garden|gardens|city|avenue|enclave|park|cross|puram|pudur|puthur|patti|patty|palayam|kadu|medu|valasu|thottam|kalam|kulam|ur)\.?\s*(\d+(st|nd|rd|th)?\s*(cross|street)?)?$/i;
 // Names that legitimately repeat in many villages: a clash with another office means nothing.
 const RV_COMMON = /\b(nagar|street|st|colony|cross|layout|lay out|extension|extn|road|salai|garden|gardens|city|avenue|enclave|park|lane|quarters|main|bazaar|veedhi|theru|samathuvapuram|samathuvapuram|housing|board|indira|kudiyiruppu|ward|north|south|east|west|middle|new|old|mettu|kalani|ac|harijan|adi\s?dravidar|ad colony|periyar|ambedkar|ambethkar|anna|gandhi|kamaraj|mgr|nehru|vinayagar|mariamman|amman|murugan|pillaiyar|perumal|bus stand|market)\b/i;
@@ -1721,30 +1694,13 @@ function rvCheck(r, X){
   if (isArea && r.kind !== 'modify' && o && o.t !== 'BO' && !r.beat) add('med', 'No postman beat chosen for a ' + (o.t === 'HO' ? 'head' : 'sub') + ' office area');
   return out.sort((a, b) => (a.s === 'high' ? 0 : 1) - (b.s === 'high' ? 0 : 1));
 }
-// Addressee names carry their place: "Panchayat Office" under Mayanur S.O → "Panchayat Office, Mayanur".
-const rvPlaceOf = o => o ? clean(String(o.n).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\b[HSB]\.?\s?O\.?\s*$/i, '')) : '';
-const RV_PLACE_END = /(pa[td]{1,2}[iy]|patty|palayam|palaiyam|pudur|puthur|pudhur|puram|nallur|kurichi|kurichy|kulam|kottai|medu|valasu|chatram|chathiram|pettai|kadu|malai|thurai|mangalam|samudram|nagar|nagaram|ur|oor|vadi|vasal|vayal|pakkam|kalam|kovil|koil|thottam|thoppu|pallam|pallai)$/i;
-function rvHasPlace(nm, o){
-  const words = clean(nm).replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
-  const plain = words.filter(w => !RV_FIRM.test(w) && w.replace(RV_GENERIC, '') !== '');
-  const op = rvPlaceOf(o);
-  // the office's own place, or a distinctive word of it ("Puliyur" for Puliyur Cement Factory)
-  if (op && plain.length && (phon(plain.join(' ')).includes(phon(op)) || rvSim(plain.join(' '), op) >= 0.8)) return true;
-  if (op && op.split(/\s+/).some(w => w.length >= 5 && !RV_FIRM.test(w) && plain.some(p => phon(p) === phon(w)))) return true;
-  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= plain.length; i++){
-    const g = plain.slice(i, i + n).join(' '), gk = key(g);
-    if (gk.length < 5) continue;
-    if (gk.length >= 6 && RV_PLACE_END.test(gk)) return true;                     // "...patti", "...palayam"
-    const l = LBK.get(gk) || (RV_X && (RV_X.byPh.get(rvPh(g)) || [])[0]);
-    if (l && l.live && l.live.some(m => m.k !== 'firm')) return true;            // a known village / area
-  }
-  return false;
+const RV_FIRM = LocNames.FIRM, RV_GENERIC = LocNames.GENERIC, rvTidy = LocNames.tidy, rvPlaceOf = LocNames.placeOf;
+// a known village / area of the directory (not another addressee)
+function rvIsPlace(g){
+  const l = LBK.get(key(g)) || (RV_X && (RV_X.byPh.get(rvPh(g)) || [])[0]);
+  return !!(l && l.live && l.live.some(m => m.k !== 'firm'));
 }
-function rvWithPlace(nm, officeId){
-  const o = OFF.get(officeId), op = rvPlaceOf(o);
-  nm = rvTidy(nm);
-  return !op || rvHasPlace(nm, o) ? nm : nm + ', ' + op;
-}
+const rvWithPlace = (nm, officeId) => LocNames.withPlace(nm, OFF.get(officeId), rvIsPlace);
 const rvIsFirm = r => r.kind === 'firm' || r.category === FIRM;
 // the name a request will be published under
 const rvPub = r => rvIsFirm(r) && r.kind !== 'delete' ? rvWithPlace(rvName(r), r.proposed_office_id || r.current_office_id) : rvTidy(rvName(r));
