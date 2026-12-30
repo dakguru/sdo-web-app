@@ -162,7 +162,7 @@
         </div>
         <div class="field" id="qRolls">
           <label class="q" for="fRolls">Average no. of rolls used per month <span class="req">*</span></label>
-          <input id="fRolls" type="number" inputmode="decimal" min="0" max="500" step="0.1" autocomplete="off" />
+          <input id="fRolls" type="text" inputmode="decimal" maxlength="5" autocomplete="off" />
           <div class="hint">Enter 0 if none.</div>
         </div>
         <div class="field">
@@ -229,6 +229,12 @@
     $('qDate').hidden = !(down && ans('ippb') === '1');
   }
   $('details').addEventListener('change', sync);
+  // Numbers only, no leading zeros, at most one decimal place (015 → 15, 2.5 stays).
+  $('fRolls').addEventListener('input', () => {
+    const el = $('fRolls');
+    const clean = el.value.replace(/[^0-9.]/g, '').replace(/^0+(?=[0-9])/, '').replace(/^([0-9]*)(\.?)([0-9]?).*$/, '$1$2$3');
+    if(clean !== el.value) el.value = clean;
+  });
   const isoToday = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   $('fDate').max = isoToday();
 
