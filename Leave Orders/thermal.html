@@ -90,6 +90,13 @@
   textarea:focus{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px rgba(129,140,248,.16)}
   select,input,textarea{font-size:16px} /* below 16px iPhones zoom in on focus */
   label.q{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;color:var(--ink)}
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .yn label{margin:0;text-transform:none;letter-spacing:0;position:relative;cursor:pointer}
+  .yn input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .yn span{display:block;text-align:center;padding:14px;font:700 16px/1.2 "Inter",sans-serif;color:var(--ink);background:#f8fafc;border:1.5px solid var(--line);border-radius:12px}
+  .yn input:checked + span{background:var(--brand);border-color:var(--brand);color:#fff}
+  .yn input:focus-visible + span{box-shadow:0 0 0 4px rgba(129,140,248,.35)}
+  [hidden]{display:none!important}
   fieldset{border:0;margin:0;padding:0;min-width:0}
   fieldset:disabled{opacity:.55}
 </style>
@@ -128,28 +135,35 @@
       </div>
 
       <fieldset id="details" disabled>
-        <div class="field">
-          <label class="q" for="fSupplied">No. of Thermal Printers supplied <span class="req">*</span></label>
-          <input id="fSupplied" type="number" inputmode="numeric" min="0" max="20" step="1" autocomplete="off" />
-          <div class="hint">Enter 0 if no printer was supplied to your office.</div>
+        <div class="field" id="qSupplied" role="radiogroup" aria-labelledby="qSuppliedQ">
+          <label class="q" id="qSuppliedQ">Thermal Printer supplied? <span class="req">*</span></label>
+          <div class="yn">
+            <label><input type="radio" name="supplied" value="1" /><span>Yes</span></label>
+            <label><input type="radio" name="supplied" value="0" /><span>No</span></label>
+          </div>
         </div>
-        <div id="printerFields">
-          <div class="field">
-            <label class="q" for="fWorking">No. of Thermal Printers working <span class="req">*</span></label>
-            <input id="fWorking" type="number" inputmode="numeric" min="0" max="20" step="1" autocomplete="off" />
+        <div class="field" id="qWorking" role="radiogroup" aria-labelledby="qWorkingQ">
+          <label class="q" id="qWorkingQ">Is the printer working? <span class="req">*</span></label>
+          <div class="yn">
+            <label><input type="radio" name="working" value="1" /><span>Yes</span></label>
+            <label><input type="radio" name="working" value="0" /><span>No</span></label>
           </div>
-          <div class="field">
-            <label class="q" for="fNotWorking">No. of Thermal Printers not working <span class="req">*</span></label>
-            <input id="fNotWorking" type="number" inputmode="numeric" min="0" max="20" step="1" autocomplete="off" />
+        </div>
+        <div class="field" id="qIppb" role="radiogroup" aria-labelledby="qIppbQ">
+          <label class="q" id="qIppbQ">Given to IPPB for repair? <span class="req">*</span></label>
+          <div class="yn">
+            <label><input type="radio" name="ippb" value="1" /><span>Yes</span></label>
+            <label><input type="radio" name="ippb" value="0" /><span>No</span></label>
           </div>
-          <div class="field">
-            <label class="q" for="fFaulty">No. of Thermal Printers faulty and not in use at present <span class="req">*</span></label>
-            <input id="fFaulty" type="number" inputmode="numeric" min="0" max="20" step="1" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label class="q" for="fRolls">Average no. of rolls used per month <span class="req">*</span></label>
-            <input id="fRolls" type="number" inputmode="decimal" min="0" max="500" step="0.1" autocomplete="off" />
-          </div>
+        </div>
+        <div class="field" id="qDate">
+          <label class="q" for="fDate">Date given to IPPB <span class="req">*</span></label>
+          <input id="fDate" type="date" min="2015-01-01" />
+        </div>
+        <div class="field" id="qRolls">
+          <label class="q" for="fRolls">Average no. of rolls used per month <span class="req">*</span></label>
+          <input id="fRolls" type="number" inputmode="decimal" min="0" max="500" step="0.1" autocomplete="off" />
+          <div class="hint">Enter 0 if none.</div>
         </div>
         <div class="field">
           <label class="q" for="fRemarks">Remarks <span class="opt">(optional)</span></label>
@@ -183,10 +197,6 @@
 (function(){
   'use strict';
   const $ = id => document.getElementById(id);
-  const NUMS = [
-    ['supplied','fSupplied'], ['working','fWorking'], ['not_working','fNotWorking'],
-    ['faulty_not_used','fFaulty'], ['rolls_per_month','fRolls']
-  ];
   let OFFICES = [], seq = 0;
 
   function showMsg(text, kind){
@@ -196,15 +206,31 @@
   function hideMsg(){ $('msg').className = 'msg'; }
   const officeOf = id => OFFICES.find(o => o.id === id);
 
+  // '1' = Yes, '0' = No, '' = not answered
+  const ans = n => { const c = document.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; };
+  function setAns(n, v){ document.querySelectorAll('input[name=' + n + ']').forEach(r => { r.checked = v != null && r.value === (v ? '1' : '0'); }); }
+
   function fill(row){
-    for(const [k,id] of NUMS) $(id).value = row ? Number(row[k]) : '';
+    const has = row && row.supplied > 0, down = has && row.working === 0;
+    setAns('supplied', row ? has : null);
+    setAns('working', has ? !down : null);
+    setAns('ippb', down ? row.ippb_given : null);
+    $('fDate').value = down && row.ippb_date || '';
+    $('fRolls').value = has ? Number(row.rolls_per_month) : '';
     $('fRemarks').value = row ? row.remarks : '';
     $('fBy').value = row ? row.submitted_by : '';
-    syncSupplied();
+    sync();
   }
-  // Nothing supplied → the printer questions do not apply.
-  function syncSupplied(){ $('printerFields').hidden = $('fSupplied').value.trim() !== '' && Number($('fSupplied').value) === 0; }
-  $('fSupplied').addEventListener('input', syncSupplied);
+  // Ask only what applies to the answers given so far.
+  function sync(){
+    const has = ans('supplied') === '1', down = has && ans('working') === '0';
+    $('qWorking').hidden = $('qRolls').hidden = !has;
+    $('qIppb').hidden = !down;
+    $('qDate').hidden = !(down && ans('ippb') === '1');
+  }
+  $('details').addEventListener('change', sync);
+  const isoToday = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  $('fDate').max = isoToday();
 
   $('fOffice').addEventListener('change', async () => {
     const mine = ++seq, o = officeOf($('fOffice').value);
@@ -227,20 +253,27 @@
   });
 
   function read(){
-    const v = {};
-    const supplied = $('fSupplied').value.trim();
-    for(const [k,id] of NUMS){
-      const el = $(id), none = k !== 'supplied' && supplied !== '' && Number(supplied) === 0;
-      if(none){ v[k] = 0; continue; }
-      const raw = el.value.trim(), n = Number(raw), max = k === 'rolls_per_month' ? 500 : 20;
-      const label = document.querySelector('label[for=' + id + ']').firstChild.textContent.trim();
-      if(raw === '' || !isFinite(n)) return bad(el, 'Please enter: ' + label + '. Enter 0 if none.');
-      if(n < 0 || n > max) return bad(el, label + ' must be between 0 and ' + max + '.');
-      if(k !== 'rolls_per_month' && !Number.isInteger(n)) return bad(el, label + ' must be a whole number.');
-      v[k] = k === 'rolls_per_month' ? Math.round(n * 10) / 10 : n;
+    const yes = $q => $q.querySelector('input');
+    const v = { supplied:0, working:0, not_working:0, faulty_not_used:0, ippb_given:null, ippb_date:null, rolls_per_month:0 };
+    if(!ans('supplied')) return bad(yes($('qSupplied')), 'Please answer: Thermal Printer supplied? Yes or No.');
+    if(ans('supplied') === '1'){
+      v.supplied = 1;
+      if(!ans('working')) return bad(yes($('qWorking')), 'Please answer: Is the printer working? Yes or No.');
+      v.working = Number(ans('working'));
+      if(!v.working){
+        v.not_working = v.faulty_not_used = 1;
+        if(!ans('ippb')) return bad(yes($('qIppb')), 'Please answer: Given to IPPB for repair? Yes or No.');
+        v.ippb_given = ans('ippb') === '1';
+        if(v.ippb_given){
+          v.ippb_date = $('fDate').value;
+          if(!v.ippb_date) return bad($('fDate'), 'Please enter the date given to IPPB.');
+          if(v.ippb_date > isoToday() || v.ippb_date < '2015-01-01') return bad($('fDate'), 'Please check the date given to IPPB. It cannot be a future date.');
+        }
+      }
+      const raw = $('fRolls').value.trim(), n = Number(raw);
+      if(raw === '' || !(n >= 0 && n <= 500)) return bad($('fRolls'), 'Please enter the average no. of rolls used per month (0 to 500).');
+      v.rolls_per_month = Math.round(n * 10) / 10;
     }
-    if(v.working + v.not_working > v.supplied) return bad($('fWorking'), 'Working and not working printers together cannot be more than the printers supplied (' + v.supplied + ').');
-    if(v.faulty_not_used > v.supplied) return bad($('fFaulty'), 'Faulty printers cannot be more than the printers supplied (' + v.supplied + ').');
     v.remarks = $('fRemarks').value.trim();
     v.submitted_by = $('fBy').value.trim();
     if(!v.submitted_by) return bad($('fBy'), 'Please enter the name of the BPM.');

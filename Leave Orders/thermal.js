@@ -4,7 +4,6 @@
 window.Thermal = (function () {
   'use strict';
   const TABLE = 'app_thermal_printers';
-  const NUMS = ['supplied', 'working', 'not_working', 'faulty_not_used', 'rolls_per_month'];
   const s = v => (v == null ? '' : String(v)).trim();
 
   /** Branch Offices of Karur Sub Division, from the live Office Master. */
@@ -34,7 +33,8 @@ window.Thermal = (function () {
     const sum = (a, k) => a.reduce((t, r) => t + Number(r[k]), 0);
     const having = done.filter(r => r.supplied > 0);
     const t = { offices: list.length, done: done.length };
-    NUMS.slice(0, 4).forEach(k => { t[k] = sum(done, k); });
+    ['supplied', 'working', 'not_working', 'faulty_not_used'].forEach(k => { t[k] = sum(done, k); });
+    t.ippb = done.filter(r => r.ippb_given).length;
     t.rolls = having.length ? Math.round(sum(having, 'rolls_per_month') / having.length * 10) / 10 : 0;
     return t;
   }
@@ -44,6 +44,13 @@ window.Thermal = (function () {
   const today = () => dmy(new Date());
   function when(ms) { const d = new Date(Number(ms)); return dmy(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
 
+  /** Answers of one row as text; '-' where the question did not apply. */
+  function answers(r) {
+    const yn = b => (b ? 'Yes' : 'No'), has = r.supplied > 0, down = has && !r.working;
+    return [yn(has), has ? yn(r.working) : '-', down ? yn(r.ippb_given) : '-',
+      r.ippb_date ? r.ippb_date.split('-').reverse().join('.') : '-', has ? Number(r.rolls_per_month) : '-'];
+  }
+
   /** Sheet 1: the Divisional Office format (Karur row). Sheet 2: B.O-wise. */
   function workbook(wb, list, t) {
     const title = 'Details of Thermal Printers supplied to BOs as on date ' + today();
@@ -52,12 +59,13 @@ window.Thermal = (function () {
     const pending = t.offices - t.done;
     sheet('Sub Division', ['Sl.No', 'Sub Division', 'No.of BOs'].concat(heads), [8, 18, 12, 18, 18, 18, 20, 20, 34],
       [[1, 'Karur', t.offices, t.supplied, t.working, t.not_working, t.faulty_not_used, t.rolls, pending ? pending + ' BOs yet to report' : '']]);
-    const ws = sheet('BO wise', ['Sl.No', 'Name of the BO', 'Account Office'].concat(heads, ['Submitted by', 'Submitted on']),
-      [8, 26, 26, 16, 16, 16, 20, 18, 36, 24, 18],
+    const ws = sheet('BO wise', ['Sl.No', 'Name of the BO', 'Account Office', 'Thermal Printer supplied', 'Working', 'Given to IPPB for repair',
+      'Date given to IPPB', 'Average no.of rolls used per Month', 'Remarks', 'Name of the BPM', 'Submitted on'],
+      [8, 26, 26, 16, 12, 16, 16, 18, 36, 24, 18],
       list.map((x, i) => [i + 1, x.name, x.so].concat(x.r
-        ? NUMS.map(k => Number(x.r[k])).concat(x.r.remarks, x.r.submitted_by, when(x.r.updated_at_ms))
+        ? answers(x.r).concat(x.r.remarks, x.r.submitted_by, when(x.r.updated_at_ms))
         : ['', '', '', '', '', 'Not submitted', '', ''])));
-    style(ws.addRow(['', 'Total', '', t.supplied, t.working, t.not_working, t.faulty_not_used, t.rolls + ' (average)', '', '', '']), true);
+    style(ws.addRow(['', 'Total (Yes)', '', t.supplied, t.working, t.ippb, '', t.rolls + ' (average)', '', '', '']), true);
     return wb;
 
     function sheet(name, head, widths, data) {
@@ -84,5 +92,5 @@ window.Thermal = (function () {
     }
   }
 
-  return { TABLE, NUMS, offices, rows, merge, totals, today, when, workbook };
+  return { TABLE, offices, rows, merge, totals, answers, today, when, workbook };
 })();
