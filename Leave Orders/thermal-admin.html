@@ -148,7 +148,8 @@
     <button class="link-btn" id="btnLink" type="button">Copy public link</button>
     <button class="link-btn" id="btnPending" type="button" disabled>Copy pending list</button>
     <button class="link-btn" id="btnRefresh" type="button">Refresh</button>
-    <button class="btn" id="btnXlsx" type="button" disabled>Download Excel</button>
+    <button class="link-btn" id="btnBo" type="button" disabled>Download BO-wise list</button>
+    <button class="btn" id="btnXlsx" type="button" disabled>Download Excel report</button>
   </div>
   <div class="tbl"><table>
     <thead><tr>
@@ -178,7 +179,7 @@
       const [offices, rows] = await Promise.all([Thermal.offices(), Thermal.rows()]);
       LIST = Thermal.merge(offices, rows); T = Thermal.totals(LIST);
       $('msg').className = 'msg'; render();
-      $('btnXlsx').disabled = $('btnPending').disabled = false;
+      $('btnXlsx').disabled = $('btnBo').disabled = $('btnPending').disabled = false;
     }catch(e){
       console.error(e);
       if(!T) $('body').innerHTML = '<tr><td colspan="9">No data loaded.</td></tr>';
@@ -217,17 +218,24 @@
     if(!p.length) return showMsg('No office is pending.', 'ok');
     copy('Thermal printer details pending (' + p.length + '):\n' + p.map((x,i) => (i+1) + '. ' + x.name).join('\n') + '\n\nSubmit here: ' + location.origin + '/thermal', 'Pending list copied.');
   });
-  $('btnXlsx').addEventListener('click', async () => {
-    $('btnXlsx').disabled = true;
+  async function download(name, build){
+    $('btnXlsx').disabled = $('btnBo').disabled = true;
     try{
       // Always export the latest figures, not what was on screen.
       await load();
       if($('msg').classList.contains('err')) return;
-      const wb = Thermal.workbook(new ExcelJS.Workbook(), LIST, T);
-      saveAs(new Blob([await wb.xlsx.writeBuffer()]), 'Thermal Printers Karur ' + Thermal.today().replace(/\./g,'-') + '.xlsx');
+      const wb = await build(new ExcelJS.Workbook());
+      saveAs(new Blob([await wb.xlsx.writeBuffer()]), name + ' ' + Thermal.today().replace(/\./g,'-') + '.xlsx');
     }catch(e){ console.error(e); showMsg('Could not create the Excel file. Refresh the page and try again.', 'err'); }
-    finally{ $('btnXlsx').disabled = !T; }
-  });
+    finally{ $('btnXlsx').disabled = $('btnBo').disabled = !T; }
+  }
+  $('btnBo').addEventListener('click', () => download('Thermal Printers BO wise', async wb => Thermal.boWise(wb, LIST, T)));
+  $('btnXlsx').addEventListener('click', () => download('Thermal Printer Karur', async wb => {
+    const res = await fetch('/leave-orders/thermal-template.xlsx');
+    if(!res.ok) throw new Error('Template: ' + res.status);
+    await wb.xlsx.load(await res.arrayBuffer());
+    return Thermal.fillFormat(wb, T);
+  }));
 
   load();
 })();

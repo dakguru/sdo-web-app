@@ -51,14 +51,26 @@ window.Thermal = (function () {
       r.ippb_date ? r.ippb_date.split('-').reverse().join('.') : '-', has ? Number(r.rolls_per_month) : '-'];
   }
 
-  /** Sheet 1: the Divisional Office format (Karur row). Sheet 2: B.O-wise. */
-  function workbook(wb, list, t) {
-    const title = 'Details of Thermal Printers supplied to BOs as on date ' + today();
-    const heads = ['No.of Thermal Printers are supplied', 'No.of Thermal Printers are working', 'No.of Thermal Printers are not working',
-      'No.of Thermal Printers faulty and not in use at present', 'Average no.of rolls used per BO per Month', 'Remarks'];
+  const title = () => 'Details of Thermal Printers supplied to BOs as on date ' + today();
+
+  /** The Divisional Office's own file (thermal-template.xlsx, already loaded in wb)
+   *  with the date and the Karur row filled in; the other rows stay as they are. */
+  function fillFormat(wb, t) {
+    const ws = wb.worksheets[0];
+    let row = null;
+    ws.eachRow(r => { if (s(r.getCell(2).value).toLowerCase() === 'karur') row = r; });
+    if (!row) throw new Error('Karur row not found in thermal-template.xlsx');
     const pending = t.offices - t.done;
-    sheet('Sub Division', ['Sl.No', 'Sub Division', 'No.of BOs'].concat(heads), [8, 18, 12, 18, 18, 18, 20, 20, 34],
-      [[1, 'Karur', t.offices, t.supplied, t.working, t.not_working, t.faulty_not_used, t.rolls, pending ? pending + ' BOs yet to report' : '']]);
+    ws.getCell('A1').value = title();
+    [t.offices, t.supplied, t.working, t.not_working, t.faulty_not_used, t.rolls, pending ? pending + ' BOs yet to report' : '']
+      .forEach((v, i) => { row.getCell(i + 3).value = v; });
+    row.getCell(9).alignment = { wrapText: true };
+    if (pending) row.height = 37.5; // two lines of remarks
+    return wb;
+  }
+
+  /** Every B.O with its answers. */
+  function boWise(wb, list, t) {
     const ws = sheet('BO wise', ['Sl.No', 'Name of the BO', 'Account Office', 'Thermal Printer supplied', 'Working', 'Given to IPPB for repair',
       'Date given to IPPB', 'Average no.of rolls used per Month', 'Remarks', 'Name of the BPM', 'Submitted on'],
       [8, 26, 26, 16, 12, 16, 16, 18, 36, 24, 18],
@@ -74,7 +86,7 @@ window.Thermal = (function () {
         pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2' }
       });
       widths.forEach((n, i) => { w.getColumn(i + 1).width = n; });
-      style(w.addRow([title]), true);
+      style(w.addRow([title()]), true);
       w.mergeCells(1, 1, 1, head.length);
       w.getCell(1, 1).alignment = { horizontal: 'center', vertical: 'middle' };
       w.getRow(1).height = 24;
@@ -92,5 +104,5 @@ window.Thermal = (function () {
     }
   }
 
-  return { TABLE, offices, rows, merge, totals, answers, today, when, workbook };
+  return { TABLE, offices, rows, merge, totals, answers, today, when, fillFormat, boWise };
 })();
