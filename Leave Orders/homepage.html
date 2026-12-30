@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<script src="/leave-orders/auth-guard.js?v=2"></script>
+<script src="/leave-orders/auth-guard.js?v=3"></script>
 <link rel="stylesheet" href="/leave-orders/postal-hero.css">
 <script defer src="/leave-orders/postal-hero.js"></script>
 <title>Department of Posts — Karur Sub Division</title>
@@ -790,6 +790,7 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
 <link rel="apple-touch-startup-image" href="/assets/pwa/launch-640x1136.png" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" />
 <script defer src="/leave-orders/pwa/android-shell.js?v=6"></script>
 <!-- /ksd-pwa -->
+<link rel="stylesheet" href="/leave-orders/inspection.css?v=1">
 </head>
 <body>
 
@@ -850,6 +851,9 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
   </div>
 
 
+
+  <!-- ASP Inspection Programme reminders (inspection.js) -->
+  <section id="inspectionReminders"></section>
 
   <!-- ====== QUICK OVERVIEW ====== -->
   <div class="section-title">Quick Overview</div>
@@ -1023,6 +1027,15 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
       <div class="card-icon icon-ir">📝</div>
       <div class="card-title">Inspection Reports</div>
       <div class="card-desc">Build Branch Office inspection reports with clause-by-clause evaluation. Auto-fill from masters and generate official DOCX &amp; PDF output.</div>
+      <span class="card-badge badge-ir">Open Module →</span>
+      <div class="card-accent accent-ir"></div>
+    </a>
+
+    <!-- ASP Inspection Programme 2027 -->
+    <a href="/inspection-programme" class="nav-card" data-card="inspection-programme">
+      <div class="card-icon icon-ir">🧭</div>
+      <div class="card-title">ASP Inspection Programme 2027</div>
+      <div class="card-desc">Month-wise programme of 68 offices. Note the date of inspection and the date of release of IR, follow quarterly progress, and download the register in Excel.</div>
       <span class="card-badge badge-ir">Open Module →</span>
       <div class="card-accent accent-ir"></div>
     </a>
@@ -1517,8 +1530,10 @@ document.querySelectorAll('.nav-card').forEach(card => {
   }catch(_){}
 })();
 </script>
+<script src="/leave-orders/inspection.js?v=1"></script>
+<script>if (!(window.KSD && KSD.isPhone()) && innerWidth > 900) Insp.mountHome(document.getElementById('inspectionReminders'));</script>
 <script src="/leave-orders/mo-seed.js"></script>
-<script defer src="/leave-orders/pwa/home-android.js?v=8"></script>
+<script defer src="/leave-orders/pwa/home-android.js?v=9"></script>
 </body>
 </html>
 < ! - -   V e r c e l   c a c h e   b u s t   - - > 

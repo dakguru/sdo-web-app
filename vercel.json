@@ -38,6 +38,10 @@
       "destination": "/Leave Orders/homepage.html"
     },
     {
+      "source": "/inspection-programme",
+      "destination": "/Leave Orders/inspection-programme.html"
+    },
+    {
       "source": "/ir-library",
       "destination": "/Leave Orders/ir-library.html"
     },

@@ -2,7 +2,7 @@
  *  ─────────────────────────────────────────────────────────────────────
  *  A section-for-section port of android-app/.../ui/home/HomeScreen.kt:
  *
- *      hero  ·  Events & Announcements  ·  Today: Birthdays & Retirements
+ *      hero  ·  Inspection reminders  ·  Events & Announcements  ·  Today: Birthdays & Retirements
  *      Today's MO Programme  ·  Mail Overseer — Overdue Offices
  *      Quick access  ·  Appearance
  *
@@ -50,6 +50,8 @@
       '<p>Staff directory · Office management · Mail Overseer beats</p>' +
       '<div class="ksd-hero-foot">DEPARTMENT OF POSTS · KARUR SUB DIVISION</div>' +
     '</section>' +
+
+    '<section id="ksdInspection"></section>' +
 
     '<section class="ksd-events" id="ksdEvents">' +
       '<div class="ksd-events-head"><span style="font-size:20px">📢</span>' +
@@ -103,10 +105,14 @@
 
     '<div style="height:12px"></div>';
 
+  // ASP Inspection Programme reminders (inspection.js, shared with the desktop homepage).
+  if (window.Insp) window.Insp.mountHome(document.getElementById('ksdInspection'));
+
   // ── Quick access (HomeScreen.kt tiles, pointed at the web routes) ───
   // Accents are design-system colours, so the tiles re-tint with the theme.
   var TILES = [
     ['🏅', 'Delivery Performance', '--lg-green', '/performance', 'performance'],
+    ['🧭', 'Inspection Programme', '--lg-indigo', '/inspection-programme', 'inspection-programme'],
     ['📇', 'Staff Directory', '--lg-indigo', '/employees', 'employees'],
     ['📞', 'Phone Directory', '--lg-teal', '/phone-directory', 'phone-directory'],
     ['🔁', 'Arrangements', '--lg-blue', '/arrangements', 'arrangements'],

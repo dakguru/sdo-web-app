@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<script src="/leave-orders/auth-guard.js?v=3"></script>
+<title>ASP Inspection Programme 2027 — Karur Sub Division</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;font-size:14.5px;line-height:1.5}
+  /* ===== App switcher bar (glass) ===== */
+  .appbar{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,rgba(9,20,40,.92),rgba(19,43,82,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;padding:8px 22px;display:flex;align-items:center;gap:12px;font:600 12.5px/1.2 'Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:.2px;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+  .appbar .switch{margin-left:auto;display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:11px;backdrop-filter:blur(8px);flex-wrap:wrap}
+  .appbar .pill{padding:6px 13px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.82);border-radius:7px;text-decoration:none;transition:background .2s,color .2s,box-shadow .2s}
+  .appbar .pill:hover{background:rgba(255,255,255,.12);color:#fff}
+  .appbar .pill.active{color:#0b1836;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+
+  /* ===== Government header (glass, tricolour) ===== */
+  header{position:relative;overflow:hidden;color:#fff;padding:0;box-shadow:0 14px 34px rgba(9,20,40,.28)}
+  header::before{content:"";position:absolute;inset:0;z-index:0;background:
+    radial-gradient(880px 420px at 6% -60%, rgba(129,140,248,.50), transparent 60%),
+    radial-gradient(760px 420px at 102% -20%, rgba(236,72,153,.34), transparent 55%),
+    radial-gradient(700px 500px at 60% 140%, rgba(13,148,136,.30), transparent 60%),
+    linear-gradient(120deg,#0a1834 0%,#16307a 42%,#4f46e5 78%,#7c3aed 100%)}
+  header::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;z-index:3;background:linear-gradient(90deg,#FF9933 0 33.33%,#ffffff 33.33% 66.66%,#138808 66.66% 100%)}
+  .hdr-grain{position:absolute;inset:0;z-index:0;opacity:.5;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 0);background-size:22px 22px}
+  .header-inner{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:15px 22px 12px;display:block}
+  .gov-band{display:flex;align-items:center;gap:18px}
+  .gov-crest{height:60px;width:60px;flex:0 0 auto;border-radius:15px;background:#fff;padding:5px;object-fit:contain;box-shadow:0 8px 22px rgba(0,0,0,.30),0 0 0 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(0,0,0,.04)}
+  .gov-post{width:auto;max-width:150px;padding:7px 12px}
+  .gov-titles{flex:1 1 auto;min-width:0;text-align:center}
+  .gov-l1{font:800 11px/1 'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:3.4px;text-transform:uppercase;background:linear-gradient(90deg,#fde68a,#fcd34d,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .gov-l2{font:800 clamp(19px,2.5vw,26px)/1.1 'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:.3px;margin-top:4px;background:linear-gradient(180deg,#ffffff 0%,#d7e1ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .gov-l3{font:600 12.5px/1.35 'Inter',sans-serif;color:rgba(255,255,255,.80);margin-top:5px}
+  .gov-l3 b{color:#fff;font-weight:800;letter-spacing:.2px}
+  .gov-underline{width:78px;height:3px;margin:9px auto 0;border-radius:3px;background:linear-gradient(90deg,#FF9933,#fff,#138808);box-shadow:0 0 10px rgba(255,255,255,.25)}
+  .header-module{position:relative;z-index:1;max-width:1280px;margin:11px auto 0;padding:12px 22px 16px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:13px}
+  .header-module .logo{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:24px;border:1.5px solid rgba(255,255,255,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  header h1{font-family:"Plus Jakarta Sans","Inter",sans-serif;font-size:20px;margin:0;font-weight:800;letter-spacing:.2px;line-height:1.15;color:#fff}
+  header .sub{font-size:12.5px;opacity:.9;margin-top:2px;font-weight:500;color:#fff}
+  h1{margin:0;font:800 22px/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.3px}
+  .sub{opacity:.9;font-size:13px;margin-top:2px}
+  .theme-btn{margin-left:auto;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.3);color:#fff;width:40px;height:40px;border-radius:11px;font-size:18px;cursor:pointer}
+  main{max-width:1280px;margin:0 auto;padding:22px}
+</style>
+<!-- Liquid Glass design system -->
+<script src="/leave-orders/liquid-glass.js?v=6"></script>
+<link rel="stylesheet" href="/leave-orders/liquid-glass.css?v=7">
+
+<!-- ksd-pwa — installable Karur SDO app: manifest, iPhone home-screen, Liquid Glass shell -->
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#06080f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Karur SDO" />
+<link rel="apple-touch-icon" href="/assets/pwa/icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/pwa/icon-192.png" />
+<link rel="stylesheet" href="/leave-orders/pwa/android-shell.css?v=6" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1320x2868.png" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1206x2622.png" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1284x2778.png" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1125x2436.png" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1242x2688.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-828x1792.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-1242x2208.png" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" />
+<link rel="apple-touch-startup-image" href="/assets/pwa/launch-640x1136.png" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" />
+<script defer src="/leave-orders/pwa/android-shell.js?v=6"></script>
+<!-- /ksd-pwa -->
+<link rel="stylesheet" href="/leave-orders/inspection.css?v=1">
+</head>
+<body>
+<header>
+  <div class="hdr-grain"></div>
+  <div class="header-inner">
+    <div class="gov-band">
+      <img class="gov-crest" src="/assets/app-logo.jpg" alt="Government of India — Karur Sub Division" />
+      <div class="gov-titles">
+        <div class="gov-l1">Government of India</div>
+        <div class="gov-l2">Department of Posts</div>
+        <div class="gov-l3">O/o the Asst. Superintendent of Post Offices &middot; <b>Karur Sub Division</b> &middot; Karur &mdash; 639001</div>
+        <div class="gov-underline"></div>
+      </div>
+      <img class="gov-crest gov-post" src="/assets/india-post-logo.png" alt="India Post" />
+    </div>
+  </div>
+  <div class="header-module">
+    <div class="brand">
+      <div class="logo">🧭</div>
+      <div>
+        <h1>ASP Inspection Programme 2027</h1>
+        <div class="sub">68 offices of Karur Sub Division, with date of inspection and date of release of IR</div>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme" style="margin-left:auto">&#127769;</button>
+  </div>
+</header>
+<div class="appbar">
+  <a href="/" style="opacity:.9;color:#fff;text-decoration:none;font-weight:700;display:flex;align-items:center;gap:6px">&#x1F3E0; Home</a>
+  <span style="opacity:.35">|</span>
+  <span style="opacity:.75">Department of Posts &middot; Karur Sub Division</span>
+  <div class="switch">
+    <span class="pill active">Inspection Programme</span>
+    <a class="pill" href="/ir-builder/">Inspection Reports</a>
+    <a class="pill" href="/ir-library">IR / VR Library</a>
+  </div>
+</div>
+
+
+<main>
+  <section class="ip-home ip-hero" id="hero"><div class="ip-home-head"><p>Year 2027</p><h3>Loading the programme…</h3></div></section>
+
+  <div class="ip-tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-list" aria-controls="view-list" aria-selected="true">Programme</button>
+    <button role="tab" id="tab-sum" aria-controls="view-sum" aria-selected="false" tabindex="-1">Progress</button>
+    <button role="tab" id="tab-spos" aria-controls="view-spos" aria-selected="false" tabindex="-1">SPOs' programme</button>
+    <button class="ip-btn" id="xlsx" type="button">Download Excel</button>
+  </div>
+
+  <section id="view-list" role="tabpanel" aria-labelledby="tab-list">
+    <div class="ip-filters">
+      <label class="grow">Search<input id="fQ" type="search" placeholder="Office or account office" autocomplete="off"></label>
+      <label>Status<select id="fS"></select></label>
+      <label>Quarter<select id="fT"><option value="">All quarters</option><option value="1">I, Jan to Mar</option><option value="2">II, Apr to Jun</option><option value="3">III, Jul to Sep</option><option value="4">IV, Oct to Dec</option></select></label>
+      <label>Account office<select id="fA"></select></label>
+    </div>
+    <p class="ip-count" id="count" role="status"></p>
+    <div id="list"></div>
+  </section>
+
+  <section id="view-sum" role="tabpanel" aria-labelledby="tab-sum" hidden></section>
+  <section id="view-spos" role="tabpanel" aria-labelledby="tab-spos" hidden></section>
+</main>
+
+<dialog id="dlg" class="ip-dlg" aria-labelledby="dTitle">
+  <form id="form" novalidate>
+    <h2 id="dTitle"></h2>
+    <p class="ip-dsub" id="dSub"></p>
+    <div class="ip-fields">
+      <label class="key" id="lDoi"><span id="lDoiT">Date of inspection</span><input type="date" id="doi"><em id="e-doi"></em></label>
+      <label class="key" id="lDoi2">Second day of inspection<input type="date" id="doi2"><em id="e-doi2"></em></label>
+      <label class="key">Date of release of IR<input type="date" id="dor"><em id="e-dor"></em></label>
+      <label>Tour date (planned)<input type="date" id="planned"><em id="e-planned"></em></label>
+      <label>IR number<input type="text" id="irno" maxlength="80" autocomplete="off"></label>
+      <label class="wide">Remarks<textarea id="remarks" rows="2" maxlength="500"></textarea></label>
+    </div>
+    <p class="ip-dnote" id="dNote" role="status"></p>
+    <div class="ip-dact"><button type="button" class="ip-btn" id="dCancel">Cancel</button><button type="submit" class="ip-btn main" id="dSave">Save</button></div>
+  </form>
+</dialog>
+<div class="ip-toast" id="toast" role="status" hidden></div>
+
+<script src="/leave-orders/supabase-sync.js"></script>
+<script src="/leave-orders/inspection.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), I = Insp, esc = I.esc, dmy = I.dmy;
+  // The same accounts that manage users and events may note dates; everyone else views.
+  const role = String((AuthSession.user() || {}).role || '').toUpperCase().replace(/[^A-Z]/g, '');
+  const canEdit = ['ADMIN', 'ASP', 'ASPOS', 'PA'].includes(role);
+  const ROMAN = ['I', 'II', 'III', 'IV'];
+  let st = null, list = [], open = null, lastIr = {};
+
+  $('themeBtn').onclick = () => {
+    const h = document.documentElement, d = !h.classList.contains('dark');
+    h.classList.toggle('dark', d); localStorage.setItem('theme', d ? 'dark' : 'light');
+  };
+
+  function toast(t, bad) {
+    const el = $('toast'); el.textContent = t; el.classList.toggle('bad', !!bad); el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4500);
+  }
+
+  // ── Views ─────────────────────────────────────────────────────────
+  const tabs = ['list', 'sum', 'spos'];
+  function show(v, focus) {
+    tabs.forEach(t => { const on = t === v; $('tab-' + t).setAttribute('aria-selected', on); $('tab-' + t).tabIndex = on ? 0 : -1; $('view-' + t).hidden = !on; });
+    if (focus) $('tab-' + v).focus();
+  }
+  tabs.forEach((t, i) => {
+    $('tab-' + t).onclick = () => show(t);
+    $('tab-' + t).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (d) show(tabs[(i + d) % 3], true); };
+  });
+
+  const pill = x => '<span class="ip-pill ' + x.s + (x.late ? ' late' : '') + '"><i class="ip-mark ' + x.s + '"></i>' + I.STATUS[x.s] + '</span>';
+
+  function detail(x) {
+    if (x.s === 'ir') return I.days(x.wait) + ' since inspection' + (x.late ? ', beyond the ' + st.irDays + '-day target' : '');
+    if (x.s === 'overdue') return I.days(I.diff(I.monthEnd(x.o.month), I.today())) + ' past the programmed month';
+    if (x.s === 'done') return 'Released ' + I.days(I.diff(x.r.doi2 || x.r.doi, x.r.dor)) + ' after inspection';
+    return x.r.planned ? 'Tour date ' + dmy(x.r.planned) : '';
+  }
+
+  function paintHero() {
+    const now = I.today(), t = I.totals(list);
+    $('hero').innerHTML = '<div class="ip-home-top"><div class="ip-home-head"><p>Year ' + I.YEAR + '</p><h3>' + I.headline(t, now) + '</h3></div>' +
+      '<div class="ip-score"><b>' + t.inspected + '</b><span>of ' + t.offices + '<br>inspected</span></div></div>' +
+      '<dl class="ip-figs">' + [['Inspection days done', t.daysDone + ' of ' + t.days], ['IRs released', t.released], ['IRs to be released', t.ir], ['Due this month', t.due], ['Overdue', t.overdue]]
+        .map(a => '<div><dt>' + a[0] + '</dt><dd>' + a[1] + '</dd></div>').join('') + '</dl>' +
+      I.year(list, now) + '<div class="ip-home-foot">' + I.legend() + (st.offline ? '<b>Offline. Showing the last saved copy.</b>' : '') + '</div>';
+  }
+
+  function paintList() {
+    const q = $('fQ').value.trim().toLowerCase(), s = $('fS').value, t = $('fT').value, a = $('fA').value;
+    const xs = list.filter(x => (!q || (x.o.name + ' ' + x.o.type + ' ' + x.o.ao).toLowerCase().includes(q)) && (!s || x.s === s) && (!t || x.o.q === +t) && (!a || x.o.ao === a));
+    $('count').textContent = xs.length === list.length ? 'All ' + xs.length + ' offices' : xs.length + ' of ' + list.length + ' offices';
+    if (!xs.length) { $('list').innerHTML = '<div class="ip-none">No office matches these filters. <button type="button" class="ip-btn" id="clr">Clear filters</button></div>'; $('clr').onclick = () => { ['fQ', 'fS', 'fT', 'fA'].forEach(i => { $(i).value = ''; }); paintList(); }; return; }
+    $('list').innerHTML = I.MONTHS.map((m, i) => {
+      const ms = xs.filter(x => x.o.month === i + 1); if (!ms.length) return '';
+      const full = list.filter(x => x.o.month === i + 1);
+      return '<section class="ip-month" id="m' + (i + 1) + '"><h2>' + m + ' ' + I.YEAR + '<span>Quarter ' + ROMAN[Math.floor(i / 3)] + ' · ' + full.filter(x => x.r.doi).length + ' of ' + full.length + ' inspected</span></h2>' +
+        '<table class="ip-table"><thead><tr><th>Sl.</th><th>Office</th><th>Last inspected</th><th>Date of inspection</th><th>IR released on</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead><tbody>' +
+        ms.map(row).join('') + '</tbody></table></section>';
+    }).join('');
+  }
+  function row(x) {
+    const o = x.o, r = x.r, ir = lastIr[o.sl], ins = r.doi ? dmy(r.doi) + (r.doi2 ? '<br>' + dmy(r.doi2) : '') : '';
+    return '<tr><td class="sl">' + o.sl + '</td>' +
+      '<td class="of"><b>' + esc(o.name) + '</b><span>' + esc(o.type) + ' under ' + esc(o.ao) + (o.days > 1 ? ' · ' + o.days + ' days' : '') + '</span>' + (r.remarks ? '<span class="rem">' + esc(r.remarks) + '</span>' : '') + '</td>' +
+      '<td data-l="Last inspected">' + dmy(o.dli) + (ir ? '<a href="' + esc(ir) + '" download>Last IR</a>' : '') + '</td>' +
+      '<td data-l="Inspected on">' + (ins || '<span class="nil">Not yet</span>') + '</td>' +
+      '<td data-l="IR released on">' + (r.dor ? dmy(r.dor) + (r.irno ? '<span>' + esc(r.irno) + '</span>' : '') : '<span class="nil">Not yet</span>') + '</td>' +
+      '<td class="stt">' + pill(x) + '<span>' + detail(x) + '</span></td>' +
+      '<td class="act">' + (canEdit ? '<button type="button" class="ip-btn" data-sl="' + o.sl + '" aria-label="' + (r.doi ? 'Edit' : 'Note') + ' dates for ' + esc(I.label(o)) + '">' + (r.doi ? 'Edit' : 'Note dates') + '</button>' : '') + '</td></tr>';
+  }
+
+  function table(head, rows, foot) {
+    const tr = (r, c) => '<tr>' + r.map((v, i) => '<' + (c || (i ? 'td' : 'th')) + '>' + v + '</' + (c || (i ? 'td' : 'th')) + '>').join('') + '</tr>';
+    return '<div class="ip-scroll"><table class="ip-plain"><thead>' + tr(head, 'th') + '</thead><tbody>' + rows.map(r => tr(r)).join('') + '</tbody>' + (foot ? '<tfoot>' + tr(foot, 'th') + '</tfoot>' : '') + '</table></div>';
+  }
+  const HEAD = ['Offices', 'Inspected', 'Balance', 'Overdue', 'IRs released', 'IRs pending', 'Days programmed', 'Days done'];
+  const nums = xs => { const t = I.totals(xs); return [t.offices, t.inspected, t.offices - t.inspected, t.overdue, t.released, t.ir, t.days, t.daysDone]; };
+  const KIND = { 'CL I SO': 'Class I offices', 'CL II SO': 'Class II offices', 'CL III SO': 'Class III offices', SO: 'Sub Office, Manmangalam', BO: 'Branch Post Offices' };
+  const QT = ['I (15%)', 'II (35%)', 'III (30%)', 'IV (20%)'];
+  const byQ = () => QT.map((n, i) => [n].concat(nums(list.filter(x => x.o.q === i + 1))));
+  const byK = () => Object.keys(KIND).map(k => [KIND[k]].concat(nums(list.filter(x => x.o.type === k))));
+  const byA = () => [...new Set(list.map(x => x.o.ao))].sort().map(a => [esc(a)].concat(nums(list.filter(x => x.o.ao === a))));
+
+  function paintSummary() {
+    const total = ['Total'].concat(nums(list));
+    $('view-sum').innerHTML = '<h2>Quarter</h2>' + table(['Quarter'].concat(HEAD), byQ(), total) + '<h2>Category of office</h2>' + table(['Category'].concat(HEAD), byK(), total) +
+      '<h2>Account office</h2>' + table(['Account office'].concat(HEAD), byA(), total) +
+      '<div class="ip-target"><label for="irDays">Remind as late when an IR is not released within</label><input type="number" id="irDays" min="1" max="90" value="' + st.irDays + '"' + (canEdit ? '' : ' disabled') + '> days of inspection' +
+      (canEdit ? ' <button type="button" class="ip-btn" id="irSave">Save</button>' : '') + '</div>';
+    if (canEdit) $('irSave').onclick = async () => {
+      const n = Number($('irDays').value);
+      if (!Number.isInteger(n) || n < 1 || n > 90) return toast('Enter a whole number from 1 to 90.', true);
+      try { await I.saveIrDays(n); st.irDays = n; paint(); toast('IR target set to ' + I.days(n)); } catch (_) { toast('Not saved. Check the connection and try again.', true); }
+    };
+  }
+  $('view-spos').innerHTML = '<p class="ip-lead">These ' + I.SPOS.length + ' offices of the sub division are inspected by the Superintendent of Post Offices, Karur Division in 2027. They are not part of the ASP\'s programme and raise no reminders.</p>' +
+    table(['Office', 'Status', 'Month', 'Last inspected', 'Sl. No. in SPOs programme'], I.SPOS.map(o => [esc(o.name), o.type, I.MONTHS[o.month - 1], dmy(o.dli), o.sl]));
+
+  function paint() { list = I.all(st, I.today()); paintHero(); paintList(); paintSummary(); }
+
+  // ── Note dates ────────────────────────────────────────────────────
+  const F = ['doi', 'doi2', 'dor', 'planned', 'irno', 'remarks'], D = ['doi', 'doi2', 'dor', 'planned'];
+  function edit(sl) {
+    const x = list.find(v => v.o.sl === +sl); if (!x || !canEdit) return;
+    if (st.offline) return toast('You are offline. Connect to note dates.', true);
+    open = x; const now = I.today(), two = x.o.days > 1;
+    $('dTitle').textContent = I.label(x.o);
+    $('dSub').textContent = 'Programmed for ' + I.MONTHS[x.o.month - 1] + ' ' + I.YEAR + ', ' + I.days(x.o.days) + '. Last inspected on ' + dmy(x.o.dli) + '.';
+    $('lDoiT').textContent = two ? 'Date of inspection (first day)' : 'Date of inspection';
+    $('lDoi2').hidden = !two;
+    F.forEach(f => { $(f).value = x.r[f] || ''; });
+    ['doi', 'doi2', 'dor'].forEach(f => { $(f).min = I.YEAR + '-01-01'; $(f).max = now < I.YEAR + '-01-01' ? '' : now; });
+    $('planned').min = I.YEAR + '-01-01'; $('planned').max = I.YEAR + '-12-31';
+    D.forEach(f => { $('e-' + f).textContent = ''; $(f).removeAttribute('aria-invalid'); });
+    $('dNote').textContent = x.r.by ? 'Last noted by ' + x.r.by + ' on ' + new Date(x.r.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    $('dlg').showModal();
+  }
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-sl]'); if (b) edit(b.dataset.sl); });
+  $('dCancel').onclick = () => $('dlg').close();
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const rec = {}; F.forEach(f => { rec[f] = $(f).value.trim(); });
+    if (open.o.days < 2) rec.doi2 = '';
+    const bad = I.check(open.o, rec, I.today());
+    // A half-typed date reads as empty; say so instead of dropping it.
+    D.forEach(f => { if ($(f).validity.badInput) bad[f] = 'Enter the full date.'; });
+    D.forEach(f => { $('e-' + f).textContent = bad[f] || ''; $(f).setAttribute('aria-invalid', !!bad[f]); });
+    const first = D.find(f => bad[f]); if (first) return $(first).focus();
+    const u = AuthSession.user() || {}; rec.by = u.displayName || u.username || '';
+    $('dSave').disabled = true; $('dSave').textContent = 'Saving…';
+    try {
+      const old = st.recs[open.o.sl]; st.recs[open.o.sl] = await I.save(open.o, rec, old);
+      $('dlg').close(); paint(); toast('Saved ' + I.label(open.o));
+    } catch (err) {
+      if (err.changed) { $('dlg').close(); await start(); toast(I.label(open.o) + ' was changed by someone else. Check it and try again.', true); }
+      else $('dNote').textContent = 'Not saved. Check the connection and try again.';
+    } finally { $('dSave').disabled = false; $('dSave').textContent = 'Save'; }
+  });
+
+  // ── Excel ─────────────────────────────────────────────────────────
+  const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  function book() {
+    const wb = new ExcelJS.Workbook(), edge = { style: 'thin' }, box = { top: edge, left: edge, bottom: edge, right: edge };
+    const put = (ws, v, bold) => { const r = ws.addRow(v); r.eachCell({ includeEmpty: true }, c => { c.border = box; c.font = { name: 'Calibri', size: 11, bold: !!bold }; c.alignment = { vertical: 'middle', wrapText: true, horizontal: typeof c.value === 'number' ? 'center' : 'left' }; }); return r; };
+    const sheet = (name, title, widths, head) => {
+      const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2 }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2' } });
+      widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+      ws.addRow([title]); ws.mergeCells(1, 1, 1, widths.length); ws.getCell('A1').font = { name: 'Calibri', size: 13, bold: true }; ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' }; ws.getRow(1).height = 26;
+      put(ws, head, true); return ws;
+    };
+    const asOn = ' as on ' + dmy(I.today()), H = ['Sl. No.', 'Name of the Office', 'Status of the office', 'Name of AO / HO', 'DLI', 'No. of days', 'Tour date', 'Date of Inspection', 'Date of Release of IR', 'IR No.', 'Position', 'Remarks'];
+    const ws = sheet('Programme', 'Inspection Programme of ASP, Karur Sub Division for ' + I.YEAR + asOn, [7, 24, 12, 24, 12, 8, 12, 14, 14, 20, 18, 34], H);
+    I.MONTHS.forEach((m, i) => {
+      const n = ws.rowCount + 1; put(ws, [m + ' ' + I.YEAR].concat(Array(11).fill('')), true); ws.mergeCells(n, 1, n, 12);
+      list.filter(x => x.o.month === i + 1).forEach(x => put(ws, [x.o.sl, x.o.name, x.o.type, x.o.ao, dmy(x.o.dli), x.o.days, dmy(x.r.planned), dmy(x.r.doi) + (x.r.doi2 ? ' & ' + dmy(x.r.doi2) : ''), dmy(x.r.dor), x.r.irno, I.STATUS[x.s], x.r.remarks]));
+    });
+    const s2 = sheet('Progress', 'Progress of inspections' + asOn, [28, 11, 11, 11, 11, 13, 13, 14, 11], ['Quarter / Category'].concat(HEAD));
+    byQ().forEach(r => put(s2, ['Quarter ' + r[0]].concat(r.slice(1)))); byK().forEach(r => put(s2, r)); put(s2, ['Total'].concat(nums(list)), true);
+    return wb;
+  }
+  $('xlsx').onclick = async () => {
+    if (!st) return;
+    try {
+      if (!window.ExcelJS) await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+      const url = URL.createObjectURL(new Blob([await book().xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'ASP Inspection Programme ' + I.YEAR + ' - ' + dmy(I.today()) + '.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (_) { toast('The Excel file could not be made. Check the connection and try again.', true); }
+  };
+
+  // ── Start ─────────────────────────────────────────────────────────
+  $('fS').innerHTML = '<option value="">All</option>' + ['overdue', 'due', 'ir', 'done', 'next'].map(k => '<option value="' + k + '">' + I.STATUS[k] + '</option>').join('');
+  $('fA').innerHTML = '<option value="">All</option>' + [...new Set(I.OFFICES.map(o => o.ao))].sort().map(a => '<option>' + esc(a) + '</option>').join('');
+  ['fQ', 'fS', 'fT', 'fA'].forEach(i => $(i).addEventListener('input', () => { if (st) paintList(); }));
+
+  // The report behind each "last inspected" date, where the IR / VR Library holds it.
+  const plain = s => s.toLowerCase().replace(/\b[bs]o\b/g, '').replace(/[^a-z]/g, '');
+  const irs = !window.CardAccess || CardAccess.canSee('ir-library') ? fetch('/leave-orders/ir-library/manifest.json').then(r => r.json()).then(m => {
+    I.OFFICES.forEach(o => {
+      const f = (m.items || []).find(i => i.type === 'IR' && i.date === dmy(o.dli) && plain(i.office) === plain(o.name));
+      if (f) lastIr[o.sl] = '/leave-orders/ir-library/' + f.year + '/' + encodeURIComponent(f.file);
+    });
+  }).catch(() => {}) : Promise.resolve();
+
+  async function start() {
+    try {
+      // Let the "Last IR" links arrive first (briefly), so rows do not move after they are drawn.
+      const got = await Promise.all([I.load(), Promise.race([irs, new Promise(r => setTimeout(r, 1200))])]);
+      st = got[0]; paint(); return true;
+    }
+    catch (_) {
+      $('hero').innerHTML = '<div class="ip-home-head"><p>Year ' + I.YEAR + '</p><h3>The programme could not be loaded</h3></div><p>Check the connection.</p><button type="button" class="ip-btn main" id="again">Try again</button>';
+      $('again').onclick = start; return false;
+    }
+  }
+  function jump() {
+    const m = /^#m(\d+)$/.exec(location.hash); if (!m) return;
+    show('list'); const el = $('m' + m[1]); if (el) el.scrollIntoView();
+  }
+  window.addEventListener('hashchange', jump);
+  $('hero').addEventListener('click', e => { const a = e.target.closest('.ip-mon'); if (a) { e.preventDefault(); history.replaceState(null, '', a.hash); ['fQ', 'fS', 'fT', 'fA'].forEach(i => { $(i).value = ''; }); if (st) paintList(); jump(); } });
+  (async () => {
+    if (!(await start())) return;
+    const sl = new URLSearchParams(location.search).get('office');
+    if (sl) { history.replaceState(null, '', location.pathname); const x = list.find(v => v.o.sl === +sl); if (x) { $('m' + x.o.month).scrollIntoView(); edit(sl); } } else jump();
+    await irs; if (Object.keys(lastIr).length) paintList();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -123,6 +123,7 @@ fun HomeScreen(
     onOpenRetirements: () -> Unit = {},
     onOpenPerformance: () -> Unit = {},
     onOpenPhoneDirectory: () -> Unit = {},
+    onOpenInspection: (Int) -> Unit = {},
     vm: HomeViewModel = hiltViewModel()
 ) {
     val events by vm.events.collectAsState()
@@ -165,6 +166,9 @@ fun HomeScreen(
                 )
             }
         }
+        // ---- ASP Inspection Programme reminders ----
+        item { com.karursdo.ui.inspection.InspectionHomeCard(onOpen = onOpenInspection) }
+
         // ---- Events & announcements banner (replaces the old stat counts) ----
         item { EventsBanner(events = events) }
 
@@ -221,6 +225,7 @@ fun HomeScreen(
             SectionCard("Quick access") {
                 val tiles = listOf(
                     QuickAction("🏅", "Delivery Performance", Brand.Emerald, onOpenPerformance),
+                    QuickAction("🧭", "Inspection Programme", Brand.Indigo) { onOpenInspection(0) },
                     QuickAction("📇", "Staff Directory", Brand.Indigo, onOpenDirectory),
                     QuickAction("📞", "Phone Directory", Brand.Teal, onOpenPhoneDirectory),
                     QuickAction("🔁", "Arrangements", Brand.Teal, onOpenArrangements),
