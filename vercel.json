@@ -122,6 +122,22 @@
       "destination": "/Leave Orders/update-mobile.html"
     },
     {
+      "source": "/thermal",
+      "destination": "/Leave Orders/thermal.html"
+    },
+    {
+      "source": "/thermal/",
+      "destination": "/Leave Orders/thermal.html"
+    },
+    {
+      "source": "/thermal/admin",
+      "destination": "/Leave Orders/thermal-admin.html"
+    },
+    {
+      "source": "/thermal/admin/",
+      "destination": "/Leave Orders/thermal-admin.html"
+    },
+    {
       "source": "/deliveryareas",
       "destination": "/Leave Orders/delivery-areas.html"
     },

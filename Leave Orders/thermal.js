@@ -1,0 +1,88 @@
+/*  thermal.js — shared by the public form /thermal (thermal.html) and the Admin
+ *  report /thermal/admin (thermal-admin.html). Needs supabase-sync.js first.
+ */
+window.Thermal = (function () {
+  'use strict';
+  const TABLE = 'app_thermal_printers';
+  const NUMS = ['supplied', 'working', 'not_working', 'faulty_not_used', 'rolls_per_month'];
+  const s = v => (v == null ? '' : String(v)).trim();
+
+  /** Branch Offices of Karur Sub Division, from the live Office Master. */
+  async function offices() {
+    const ds = await SB.getDataset('OFFICES');
+    const list = ((ds && ds.data) || [])
+      .filter(o => s(o.office_type).toUpperCase() === 'BPO' && s(o.sub_division).toLowerCase() === 'karur')
+      .map(o => ({ id: s(o.office_id), name: s(o.office_name), so: s(o.so_name) }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    if (!list.length) throw new Error('Office Master has no Karur B.Os');
+    return list;
+  }
+
+  function rows(officeId) {
+    return SB.select(TABLE, 'select=*' + (officeId ? '&office_id=eq.' + encodeURIComponent(officeId) : ''));
+  }
+
+  /** Every B.O with its submitted row (r) or null when pending. */
+  function merge(offs, rs) {
+    const by = new Map(rs.map(r => [r.office_id, r]));
+    return offs.map(o => Object.assign({ r: by.get(o.id) || null }, o));
+  }
+
+  /** Sums; `rolls` is the average over submitted B.Os that have a printer. */
+  function totals(list) {
+    const done = list.filter(x => x.r).map(x => x.r);
+    const sum = (a, k) => a.reduce((t, r) => t + Number(r[k]), 0);
+    const having = done.filter(r => r.supplied > 0);
+    const t = { offices: list.length, done: done.length };
+    NUMS.slice(0, 4).forEach(k => { t[k] = sum(done, k); });
+    t.rolls = having.length ? Math.round(sum(having, 'rolls_per_month') / having.length * 10) / 10 : 0;
+    return t;
+  }
+
+  const p2 = n => String(n).padStart(2, '0');
+  const dmy = d => p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
+  const today = () => dmy(new Date());
+  function when(ms) { const d = new Date(Number(ms)); return dmy(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+
+  /** Sheet 1: the Divisional Office format (Karur row). Sheet 2: B.O-wise. */
+  function workbook(wb, list, t) {
+    const title = 'Details of Thermal Printers supplied to BOs as on date ' + today();
+    const heads = ['No.of Thermal Printers are supplied', 'No.of Thermal Printers are working', 'No.of Thermal Printers are not working',
+      'No.of Thermal Printers faulty and not in use at present', 'Average no.of rolls used per BO per Month', 'Remarks'];
+    const pending = t.offices - t.done;
+    sheet('Sub Division', ['Sl.No', 'Sub Division', 'No.of BOs'].concat(heads), [8, 18, 12, 18, 18, 18, 20, 20, 34],
+      [[1, 'Karur', t.offices, t.supplied, t.working, t.not_working, t.faulty_not_used, t.rolls, pending ? pending + ' BOs yet to report' : '']]);
+    const ws = sheet('BO wise', ['Sl.No', 'Name of the BO', 'Account Office'].concat(heads, ['Submitted by', 'Submitted on']),
+      [8, 26, 26, 16, 16, 16, 20, 18, 36, 24, 18],
+      list.map((x, i) => [i + 1, x.name, x.so].concat(x.r
+        ? NUMS.map(k => Number(x.r[k])).concat(x.r.remarks, x.r.submitted_by, when(x.r.updated_at_ms))
+        : ['', '', '', '', '', 'Not submitted', '', ''])));
+    style(ws.addRow(['', 'Total', '', t.supplied, t.working, t.not_working, t.faulty_not_used, t.rolls + ' (average)', '', '', '']), true);
+    return wb;
+
+    function sheet(name, head, widths, data) {
+      const w = wb.addWorksheet(name, {
+        views: [{ state: 'frozen', ySplit: 2 }],
+        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2' }
+      });
+      widths.forEach((n, i) => { w.getColumn(i + 1).width = n; });
+      style(w.addRow([title]), true);
+      w.mergeCells(1, 1, 1, head.length);
+      w.getCell(1, 1).alignment = { horizontal: 'center', vertical: 'middle' };
+      w.getRow(1).height = 24;
+      style(w.addRow(head), true);
+      data.forEach(r => style(w.addRow(r), false));
+      return w;
+    }
+    function style(row, bold) {
+      const edge = { style: 'thin' };
+      row.eachCell({ includeEmpty: true }, c => {
+        c.font = { name: 'Calibri', size: 11, bold: bold };
+        c.border = { top: edge, left: edge, bottom: edge, right: edge };
+        c.alignment = { wrapText: true, vertical: 'middle', horizontal: typeof c.value === 'number' ? 'center' : 'left' };
+      });
+    }
+  }
+
+  return { TABLE, NUMS, offices, rows, merge, totals, today, when, workbook };
+})();

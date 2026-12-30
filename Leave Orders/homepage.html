@@ -900,6 +900,15 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
       <div class="card-accent accent-users"></div>
     </a>
 
+    <!-- Thermal printer report (Admin only) -->
+    <a href="/thermal/admin" class="nav-card" id="cardThermal" hidden>
+      <div class="card-icon icon-users">🖨️</div>
+      <div class="card-title">Thermal Printer Report</div>
+      <div class="card-desc">Thermal printer details submitted by the BPMs through the public link /thermal. See which Branch Offices are pending and download the report in Excel. Restricted to Admin.</div>
+      <span class="card-badge badge-users">Open Module →</span>
+      <div class="card-accent accent-users"></div>
+    </a>
+
     <!-- Employee Quiz & Assessment (National Postal Week 2026) -->
     <a href="/Quiz/admin" class="nav-card" id="cardQuiz" data-card="quiz" style="position:relative">
       <div class="card-icon icon-quiz">🎓</div>
@@ -1424,6 +1433,7 @@ document.querySelectorAll('.nav-card').forEach(card => {
       if(umCard) umCard.hidden = false;
     }
   }
+  if(AuthSession.isAdmin()) document.getElementById('cardThermal').hidden = false;
   // ── Card access: show only the cards the Admin allowed for this user ──
   function applyCardAccess(){
     if(!window.CardAccess) return;
