@@ -75,7 +75,7 @@
 <link rel="apple-touch-startup-image" href="/assets/pwa/launch-640x1136.png" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" />
 <script defer src="/leave-orders/pwa/android-shell.js?v=6"></script>
 <!-- /ksd-pwa -->
-<link rel="stylesheet" href="/leave-orders/inspection.css?v=1">
+<link rel="stylesheet" href="/leave-orders/inspection.css?v=2">
 </head>
 <body>
 <header>
@@ -159,7 +159,7 @@
 <div class="ip-toast" id="toast" role="status" hidden></div>
 
 <script src="/leave-orders/supabase-sync.js"></script>
-<script src="/leave-orders/inspection.js?v=1"></script>
+<script src="/leave-orders/inspection.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -197,12 +197,13 @@
     if (x.s === 'ir') return I.days(x.wait) + ' since inspection' + (x.late ? ', beyond the ' + st.irDays + '-day target' : '');
     if (x.s === 'overdue') return I.days(I.diff(I.monthEnd(x.o.month), I.today())) + ' past the programmed month';
     if (x.s === 'done') return 'Released ' + I.days(I.diff(x.r.doi2 || x.r.doi, x.r.dor)) + ' after inspection';
-    return x.r.planned ? 'Tour date ' + dmy(x.r.planned) : '';
+    const due = I.dueOn(x.o), n = I.diff(I.today(), due);
+    return 'Due ' + dmy(due) + (n < 0 ? ', ' + I.days(-n) + ' ago' : n === 0 ? ', today' : ', in ' + I.days(n)) + (x.r.planned ? '. Tour date ' + dmy(x.r.planned) : '');
   }
 
   function paintHero() {
     const now = I.today(), t = I.totals(list);
-    $('hero').innerHTML = '<div class="ip-home-top"><div class="ip-home-head"><p>Year ' + I.YEAR + '</p><h3>' + I.headline(t, now) + '</h3></div>' +
+    $('hero').innerHTML = '<div class="ip-home-top"><div class="ip-home-head"><p>Year ' + I.YEAR + '</p><h3>' + I.headline(t, now, I.nextUp(list)) + '</h3></div>' +
       '<div class="ip-score"><b>' + t.inspected + '</b><span>of ' + t.offices + '<br>inspected</span></div></div>' +
       '<dl class="ip-figs">' + [['Inspection days done', t.daysDone + ' of ' + t.days], ['IRs released', t.released], ['IRs to be released', t.ir], ['Due this month', t.due], ['Overdue', t.overdue]]
         .map(a => '<div><dt>' + a[0] + '</dt><dd>' + a[1] + '</dd></div>').join('') + '</dl>' +

@@ -201,41 +201,43 @@ window.Insp = (function () {
     };
   }
 
-  /** The dashboard's list, most pressing first. Each: { x, tone, text, chip }. */
-  function reminders(list, now) {
-    const rank = x => (x.late ? 0 : x.s === 'overdue' ? 1 : x.s === 'ir' ? 2 : 3);
-    const out = list.filter(x => x.s === 'ir' || x.s === 'overdue' || x.s === 'due')
-      .sort((a, b) => rank(a) - rank(b) || (a.s === 'ir' ? b.wait - a.wait : 0) ||
-        (a.s === 'due' ? (a.r.planned || '9').localeCompare(b.r.planned || '9') : 0) || a.o.sl - b.o.sl)
-      .map(x => {
-        if (x.s === 'ir') return { x: x, tone: x.late ? 'bad' : 'warn', text: 'Inspected on ' + dmy(x.r.doi2 || x.r.doi) + '. Release the IR.', chip: x.wait ? days(x.wait) + ' since' : 'Today' };
-        if (x.s === 'overdue') return { x: x, tone: 'bad', text: 'Programmed for ' + MONTHS[x.o.month - 1] + ', not yet inspected.', chip: days(diff(monthEnd(x.o.month), now)) + ' over' };
-        const left = diff(now, monthEnd(x.o.month));
-        return Object.assign({ x: x, tone: 'due', text: 'Inspect this month. Last inspected ' + dmy(x.o.dli) + '.', chip: left ? days(left) + ' left' : 'Last day' }, tour(x, now));
-      });
-    // Nothing pressing in the coming month's start? Show what comes next.
-    const first = list.filter(x => x.s === 'next').map(x => x.o.month)[0];
-    if (first) {
-      const start = iso(YEAR, first, 1), away = diff(now, start);
-      if (away <= 10 || !out.length) list.filter(x => x.s === 'next' && x.o.month === first).forEach(x => out.push(
-        Object.assign({ x: x, tone: 'next', text: 'Coming up in ' + MONTHS[first - 1] + '. Last inspected ' + dmy(x.o.dli) + '.', chip: 'From ' + dmy(start).slice(0, 5) }, tour(x, now))));
-    }
-    return out;
-  }
-  function tour(x, now) {
-    if (!x.r.planned) return null;
-    const d = diff(now, x.r.planned);
-    if (d < 0) return { tone: 'warn', text: 'Tour date ' + dmy(x.r.planned) + ' has passed. Note the date of inspection.', chip: days(-d) + ' ago' };
-    return { text: 'Tour date ' + dmy(x.r.planned) + '. Last inspected ' + dmy(x.o.dli) + '.', chip: d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : 'In ' + days(d) };
+  /** The day an office falls due: one year from its DLI, kept inside the month the
+   *  approved programme gives it (a few offices are programmed a month earlier or later). */
+  function dueOn(o) {
+    const d = YEAR + o.dli.slice(4), first = iso(YEAR, o.month, 1), last = monthEnd(o.month);
+    return d < first ? first : d > last ? last : d;
   }
 
-  function headline(t, now) {
-    if (now < YEAR + '-01-01') { const d = diff(now, YEAR + '-01-01'); return 'The ' + YEAR + ' programme begins ' + (d === 1 ? 'tomorrow' : 'in ' + days(d)); }
-    const n = (c, a, b) => (c ? [c + ' ' + (c === 1 ? a : b)] : []);
-    const parts = [].concat(n(t.overdue, 'inspection overdue', 'inspections overdue'), n(t.ir, 'IR to release', 'IRs to release'), n(t.due, 'inspection due this month', 'inspections due this month'));
-    if (parts.length) return parts.join(', ');
-    return t.next ? 'All inspections are up to date' : 'The ' + YEAR + ' programme is complete';
+  /** The dashboard's list, most pressing first. Each: { x, tone, text, dli, cd: [above, number, below] }.
+   *  Everything overdue, awaiting its IR, due this month or due within 30 days is in it; the
+   *  offices after those fill it up to `least`, so the next inspections are always in view. */
+  function reminders(list, now, least) {
+    const rank = x => (x.late ? 0 : x.s === 'overdue' ? 1 : x.s === 'ir' ? 2 : 3);
+    const open = list.filter(x => x.s !== 'done').map(x => ({ x: x, due: dueOn(x.o), left: diff(now, dueOn(x.o)) }))
+      .sort((a, b) => rank(a.x) - rank(b.x) || (a.x.s === 'ir' ? b.x.wait - a.x.wait : 0) || a.due.localeCompare(b.due) || a.x.o.sl - b.x.o.sl);
+    const must = open.filter(v => v.x.s !== 'next' || v.left <= 30).length;
+    return open.slice(0, Math.max(must, least || 0)).map(v => {
+      const x = v.x, n = v.left, unit = k => (Math.abs(k) === 1 ? 'day' : 'days'), out = { x: x, dli: 'DLI ' + dmy(x.o.dli) };
+      if (x.s === 'ir') return Object.assign(out, { tone: x.late ? 'bad' : 'warn', text: 'Inspected ' + dmy(x.r.doi2 || x.r.doi) + '. Release the IR.', cd: x.wait ? ['IR pending', x.wait, unit(x.wait)] : ['Inspected', 'Today', ''] });
+      const trip = x.r.planned ? (x.r.planned < now ? 'Tour date ' + dmy(x.r.planned) + ' has passed. Note the inspection.' : 'Tour date ' + dmy(x.r.planned) + ', due ' + dmy(v.due)) : '';
+      return Object.assign(out, {
+        tone: x.s === 'overdue' ? 'bad' : n <= 7 ? 'warn' : n <= 30 ? 'due' : 'far',
+        text: trip || 'Inspection ' + (n < 0 ? 'was due ' : 'due ') + dmy(v.due),
+        cd: n < 0 ? (x.s === 'overdue' ? ['Overdue', -n, unit(n)] : ['Due', -n, unit(n) + ' ago']) : n === 0 ? ['Due', 'Today', ''] : ['Due in', n, unit(n)]
+      });
+    });
   }
+
+  function headline(t, now, first) {
+    const n = (c, a, b) => (c ? [c + ' ' + (c === 1 ? a : b)] : []);
+    const parts = [].concat(n(t.overdue, 'inspection overdue', 'inspections overdue'), n(t.ir, 'IR to release', 'IRs to release'));
+    if (parts.length) return parts.concat(n(t.due, 'inspection due this month', 'inspections due this month')).join(', ');
+    if (!t.due && !t.next) return 'The ' + YEAR + ' programme is complete';
+    const f = first, left = f ? diff(now, dueOn(f.o)) : 0;
+    return f ? esc(label(f.o)) + (left < 0 ? ' inspection was due ' + days(-left) + ' ago' : left === 0 ? ' inspection due today' : ' inspection due in ' + days(left)) : 'All inspections are up to date';
+  }
+  /** The next office to be inspected, for the headline. */
+  const nextUp = list => list.filter(x => x.s === 'due' || x.s === 'next').sort((a, b) => dueOn(a.o).localeCompare(dueOn(b.o)))[0];
 
   // ── The year at a glance: one mark per office, stacked under its month ──
   function year(list, now) {
@@ -257,17 +259,13 @@ window.Insp = (function () {
   let loading = null, loadedAt = 0;
 
   function card(st) {
-    const now = today(), list = all(st, now), t = totals(list), rem = reminders(list, now), show = rem.slice(0, 4);
-    return '<div class="ip-home-top"><div class="ip-home-head"><p>ASP Inspection Programme ' + YEAR + '</p><h3>' + headline(t, now) + '</h3></div>' +
+    const now = today(), list = all(st, now), t = totals(list), rem = reminders(list, now, 6), show = rem.slice(0, 6);
+    return '<div class="ip-home-top"><div class="ip-home-head"><p>ASP Inspection Programme ' + YEAR + '</p><h3>' + headline(t, now, nextUp(list)) + '</h3></div>' +
       '<div class="ip-score"><b>' + t.inspected + '</b><span>of ' + t.offices + '<br>inspected</span></div></div>' +
-      (show.length ? '<div class="ip-rems">' + show.map(r => {
-        // The leaf shows the date that matters: inspected on, tour date, or the month's deadline.
-        const d = r.x.s === 'ir' ? (r.x.r.doi2 || r.x.r.doi) : r.x.r.planned || (r.x.s === 'next' ? iso(YEAR, r.x.o.month, 1) : monthEnd(r.x.o.month));
-        return '<a class="ip-rem ' + r.tone + '" href="' + MODULE + '?office=' + r.x.o.sl + '">' +
-          '<span class="ip-leaf"><small>' + MONTHS[+d.slice(5, 7) - 1].slice(0, 3) + '</small><b>' + +d.slice(8) + '</b></span>' +
-          '<span class="ip-rem-body"><b>' + esc(label(r.x.o)) + '</b><span>' + esc(r.text) + '</span></span>' +
-          '<span class="ip-chip">' + r.chip + '</span></a>';
-      }).join('') + '</div>' : '') +
+      (show.length ? '<div class="ip-rems">' + show.map(r =>
+        '<a class="ip-rem ' + r.tone + '" href="' + MODULE + '?office=' + r.x.o.sl + '">' +
+        '<span class="ip-cd' + (r.cd[2] ? '' : ' word') + '"><small>' + r.cd[0] + '</small><b>' + r.cd[1] + '</b><small>' + r.cd[2] + '</small></span>' +
+        '<span class="ip-rem-body"><b>' + esc(label(r.x.o)) + '</b><span>' + esc(r.text) + '</span><span class="ip-dli">' + r.dli + '</span></span></a>').join('') + '</div>' : '') +
       year(list, now) +
       '<div class="ip-home-foot">' + (st.offline ? '<span>Offline. Showing the last saved copy.</span>' : legend()) +
       '<a class="ip-open" href="' + MODULE + '">' + (rem.length > show.length ? 'See all ' + rem.length + ' reminders' : 'Open the programme') + '</a></div>';
@@ -294,5 +292,5 @@ window.Insp = (function () {
     setTimeout(refresh, 0);
   }
 
-  return { YEAR, MONTHS, OFFICES, SPOS, BLANK, STATUS, today, diff, days, dmy, esc, label, monthEnd, parse, load, check, save, saveIrDays, look, all, totals, reminders, headline, year, legend, mountHome };
+  return { YEAR, MONTHS, OFFICES, SPOS, BLANK, STATUS, today, diff, days, dmy, esc, label, monthEnd, parse, load, check, save, saveIrDays, look, all, totals, reminders, dueOn, nextUp, headline, year, legend, mountHome };
 })();

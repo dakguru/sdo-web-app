@@ -3,8 +3,8 @@
  *  dark and the phone app's accent palettes all follow.
  */
 :root { --ip-done: var(--lg-green); --ip-warn: var(--lg-orange); --ip-bad: var(--lg-red); --ip-due: var(--lg-accent);
-  --ip-bad-ink: #ff8a82; --ip-warn-ink: #ffc061; --ip-done-ink: #5fe083; --ip-due-ink: #aeb0ff; }
-html[data-theme="light"] { --ip-bad-ink: #b3211b; --ip-warn-ink: #8a4b00; --ip-done-ink: #0f6b2c; --ip-due-ink: #413fb3; }
+  --ip-bad-ink: #ff8a82; --ip-warn-ink: #ffc061; --ip-done-ink: #5fe083; --ip-due-ink: #aeb0ff; --ip-far-ink: #7fdcec; }
+html[data-theme="light"] { --ip-bad-ink: #b3211b; --ip-warn-ink: #8a4b00; --ip-done-ink: #0f6b2c; --ip-due-ink: #413fb3; --ip-far-ink: #0b5f73; }
 
 /* ── Year strip ── */
 .ip-year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
@@ -23,6 +23,8 @@ html[data-theme="light"] { --ip-bad-ink: #b3211b; --ip-warn-ink: #8a4b00; --ip-d
 .ip-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--lg-ink-2); }
 .ip-legend span { display: inline-flex; align-items: center; gap: 6px; }
 
+.ip-mark.next { background: color-mix(in srgb, var(--lg-accent) 20%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lg-accent) 62%, transparent); }
+
 /* ── Home card ── */
 .ip-home { border-radius: var(--lg-r-lg); padding: 24px; margin-bottom: 36px; color: var(--lg-ink); min-width: 0;
   background-color: var(--lg-mat); background-image: radial-gradient(620px circle at 100% -30%, var(--lg-accent-soft), transparent 64%), var(--lg-sheet);
@@ -33,39 +35,40 @@ html[data-theme="light"] { --ip-bad-ink: #b3211b; --ip-warn-ink: #8a4b00; --ip-d
 .ip-home .ip-home-head h3 { margin: 0; font-size: 24px !important; line-height: 1.2; font-weight: 750 !important; letter-spacing: -.02em; color: var(--lg-ink) !important; text-wrap: balance; }
 .ip-score { flex: none; display: flex; align-items: center; gap: 9px; font-size: 12px; line-height: 1.3; color: var(--lg-ink-2); }
 .ip-score b { font-size: 38px; line-height: 1; font-weight: 750; letter-spacing: -.03em; color: var(--lg-ink); font-variant-numeric: tabular-nums; }
-.ip-rems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 20px 0 14px; }
-.ip-rem { --t: var(--ip-due); --ti: var(--ip-due-ink); display: flex; align-items: center; gap: 13px; padding: 11px 14px 11px 11px; min-width: 0;
+.ip-rems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 16px; }
+.ip-rem { --t: var(--ip-due); --ti: var(--ip-due-ink); display: flex; align-items: center; gap: 13px; padding: 10px 14px 10px 10px; min-width: 0;
   border-radius: var(--lg-r-sm); text-decoration: none; color: var(--lg-ink); background: var(--lg-mat-lo); box-shadow: inset 0 0 0 1px var(--lg-rim);
   transition: background-color var(--lg-t-base) var(--lg-glide); }
 .ip-rem:hover { background: var(--lg-mat-hi); }
+.ip-rem:focus-visible { outline: 2.5px solid var(--lg-accent); outline-offset: 2px; }
 .ip-rem.bad { --t: var(--ip-bad); --ti: var(--ip-bad-ink); }
 .ip-rem.warn { --t: var(--ip-warn); --ti: var(--ip-warn-ink); }
-.ip-rem.next { --t: var(--lg-ink-3); --ti: var(--lg-ink-2); }
-/* A tear-off calendar leaf: the month band carries the urgency. */
-.ip-leaf { flex: none; width: 46px; border-radius: 10px; overflow: hidden; text-align: center; background: var(--lg-mat-solid); box-shadow: inset 0 0 0 1px var(--lg-rim), var(--lg-shadow-1); }
-.ip-leaf small { display: block; padding: 3px 0 2px; font-size: 11px; font-weight: 700; color: var(--ti); background: color-mix(in srgb, var(--t) 24%, transparent); }
-.ip-leaf b { display: block; padding: 3px 0 5px; font-size: 19px; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ip-rem.far { --t: var(--lg-teal); --ti: var(--ip-far-ink); }
+/* The countdown: the number of days is the loudest thing on the card, in the colour of its urgency. */
+.ip-cd { --a: #4f46e5; --b: #7c3aed; flex: none; width: 74px; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border-radius: 15px; text-align: center; color: #fff; background: linear-gradient(145deg, var(--a), var(--b)); }
+.ip-cd b { font-size: 28px; line-height: 1.05; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ip-cd small { font-size: 11.5px; line-height: 1.2; font-weight: 650; }
+.ip-cd.word b { font-size: 18px; letter-spacing: -.01em; }
+.bad > .ip-cd { --a: #dc2626; --b: #a3123f; }
+.warn > .ip-cd { --a: #c2410c; --b: #b4234a; }
+.far > .ip-cd { --a: #0f766e; --b: #0369a1; }
+.ip-dli { align-self: flex-start; margin-top: 3px; padding: 2px 9px; border-radius: var(--lg-r-pill); font-weight: 650; font-variant-numeric: tabular-nums;
+  color: var(--ti) !important; background: color-mix(in srgb, var(--t) 15%, transparent); }
 .ip-rem-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ip-rem-body b { font-size: 14.5px; font-weight: 650; }
 .ip-rem-body span { font-size: 12.5px; line-height: 1.4; color: var(--lg-ink-2); }
-.ip-chip { flex: none; padding: 4px 10px; border-radius: var(--lg-r-pill); font-size: 12px; font-weight: 650; white-space: nowrap;
-  color: var(--ti); background: color-mix(in srgb, var(--t) 16%, transparent); }
 .ip-home-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--lg-rim); font-size: 12.5px; color: var(--lg-ink-2); }
 .ip-open { display: inline-block; font-size: 13.5px; font-weight: 650; color: var(--ip-due-ink); text-decoration: none; padding: 6px 0; }
 .ip-open:hover { text-decoration: underline; }
 
+@media (max-width: 1100px) { .ip-rems { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .ip-home { padding: 16px; margin-bottom: 0; }
   .ip-home .ip-home-head h3 { font-size: 20px !important; }
   .ip-score { flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
   .ip-score b { font-size: 30px; }
   .ip-rems { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 14px 0 10px; }
-  .ip-rem { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; }
-  .ip-leaf { grid-row: 1 / 3; }
-  .ip-rem-body { display: contents; }
-  .ip-rem-body b { align-self: end; }
-  .ip-rem-body span { grid-area: 2 / 2 / 3 / 4; align-self: start; }
-  .ip-chip { grid-area: 1 / 3; }
   .ip-year { gap: 0; }
   .ip-marks { grid-template-columns: repeat(2, 9px); gap: 3px; }
   .ip-marks .ip-mark { width: 9px; height: 9px; }

@@ -790,7 +790,8 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
 <link rel="apple-touch-startup-image" href="/assets/pwa/launch-640x1136.png" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" />
 <script defer src="/leave-orders/pwa/android-shell.js?v=6"></script>
 <!-- /ksd-pwa -->
-<link rel="stylesheet" href="/leave-orders/inspection.css?v=1">
+<link rel="stylesheet" href="/leave-orders/inspection.css?v=2">
+<link rel="stylesheet" href="/leave-orders/mo-dash.css?v=1">
 </head>
 <body>
 
@@ -854,6 +855,9 @@ html.light .btn-logout:hover{background:rgba(225,29,72,0.18);color:#9f1239}
 
   <!-- ASP Inspection Programme reminders (inspection.js) -->
   <section id="inspectionReminders"></section>
+
+  <!-- Mail Overseer visits (mo-dash.js) -->
+  <section id="moVisits"></section>
 
   <!-- ====== QUICK OVERVIEW ====== -->
   <div class="section-title">Quick Overview</div>
@@ -1530,10 +1534,12 @@ document.querySelectorAll('.nav-card').forEach(card => {
   }catch(_){}
 })();
 </script>
-<script src="/leave-orders/inspection.js?v=1"></script>
+<script src="/leave-orders/inspection.js?v=2"></script>
 <script>if (!(window.KSD && KSD.isPhone()) && innerWidth > 900) Insp.mountHome(document.getElementById('inspectionReminders'));</script>
 <script src="/leave-orders/mo-seed.js"></script>
-<script defer src="/leave-orders/pwa/home-android.js?v=9"></script>
+<script src="/leave-orders/mo-dash.js?v=1"></script>
+<script>if (!(window.KSD && KSD.isPhone()) && innerWidth > 900) MoDash.mountHome(document.getElementById('moVisits'));</script>
+<script defer src="/leave-orders/pwa/home-android.js?v=10"></script>
 </body>
 </html>
 < ! - -   V e r c e l   c a c h e   b u s t   - - > 
