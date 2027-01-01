@@ -743,6 +743,131 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
 
+<!-- ========== New Year 2027 launch greeting ==========
+     Shows once per browser session, on the home view only, until the end of
+     07-01-2027 (IST). Preview at any time with /locality?launch=1.
+     Self-contained: delete down to "end launch greeting" to remove it. -->
+<style>
+#ny{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 30%,rgba(74,20,110,.84),rgba(9,8,34,.94) 75%);color:#fff;overflow:hidden}
+#ny::backdrop{background:transparent}
+#ny[open]{animation:nyFade .35s ease-out}
+#ny.bye{opacity:0;transition:opacity .25s}
+#ny canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#nyFront{z-index:3}
+.ny-scroll{position:absolute;inset:0;z-index:2;overflow:auto;display:flex;padding:14px}
+.ny-card{position:relative;margin:auto;width:min(384px,100%);overflow:hidden;border-radius:28px;text-align:center;padding:0 20px 20px;
+  background:linear-gradient(172deg,#2a1070 0%,#6a1289 30%,#b3146b 62%,#c2262f 86%,#c43d12 100%);
+  box-shadow:0 0 0 2px #ffcf4d,0 30px 80px -10px rgba(255,70,140,.55);animation:nyPop .7s cubic-bezier(.2,1.15,.35,1)}
+.ny-art{position:relative;height:214px;margin:0 -20px}
+.ny-art svg{position:absolute;left:50%;top:-20px;width:230px;height:230px;margin-left:-115px;overflow:visible}
+.ny-art g{transform-origin:0 0}
+.ny-r1{animation:nyTurn 70s linear infinite}
+.ny-r2{animation:nyTurn 48s linear infinite reverse}
+.ny-year{position:absolute;left:0;right:0;top:95px;transform:translateY(-50%);font:800 37px/1 var(--font-h);letter-spacing:-1.5px;color:#ffe27a}
+.ny-card h2{margin:2px 0 0;font:800 23px/1.2 var(--font-h);letter-spacing:-.3px;text-wrap:balance}
+.ny-by{margin:7px 0 0;font:500 14px/1.45 var(--font);color:#ffe9f3}
+.ny-by b{display:block;font:800 17px/1.35 var(--font-h);color:#ffe27a}
+.ny-wish{margin:10px 0 0;font:500 14px/1.3 var(--font);color:#fff}
+.ny-wish em{display:block;margin-top:1px;font:italic 700 41px/1.05 "Cormorant Garamond",Georgia,serif;color:#fff;white-space:nowrap}
+.ny-go{display:block;width:100%;margin-top:15px;min-height:48px;border:0;border-radius:15px;background:#ffd557;color:#4a0d4f;font:800 16px/1 var(--font-h);transition:background .2s}
+.ny-go:hover{background:#ffe48f}
+.ny-x{position:absolute;right:10px;top:10px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,6,60,.55);color:#fff;display:grid;place-items:center}
+.ny-x svg{width:18px;height:18px}
+#ny :focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-height:560px){.ny-art{height:160px}.ny-art svg{width:180px;height:180px;margin-left:-90px;top:-20px}.ny-year{top:70px;font-size:29px}.ny-wish em{font-size:34px}.ny-go{margin-top:11px}}
+@keyframes nyFade{from{opacity:0}}
+@keyframes nyPop{from{opacity:0;transform:translateY(40px) scale(.86)}}
+@keyframes nyTurn{to{transform:rotate(360deg)}}
+@media print{#ny{display:none!important}}
+</style>
+<dialog id="ny" aria-labelledby="nyT" aria-describedby="nyD">
+  <canvas id="nyBack" aria-hidden="true"></canvas>
+  <div class="ny-scroll">
+    <div class="ny-card">
+      <button class="ny-x" type="button" data-ny-close aria-label="Close"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+      <div class="ny-art"><svg viewBox="-125 -125 250 250" id="nyRangoli" aria-hidden="true"></svg><div class="ny-year">2027</div></div>
+      <h2 id="nyT">Karur PIN Code Directory</h2>
+      <div id="nyD">
+        <p class="ny-by">Released on 01.01.2027 by the<b>Superintendent of Post Offices</b>Karur Division, Karur - 639001</p>
+        <p class="ny-wish">Wishing you all a very<em>Happy New Year</em></p>
+      </div>
+      <button class="ny-go" type="button" data-ny-close autofocus>Open the Directory</button>
+    </div>
+  </div>
+  <canvas id="nyFront" aria-hidden="true"></canvas>
+</dialog>
+<script>
+(function(){
+  const dlg = document.getElementById('ny');
+  const preview = /[?&]launch=1\b/.test(location.search);
+  const home = /^(#\/?)?$/.test(location.hash);
+  let seen = false;
+  try{ seen = sessionStorage.getItem('ny2027') === '1'; }catch(e){}
+  if (!dlg.showModal || (!preview && (seen || !home || Date.now() >= Date.parse('2027-01-08T00:00:00+05:30')))) return;
+
+  // rangoli: rings of petals and dots around the year
+  const ring = (n, f) => Array.from({ length:n }, (_, i) => `<g transform="rotate(${i * 360 / n})">${f(i)}</g>`).join('');
+  const petal = (r0, r1, w, c) => `<path d="M0 ${-r0}C${w} ${-(r0 + (r1 - r0) * .35)} ${w * .8} ${-(r0 + (r1 - r0) * .75)} 0 ${-r1}C${-w * .8} ${-(r0 + (r1 - r0) * .75)} ${-w} ${-(r0 + (r1 - r0) * .35)} 0 ${-r0}Z" fill="${c}"/>`;
+  document.getElementById('nyRangoli').innerHTML =
+    '<g class="ny-r1">' +
+      ring(16, i => petal(58, 112, 17, ['#ff9a1f','#ff3d81','#19c6b7','#ffd23f'][i % 4]) + petal(64, 96, 8, ['#ffe27a','#ffc2da','#c9fff5','#ff7a1a'][i % 4])) +
+      ring(16, () => '<circle cx="0" cy="-119" r="3" fill="#fff"/>') + '</g>' +
+    '<g class="ny-r2">' +
+      ring(12, i => petal(46, 82, 14, i % 2 ? '#7b3ff2' : '#1fa2ff') + petal(52, 73, 6, i % 2 ? '#e0c8ff' : '#d3f0ff')) + '</g>' +
+    '<circle r="57" fill="#240b5e" stroke="#ffd23f" stroke-width="3"/>' +
+    ring(28, () => '<circle cx="0" cy="-51" r="1.6" fill="#ff9ac2"/>');
+
+  const root = document.documentElement;
+  let raf = 0;
+  function close(){
+    if (dlg.classList.contains('bye')) return;
+    dlg.classList.add('bye');
+    setTimeout(() => dlg.close(), 240);
+  }
+  dlg.addEventListener('close', () => { cancelAnimationFrame(raf); removeEventListener('resize', size); root.style.overflow = ''; dlg.remove(); });
+  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  dlg.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });   // keep the page's "/" shortcut quiet
+  dlg.addEventListener('click', e => { if (e.target.closest('[data-ny-close]') || !e.target.closest('.ny-card')) close(); });
+
+  // fireworks behind the card, one confetti burst in front of it
+  const back = document.getElementById('nyBack'), front = document.getElementById('nyFront');
+  const b = back.getContext('2d'), f = front.getContext('2d');
+  const COL = ['#ffd23f','#ff3d81','#19c6b7','#1fa2ff','#ff7a1a','#b98bff','#ffffff'];
+  const rnd = (a, z) => a + Math.random() * (z - a);
+  let W, H, sparks = [], bits = [], next = 0, last = 0;
+  function size(){
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    [[back, b], [front, f]].forEach(([c, x]) => { c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); });
+  }
+  function firework(){
+    const x = rnd(.06, .94) * W, y = rnd(.05, .5) * H, c = COL[Math.random() * COL.length | 0], n = W < 600 ? 34 : 56, p = rnd(2.2, 4.6);
+    for (let i = 0; i < n; i++){ const a = i / n * 6.283, v = p * rnd(.55, 1); sparks.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:1, c:i % 5 ? c : '#fff' }); }
+  }
+  function confetti(){
+    for (let i = 0; i < (W < 600 ? 70 : 130); i++) bits.push({ x:W / 2, y:H * .3, vx:rnd(-1, 1) * Math.min(W / 75, 13), vy:rnd(-11, -2), s:rnd(5, 9), r:rnd(0, 6), vr:rnd(-.2, .2), c:COL[i % COL.length] });
+  }
+  function tick(t){
+    const k = Math.min((t - last) / 16.7 || 1, 3); last = t;
+    if (t > next){ firework(); next = t + rnd(450, 1100); }
+    b.globalCompositeOperation = 'destination-out'; b.fillStyle = `rgba(0,0,0,${Math.min(.16 * k, 1)})`; b.fillRect(0, 0, W, H);
+    b.globalCompositeOperation = 'lighter';
+    sparks = sparks.filter(s => { s.x += s.vx * k; s.y += s.vy * k; s.vx *= .98; s.vy = s.vy * .98 + .035 * k; s.l -= .014 * k; if (s.l <= 0) return false; b.globalAlpha = s.l; b.fillStyle = s.c; b.beginPath(); b.arc(s.x, s.y, 1.9, 0, 6.283); b.fill(); return true; });
+    b.globalAlpha = 1;
+    f.clearRect(0, 0, W, H);
+    bits = bits.filter(s => { s.x += s.vx * k; s.y += s.vy * k; s.vx *= .985; s.vy = Math.min(s.vy + .28 * k, 6); s.r += s.vr * k; if (s.y > H + 20) return false; f.save(); f.translate(s.x, s.y); f.rotate(s.r); f.scale(1, Math.cos(s.r * 2)); f.fillStyle = s.c; f.fillRect(-s.s / 2, -s.s / 3, s.s, s.s * .66); f.restore(); return true; });
+    raf = requestAnimationFrame(tick);
+  }
+
+  dlg.showModal();
+  root.style.overflow = 'hidden';
+  try{ sessionStorage.setItem('ny2027', '1'); }catch(e){}
+  size(); addEventListener('resize', size);
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches){ confetti(); raf = requestAnimationFrame(tick); }
+})();
+</script>
+<!-- end launch greeting -->
+
 <script src="/leave-orders/supabase-sync.js"></script>
 <script src="/leave-orders/locality-names.js"></script>
 <script>
