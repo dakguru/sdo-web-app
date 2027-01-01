@@ -24,6 +24,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class CpvDetailRoute(val officeKey: String, val title: String)
 @Serializable object Sb46Route
 @Serializable data class Sb46DetailRoute(val officeId: String, val officeName: String)
+/** [sl] = programme serial number to open for noting dates; 0 = just the list. */
+@Serializable data class InspectionProgrammeRoute(val sl: Int = 0)
 @Serializable object BirthdaysRoute
 @Serializable object RetirementsRoute
 @Serializable object PerformanceRoute

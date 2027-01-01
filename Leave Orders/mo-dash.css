@@ -1,0 +1,62 @@
+/*  mo-dash.css — Mail Overseer visits: the Home card and the module page. Builds on inspection.css
+ *  (card, countdown and note styles). Each overseer keeps one colour everywhere: MO I blue, MO II magenta.
+ */
+.MO_I { --mo-a: #1d4ed8; --mo-b: #0e7490; --mo: #2f7bf6; }
+.MO_II { --mo-a: #7e22ce; --mo-b: #be185d; --mo: #c03ad0; }
+:root { --mo-ok: var(--lg-teal); }
+
+.mo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.mo-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-bottom: 14px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mo) 13%, transparent), transparent 62%), var(--lg-mat-lo); box-shadow: inset 0 0 0 1px var(--lg-rim); }
+.mo-panel > *:not(.mo-band) { margin-left: 16px; margin-right: 16px; }
+
+.mo-band { display: flex; align-items: center; gap: 13px; padding: 15px 16px; color: #fff; background: linear-gradient(110deg, var(--mo-a), var(--mo-b)); }
+.mo-av { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; font-size: 17px; font-weight: 800; color: var(--mo-a); background: #fff; }
+.mo-who { flex: 1; min-width: 0; }
+.mo-who p { margin: 0; font-size: 13px; font-weight: 600; color: #fff; }
+.mo-band .mo-who h3 { margin: 1px 0 0; font-size: 19px !important; line-height: 1.2; font-weight: 750 !important; letter-spacing: -.01em; color: #fff !important; overflow-wrap: anywhere; }
+.mo-beat { flex: none; text-align: right; }
+.mo-beat b { display: block; font-size: 17px; font-weight: 750; }
+.mo-beat span { font-size: 12.5px; font-weight: 550; }
+
+.mo-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 0; margin-bottom: 0; }
+.mo-figs > div { --c: var(--ip-due-ink); --f: var(--ip-due); display: flex; flex-direction: column; justify-content: space-between; gap: 3px; min-width: 0; padding: 10px 11px; border-radius: 14px; background: color-mix(in srgb, var(--f) 14%, transparent); }
+.mo-figs .bad { --c: var(--ip-bad-ink); --f: var(--ip-bad); } .mo-figs .warn { --c: var(--ip-warn-ink); --f: var(--ip-warn); } .mo-figs .done { --c: var(--ip-done-ink); --f: var(--ip-done); }
+.mo-figs dd { margin: 0; font-size: 25px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--c); white-space: nowrap; }
+.mo-figs .zero { --c: var(--lg-ink-2); --f: var(--lg-ink-3); }
+.mo-figs dd small { font-size: 13px; font-weight: 650; letter-spacing: 0; }
+.mo-figs dt { font-size: 12px; line-height: 1.3; color: var(--lg-ink-2); }
+
+.mo-next { display: grid; gap: 8px; }
+
+.mo-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: auto; }
+.mo-mon { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 10px 2px 7px; border-radius: 12px; text-align: center; }
+.mo-mon.now { background: color-mix(in srgb, var(--mo, var(--lg-accent)) 15%, transparent); }
+.mo-mon b { font-size: 12.5px; font-weight: 700; }
+.mo-mon small { font-size: 11.5px; line-height: 1.25; min-height: 29px; color: var(--lg-ink-2); }
+.mo-marks { display: grid; grid-template-columns: repeat(4, 9px); gap: 4px; margin-bottom: 6px; }
+.mo-mark { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.mo-mark.done { --c: var(--ip-done); }
+.mo-mark.bad { --c: var(--ip-bad); border-radius: 2px; }
+.mo-mark.warn { --c: var(--ip-warn); }
+.mo-mark.due { background: color-mix(in srgb, var(--ip-due) 30%, transparent); box-shadow: inset 0 0 0 2px var(--ip-due); }
+.mo-mark.ok { background: color-mix(in srgb, var(--mo-ok) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--mo-ok); }
+
+.mo-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 13px; color: var(--lg-ink-2); }
+.mo-foot b { color: var(--lg-ink); }
+.mo-foot .ip-open { flex: none; }
+.mo-none { color: var(--lg-ink-2); }
+.mo-home .ip-home-foot { margin-top: 18px; }
+.mo-note { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; margin-top: 16px; padding: 10px 16px; border-radius: 14px; font-size: 13.5px;
+  color: var(--lg-ink); background: color-mix(in srgb, var(--ip-warn) 17%, transparent); }
+.mo-note.ok { background: color-mix(in srgb, var(--ip-done) 16%, transparent); }
+
+@media (max-width: 1000px) { .mo-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .mo-figs { grid-template-columns: 1fr 1fr; }
+  .mo-marks { grid-template-columns: repeat(3, 9px); }
+  .mo-foot { align-items: flex-end; }
+  .mo-band { flex-wrap: wrap; gap: 8px 13px; }
+  .mo-beat { flex-basis: 100%; text-align: left; }
+  .mo-beat b, .mo-beat span { display: inline; margin-right: 8px; }
+}

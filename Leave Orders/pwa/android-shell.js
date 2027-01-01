@@ -75,6 +75,7 @@
     '/verification': 'Verification',
     '/high-value-memos': 'High Value Memos',
     '/leave-orders': 'Leave Orders',
+    '/inspection-programme': 'Inspection Programme',
     '/ir-library': 'IR Library',
     '/ir-builder': 'IR Builder',
     '/address-labels': 'Address Labels',

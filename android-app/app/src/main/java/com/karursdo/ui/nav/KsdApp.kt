@@ -36,6 +36,7 @@ import com.karursdo.ui.directory.OutsiderDetailScreen
 import com.karursdo.ui.cpv.CpvDetailScreen
 import com.karursdo.ui.cpv.CpvListScreen
 import com.karursdo.ui.home.HomeScreen
+import com.karursdo.ui.inspection.InspectionProgrammeScreen
 import com.karursdo.ui.people.BirthdaysScreen
 import com.karursdo.ui.people.RetirementsScreen
 import com.karursdo.ui.performance.PerformanceHomeScreen
@@ -134,7 +135,8 @@ fun KsdApp(onLogout: () -> Unit = {}) {
                     onOpenBirthdays = { navController.navigate(BirthdaysRoute) },
                     onOpenRetirements = { navController.navigate(RetirementsRoute) },
                     onOpenPerformance = { navController.navigate(PerformanceRoute) },
-                    onOpenPhoneDirectory = { navController.navigate(PhoneDirectoryRoute) }
+                    onOpenPhoneDirectory = { navController.navigate(PhoneDirectoryRoute) },
+                    onOpenInspection = { sl -> navController.navigate(InspectionProgrammeRoute(sl)) }
                 )
             }
             composable<PerformanceRoute> {
@@ -155,6 +157,12 @@ fun KsdApp(onLogout: () -> Unit = {}) {
             }
             composable<PhoneDirectoryRoute> {
                 PhoneDirectoryScreen(onBack = { navController.popBackStack() })
+            }
+            composable<InspectionProgrammeRoute> { entry ->
+                InspectionProgrammeScreen(
+                    openSl = entry.toRoute<InspectionProgrammeRoute>().sl,
+                    onBack = { navController.popBackStack() }
+                )
             }
             composable<BirthdaysRoute> {
                 BirthdaysScreen(onBack = { navController.popBackStack() })

@@ -2,8 +2,8 @@
  *  ─────────────────────────────────────────────────────────────────────
  *  A section-for-section port of android-app/.../ui/home/HomeScreen.kt:
  *
- *      hero  ·  Events & Announcements  ·  Today: Birthdays & Retirements
- *      Today's MO Programme  ·  Mail Overseer — Overdue Offices
+ *      hero  ·  Inspection reminders  ·  Events & Announcements  ·  Today: Birthdays & Retirements
+ *      Today's MO Programme  ·  Mail Overseer visits, beat by beat
  *      Quick access  ·  Appearance
  *
  *  Only runs on phones. The desktop homepage is untouched and stays visible.
@@ -16,7 +16,6 @@
 
   if (!window.KSD || !window.KSD.isPhone()) return;
 
-  var VISIT_CYCLE_MONTHS = 3; // MoScreens.kt: an office falls due 3 months after its last visit
 
   var host = document.getElementById('ksdHome');
   if (!host) return;
@@ -51,6 +50,8 @@
       '<div class="ksd-hero-foot">DEPARTMENT OF POSTS · KARUR SUB DIVISION</div>' +
     '</section>' +
 
+    '<section id="ksdInspection"></section>' +
+
     '<section class="ksd-events" id="ksdEvents">' +
       '<div class="ksd-events-head"><span style="font-size:20px">📢</span>' +
         '<div><div class="t">Events &amp; Announcements</div><div class="s">KARUR SUB DIVISION</div></div>' +
@@ -77,17 +78,7 @@
       '<div id="ksdProgramme" style="font-size:12.5px">Loading…</div>' +
     '</section>' +
 
-    '<div class="ksd-rowtitle">Mail Overseer — Overdue Offices</div>' +
-    '<div class="ksd-stats">' +
-      '<a class="ksd-stat ksd-ripple" href="/mail-overseers">' +
-        '<span class="l">MO - I<span class="chev">›</span></span>' +
-        '<div class="n" id="ksdMoI">—</div>' +
-      '</a>' +
-      '<a class="ksd-stat ksd-ripple" href="/mail-overseers">' +
-        '<span class="l">MO - II<span class="chev">›</span></span>' +
-        '<div class="n" id="ksdMoII">—</div>' +
-      '</a>' +
-    '</div>' +
+    '<section id="ksdMoVisits"></section>' +
 
     '<section class="ksd-section">' +
       '<h3>Quick access</h3>' +
@@ -103,10 +94,16 @@
 
     '<div style="height:12px"></div>';
 
+  // ASP Inspection Programme reminders (inspection.js, shared with the desktop homepage).
+  if (window.Insp) window.Insp.mountHome(document.getElementById('ksdInspection'));
+  // Mail Overseer visits (mo-dash.js, shared with the desktop homepage).
+  if (window.MoDash) window.MoDash.mountHome(document.getElementById('ksdMoVisits'));
+
   // ── Quick access (HomeScreen.kt tiles, pointed at the web routes) ───
   // Accents are design-system colours, so the tiles re-tint with the theme.
   var TILES = [
     ['🏅', 'Delivery Performance', '--lg-green', '/performance', 'performance'],
+    ['🧭', 'Inspection Programme', '--lg-indigo', '/inspection-programme', 'inspection-programme'],
     ['📇', 'Staff Directory', '--lg-indigo', '/employees', 'employees'],
     ['📞', 'Phone Directory', '--lg-teal', '/phone-directory', 'phone-directory'],
     ['🔁', 'Arrangements', '--lg-blue', '/arrangements', 'arrangements'],
@@ -257,10 +254,8 @@
   async function loadProgramme() {
     var box = document.getElementById('ksdProgramme');
     try {
-      var rows = await SB.select(
-        'app_programmes',
-        'deleted=eq.false&date=eq.' + todayIso() + '&select=beat,details,author'
-      );
+      var st = await window.MoDash.load(), now = todayIso();
+      var rows = st.programmes.filter(function (p) { return p.date === now; });
       if (!rows.length) {
         box.textContent = 'No Mail Overseer programme set for today.';
         box.style.color = 'var(--ksd-on-surface-variant)';
@@ -268,7 +263,7 @@
       }
       box.style.color = 'var(--ksd-on-surface)';
       box.innerHTML = rows.map(function (p) {
-        var label = p.beat === 'MO_I' ? 'MO I' : p.beat === 'MO_II' ? 'MO II' : p.beat;
+        var label = st.names[window.MoDash.owner(st, p)];
         return (
           '<div style="display:flex;gap:10px;padding:5px 0">' +
           '<b style="color:var(--ksd-accent);max-width:120px;flex:none">' + esc(label) + '</b>' +
@@ -282,41 +277,10 @@
     }
   }
 
-  /** Overdue = last visit more than VISIT_CYCLE_MONTHS ago (MoScreens.kt buildRow). */
-  async function loadOverdue() {
-    if (typeof SEED_MO_I === 'undefined') return;
-    try {
-      var visitRows = await SB.select('app_mo_visits', 'select=beat,serial_no,visits');
-      var overlay = {};
-      visitRows.forEach(function (v) {
-        overlay[v.beat + '#' + v.serial_no] = String(v.visits || '')
-          .split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-      });
-
-      var today = todayIso();
-      var count = function (beat, seed) {
-        return seed.filter(function (row) {
-          var visits = overlay[beat + '#' + row[0]] || row[3];
-          if (!visits || !visits.length) return false; // never visited is "no visit yet", not overdue
-          var last = visits.slice().sort().pop();
-          var due = new Date(last);
-          due.setMonth(due.getMonth() + VISIT_CYCLE_MONTHS);
-          return due.toISOString().slice(0, 10) < today;
-        }).length;
-      };
-
-      document.getElementById('ksdMoI').textContent = count('MO_I', SEED_MO_I);
-      document.getElementById('ksdMoII').textContent = count('MO_II', SEED_MO_II);
-    } catch (err) {
-      /* offline — the cards keep their placeholder */
-    }
-  }
-
   function loadCloud() {
     if (typeof SB === 'undefined') return setTimeout(loadCloud, 400);
     loadEvents();
     loadProgramme();
-    loadOverdue();
   }
   loadCloud();
 })();

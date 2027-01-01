@@ -95,6 +95,7 @@ class UserDataRepository @Inject constructor(
     // ---- Global (shared) settings: NOT namespaced, same value for every user. Used for
     //      admin-set Mail Overseer assignments. Syncs via app_prefs by key.
     fun globalPrefFlow(key: String): Flow<UserPrefEntity?> = dao.prefFlow(key)
+    fun globalPrefsFlow(prefix: String): Flow<List<UserPrefEntity>> = dao.prefsWithPrefix(prefix)
     suspend fun getGlobalPref(key: String): String? = withContext(Dispatchers.IO) { dao.pref(key) }
     suspend fun setGlobalPref(key: String, value: String) = withContext(Dispatchers.IO) {
         dao.setPref(UserPrefEntity(key, value, now()))

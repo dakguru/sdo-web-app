@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<script src="auth-guard.js"></script>
+<script src="auth-guard.js?v=3"></script>
 <script src="/leave-orders/karur-scope.js"></script>
 <title>Department of Posts &mdash; Mail Overseers, Karur Sub Division</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,33 +75,6 @@
 
   main{max-width:1240px;margin:0 auto;padding:22px 22px 60px}
 
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:18px}
-  .tile{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-sm);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
-  .tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
-  .tile .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
-  .tile .l{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
-  .tile .n{font:800 27px/1.1 'Plus Jakarta Sans','Inter',sans-serif;margin-top:5px;letter-spacing:-.5px}
-  .tile .f{font-size:11.5px;color:var(--muted);margin-top:3px}
-  .tile.t-over .bar{background:linear-gradient(180deg,#e11d48,#f97316)} .tile.t-over .n{color:var(--rose)}
-  .tile.t-soon .bar{background:linear-gradient(180deg,#f59e0b,#fbbf24)} .tile.t-soon .n{color:#b45309}
-  html.dark .tile.t-soon .n{color:#fbbf24}
-  .tile.t-ok .bar{background:linear-gradient(180deg,#059669,#34d399)}   .tile.t-ok .n{color:var(--emerald)}
-  .tile.t-all .bar{background:linear-gradient(180deg,#4f46e5,#0891b2)}
-
-  /* beat cards */
-  .beats{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-bottom:20px}
-  .beat{position:relative;overflow:hidden;border-radius:18px;padding:18px;cursor:pointer;color:#fff;
-    background:linear-gradient(135deg,#16315c,#1f3864 55%,#0e7490);box-shadow:0 12px 30px rgba(9,20,40,.25);
-    transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s}
-  .beat:hover{transform:translateY(-4px);box-shadow:0 18px 44px rgba(9,20,40,.34)}
-  .beat .bt{font:800 18px/1.2 'Plus Jakarta Sans','Inter',sans-serif;display:flex;align-items:center;gap:9px}
-  .beat .bn{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:3px}
-  .beat .bgrid{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
-  .beat .bstat{flex:1 1 72px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 11px}
-  .beat .bstat .v{font:800 20px/1 'Plus Jakarta Sans','Inter',sans-serif}
-  .beat .bstat .k{font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.75);margin-top:3px}
-  .beat .go{position:absolute;right:16px;top:18px;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);padding:5px 11px;border-radius:99px}
-
   .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:var(--shadow-md);margin-bottom:16px}
   .card h2{margin:0 0 4px;font:800 16px/1.2 'Plus Jakarta Sans','Inter',sans-serif;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .card h2 .sp{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
@@ -129,15 +102,6 @@
   .pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
   .pill.none{background:var(--none-bg);color:var(--none-fg)}
   .pill.ghost{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
-
-  /* office rows */
-  .orow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;
-    background:var(--card);box-shadow:var(--shadow-sm);margin-bottom:8px;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
-  .orow:hover{transform:translateX(3px);box-shadow:var(--shadow-md);border-color:var(--indigo)}
-  .orow .sn{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;background:var(--bg);border:1px solid var(--line);font:800 12px/1 'JetBrains Mono',monospace;color:var(--muted)}
-  .orow .on{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .orow .om{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .orow .mid{flex:1;min-width:0}
 
   /* visit rows */
   .vrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -189,13 +153,6 @@
   .backlink{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;color:var(--indigo);cursor:pointer;margin-bottom:12px;background:none;border:0;padding:0}
   .backlink:hover{text-decoration:underline}
 
-  .mo-hero{position:relative;overflow:hidden;border-radius:18px;padding:18px;color:#fff;margin-bottom:16px;
-    background:linear-gradient(135deg,#16315c,#1f3864 55%,#0e7490);box-shadow:0 12px 30px rgba(9,20,40,.25)}
-  .mo-hero h2{margin:0;font:800 20px/1.2 'Plus Jakarta Sans','Inter',sans-serif}
-  .mo-hero .hs{font-size:12.5px;color:rgba(255,255,255,.82);margin-top:3px}
-  .mo-hero .hp{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-  .mo-hero .pill.ghost{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.22)}
-
   @media (max-width:720px){
     main{padding:16px 13px 50px}
     .gov-band{gap:11px} .gov-crest{height:46px;width:46px} .gov-post{max-width:112px}
@@ -233,6 +190,87 @@
 <link rel="apple-touch-startup-image" href="/assets/pwa/launch-640x1136.png" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" />
 <script defer src="/leave-orders/pwa/android-shell.js?v=6"></script>
 <!-- /ksd-pwa -->
+<link rel="stylesheet" href="/leave-orders/inspection.css?v=2">
+<link rel="stylesheet" href="/leave-orders/mo-dash.css?v=1">
+<style>
+  main > #app > section, main > #app > .card{margin-bottom:20px}
+  .mo-solo{border-radius:var(--lg-r-lg);margin-bottom:20px;color:var(--lg-ink)}
+  .mo-solo .mo-band{padding:22px 24px}
+  .mo-solo .mo-av{width:60px;height:60px;font-size:21px}
+  .mo-solo .mo-band .mo-who h3{font-size:25px !important}
+  .mo-solo .mo-beat b{font-size:22px}
+  .mo-solo > *:not(.mo-band){margin-left:24px;margin-right:24px}
+  .mo-solo .mo-figs{gap:12px}
+  .mo-solo .mo-figs > div{padding:14px 16px}
+  .mo-solo .mo-figs dd{font-size:32px}
+  .mo-solo .mo-figs dt{font-size:13px}
+  .mo-solo .mo-marks{grid-template-columns:repeat(6,11px);gap:5px}
+  .mo-solo .mo-mark{width:11px;height:11px}
+  .mo-solo .ip-legend{padding-bottom:10px}
+  .mo-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .mo-bar .backlink{margin:0 auto 0 0}
+  .mo-lead{margin:0 0 16px}
+  .mo-sec{margin:26px 2px 12px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+  .mo-sec h2{margin:0;font-size:19px;font-weight:750}
+  .mo-sec span{font-size:13px;color:var(--lg-ink-2)}
+  #app .ip-rems{margin:0}
+  #app .ip-rem{background:var(--lg-mat)}
+  .mo-fix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .mo-term{padding:18px;border-radius:var(--lg-r-md);background:var(--lg-mat);box-shadow:var(--lg-edge);color:var(--lg-ink)}
+  .mo-term > header{all:unset;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .mo-term > header::before,.mo-term > header::after{content:none}
+  .mo-term h3{margin:0;font-size:17px;font-weight:750}
+  .mo-term p{margin:2px 0 0;font-size:13px;color:var(--lg-ink-2)}
+  .mo-asg{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--lg-rim)}
+  .mo-asg > span:first-child{flex:0 0 92px;font-size:12.5px;color:var(--lg-ink-2)}
+  .mo-asg > span:first-child b{display:block;font-size:15px;color:var(--lg-ink)}
+  .mo-dot{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--mo-a),var(--mo-b))}
+  .mo-asg div{min-width:0;font-size:12.5px;color:var(--lg-ink-2)}
+  .mo-asg div b{display:block;font-size:14.5px;color:var(--lg-ink)}
+  .mo-filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .mo-filter input{flex:1 1 220px;min-height:42px}
+  .mo-filter .ip-btn[aria-pressed="true"]{color:#fff;background:#4f4dc9;box-shadow:none}
+  .mo-list{border-radius:var(--lg-r-md);overflow:hidden;background:var(--lg-mat);box-shadow:var(--lg-edge)}
+  .mo-row{display:grid;grid-template-columns:34px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 124px 150px;gap:14px;align-items:center;padding:12px 18px;text-decoration:none;color:var(--lg-ink);font-size:14px;font-variant-numeric:tabular-nums}
+  .mo-row + .mo-row{border-top:1px solid var(--lg-rim)}
+  a.mo-row:hover{background:var(--lg-mat-hi)}
+  a.mo-row:focus-visible{outline:2.5px solid var(--lg-accent);outline-offset:-3px}
+  .mo-row.head{font-size:12.5px;font-weight:600;color:var(--lg-ink-2);padding-block:10px}
+  .mo-row .sl{color:var(--lg-ink-2)}
+  .mo-row .of b{display:block;font-size:15px;font-weight:650}
+  .mo-row .of span{font-size:12.5px;color:var(--lg-ink-2)}
+  .mo-tag{--t:var(--ip-due);--ti:var(--ip-due-ink);justify-self:start;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:650;white-space:nowrap;color:var(--ti);background:color-mix(in srgb,var(--t) 17%,transparent)}
+  .mo-tag.bad{--t:var(--ip-bad);--ti:var(--ip-bad-ink)} .mo-tag.warn{--t:var(--ip-warn);--ti:var(--ip-warn-ink)}
+  .mo-tag.ok{--t:var(--lg-teal);--ti:var(--ip-far-ink)} .mo-tag.none{--t:var(--lg-ink-3);--ti:var(--lg-ink-2)}
+  .mo-off{display:flex;align-items:center;gap:18px;padding:22px;flex-wrap:wrap}
+  .mo-off h2{margin:0;font-size:24px;font-weight:750}
+  .mo-off p{margin:3px 0 0;color:var(--lg-ink-2)}
+  .mo-off .ip-cd{width:92px;min-height:92px}
+  .mo-off .ip-cd b{font-size:36px} .mo-off .ip-cd.word b{font-size:22px}
+  .mo-pick{border:0;padding:0;margin:18px 0 0;min-width:0}
+  .mo-pick legend{padding:0;margin-bottom:8px;font-size:14.5px;font-weight:700}
+  .mo-pick legend span{font-weight:500;color:var(--lg-ink-2)}
+  .mo-pick > div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mo-opt{position:relative;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:14px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--lg-rim-hi)}
+  .mo-opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .mo-opt span:last-child{min-width:0;font-size:12.5px;color:var(--lg-ink-2)}
+  .mo-opt b{display:block;font-size:14px;color:var(--lg-ink)}
+  .mo-opt:has(:checked){background:color-mix(in srgb,var(--mo) 20%,transparent);box-shadow:inset 0 0 0 2px var(--mo)}
+  .mo-opt:has(:focus-visible){outline:2.5px solid var(--lg-accent);outline-offset:2px}
+  .mo-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .mo-say{min-height:20px;margin:16px 0 0;font-size:13.5px;color:var(--lg-ink-2)}
+  @media (max-width:900px){
+    .mo-fix{grid-template-columns:minmax(0,1fr)}
+    .mo-solo .mo-band{padding:16px} .mo-solo > *:not(.mo-band){margin-left:16px;margin-right:16px}
+    .mo-solo .mo-marks{grid-template-columns:repeat(3,9px);gap:4px} .mo-solo .mo-mark{width:9px;height:9px}
+    .mo-row.head{display:none}
+    .mo-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:14px 16px}
+    .mo-row .sl,.mo-row .vis{display:none}
+    .mo-row .mo-tag{grid-area:1/2;justify-self:end}
+    .mo-row [data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--lg-ink-2)}
+  }
+  @media (max-width:560px){ .mo-pick > div{grid-template-columns:1fr} }
+</style>
 </head>
 <body>
 
@@ -255,7 +293,7 @@
       <div class="logo">&#128506;</div>
       <div>
         <h1>Mail Overseers</h1>
-        <div class="sub">Beat visit register &amp; date-wise tour programmes &mdash; shared live with the Android app</div>
+        <div class="sub">Six-month beats, visits due and tour programme of each Mail Overseer</div>
       </div>
     </div>
     <button class="theme-btn" id="themeBtn" title="Toggle theme" style="margin-left:auto">&#127769;</button>
@@ -326,13 +364,32 @@
   </div>
 </div>
 
+<!-- Six-month beat fixation -->
+<div class="ovl" id="fixOvl" role="dialog" aria-modal="true" aria-labelledby="fixTitle">
+  <div class="modal">
+    <div class="mh"><span style="font-size:19px">&#128260;</span><h3 id="fixTitle">Fix the beats</h3>
+      <span class="xx" data-close="fixOvl" title="Close">&times;</span></div>
+    <div class="mb">
+      <label class="fl" for="fixTerm">Six-month period</label>
+      <select id="fixTerm"></select>
+      <div class="mo-quick"><button type="button" class="ip-btn" data-quick="own">Own beats</button><button type="button" class="ip-btn" data-quick="swap">Interchange</button></div>
+      <div id="fixPicks"></div>
+      <p class="mo-say" id="fixSay" aria-live="polite"></p>
+    </div>
+    <div class="mf">
+      <button class="btn ghost" data-close="fixOvl">Cancel</button>
+      <button class="btn primary" id="fixSave">Save beats</button>
+    </div>
+  </div>
+</div>
+
 <!-- Programme PDF period -->
 <div class="ovl" id="pdfOvl" role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
   <div class="modal" style="width:min(460px,100%)">
     <div class="mh"><span style="font-size:19px">&#128196;</span><h3 id="pdfTitle">Tour programme report</h3>
       <span class="xx" data-close="pdfOvl" title="Close">&times;</span></div>
     <div class="mb">
-      <div class="hint" id="pdfBeatLbl" style="margin-bottom:12px"></div>
+      <div class="hint" id="pdfMoLbl" style="margin-bottom:12px"></div>
       <div class="frow">
         <div><label class="fl">From</label><input type="date" id="pdfFrom" /></div>
         <div><label class="fl">To</label><input type="date" id="pdfTo" /></div>
@@ -350,42 +407,24 @@
 
 <script src="/leave-orders/supabase-sync.js"></script>
 <script src="/leave-orders/mo-seed.js"></script>
+<script src="/leave-orders/mo-dash.js?v=1"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════════
-   Mail Overseers — web twin of the Android MO module (ui/mo/MoScreens.kt).
-
-   The beat roster itself is a fixed seed transcribed from the MO Visit
-   Register 2026 and baked into the Android app (data/repo/MoBeatSeed.kt);
-   the cloud only stores what has CHANGED since. So this page starts from the
-   same seed and overlays:
-     · app_mo_visits  — the visit list per (beat, serial_no), last-write-wins
-     · app_programmes — date-wise tour programmes, soft-deleted
-   Both tables are the ones the phone reads and writes, so an edit made here
-   shows up on the phone at its next sync and vice versa.
+   Mail Overseers — the module page. The model (beats, six-month fixation, due
+   dates) and the panels shared with Home are in mo-dash.js; this file has the
+   screens, the dialogs and the writes. Screens follow the address:
+     (none) both overseers   #MO_I  #MO_II  one overseer, "/next" for the coming period
+     #office=MO_I:5  one office of a beat   #fix=2027H1  the beat fixation dialog
    ═══════════════════════════════════════════════════════════════════════════ */
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const cln = v => (v == null ? '' : String(v)).trim();
 const esc = s => cln(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-const MO_I = 'MO_I', MO_II = 'MO_II';
-const BEAT_TITLE = { MO_I:'Mail Overseer I', MO_II:'Mail Overseer II' };
-const BEAT_SHORT = { MO_I:'MO I',            MO_II:'MO II' };
-/** An office falls due this many months after its last recorded visit. */
-const VISIT_CYCLE_MONTHS = 3;
-/** Within this many days of the due date an office counts as "due soon". */
-const DUE_SOON_DAYS = 30;
-
-/* The beat seed now lives in mo-seed.js, loaded above and shared with the home screen. */
-
-const state = {
-  offices: [],        // {beat, serial, name, officeId, visits[], updatedBy, updatedAt}
-  programmes: [],     // live (not deleted) app_programmes rows
-  master: new Map(),  // officeId -> office master row
-  moNames: {},        // beat -> display name of the tagged overseer
-  view: { name:'home' },
-  dlg: null           // in-flight programme dialog state
-};
+const { MOS, POST, BEAT, dmy, days } = MoDash;
+/** Beat rows are looked up by their beat code, "MO_I" being Beat I. */
+let st = null;                                  // MoDash state
+const state = { master: new Map(), dlg: null, filter: '', q: '' };
 
 /* ── theme ─────────────────────────────────────────────────────────── */
 (function(){
@@ -415,16 +454,8 @@ function who(){
    on a UTC-noon Date, so a browser in any timezone lands on the same day. */
 const iso = d => d.toISOString().slice(0,10);
 const dOf = s => new Date(cln(s) + 'T12:00:00Z');
-const todayIso = () => { const n = new Date();
-  return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0'); };
-/** Add whole months, clamping the day to the target month — matches Java's LocalDate.plusMonths. */
-function addMonths(isoDate, n){
-  const [y,m,d] = isoDate.split('-').map(Number);
-  const total = (m - 1) + n, ny = y + Math.floor(total/12), nm = ((total % 12) + 12) % 12;
-  const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
-  return ny + '-' + String(nm+1).padStart(2,'0') + '-' + String(Math.min(d, last)).padStart(2,'0');
-}
-const daysBetween = (a,b) => Math.round((dOf(b) - dOf(a)) / 86400000);
+const todayIso = MoDash.today;
+const addMonths = MoDash.addMonths;
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function fmtDate(isoDate){
@@ -441,247 +472,212 @@ function fmtStamp(ms){
          ', ' + h + ':' + String(d.getMinutes()).padStart(2,'0') + ' ' + ap;
 }
 
-/* ── due-status model (ported from MoScreens.kt buildRow) ──────────── */
-const STATUS = {
-  OVERDUE  : {key:'OVERDUE',   label:'Overdue',      cls:'over'},
-  DUE_SOON : {key:'DUE_SOON',  label:'Due soon',     cls:'soon'},
-  ON_TRACK : {key:'ON_TRACK',  label:'On track',     cls:'ok'},
-  NO_VISITS: {key:'NO_VISITS', label:'No visit yet', cls:'none'},
-};
-const STATUS_RANK = { OVERDUE:0, DUE_SOON:1, ON_TRACK:2, NO_VISITS:3 };
-
-function buildRow(o, today){
-  const visits = (o.visits || []).slice().sort();
-  const last = visits.length ? visits[visits.length - 1] : null;
-  const nextDue = last ? addMonths(last, VISIT_CYCLE_MONTHS) : null;
-  let status;
-  if (!last) status = STATUS.NO_VISITS;
-  else if (nextDue < today) status = STATUS.OVERDUE;
-  else if (nextDue <= addDays(today, DUE_SOON_DAYS)) status = STATUS.DUE_SOON;
-  else status = STATUS.ON_TRACK;
-  return { o, visits, last, nextDue, status };
-}
 function addDays(isoDate, n){ const d = dOf(isoDate); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
-
-/** Due offices first (overdue, then soonest); never-visited offices fall to the end. */
-const sortByDue = rows => rows.slice().sort((a,b) =>
-  (a.status === STATUS.NO_VISITS) - (b.status === STATUS.NO_VISITS) ||
-  (a.nextDue || '9999').localeCompare(b.nextDue || '9999') ||
-  a.o.serial - b.o.serial);
-
-const rowsOf = beat => state.offices.filter(o => o.beat === beat).map(o => buildRow(o, todayIso()));
-const countBy = (rows, k) => rows.filter(r => r.status.key === k).length;
+const thisTerm = () => MoDash.periodOf(todayIso());
+const nextTerm = () => MoDash.period(MoDash.shift(thisTerm().id, 1));
 
 /* ═════════════════════════ load ═════════════════════════ */
-function seedOffices(){
-  const mk = (beat, s) => ({
-    beat, serial:s[0], name:s[1], officeId:s[2],
-    visits:s[3].slice(), updatedBy:null, updatedAt:null
-  });
-  return [...SEED_MO_I.map(s => mk(MO_I, s)), ...SEED_MO_II.map(s => mk(MO_II, s))];
-}
-
 async function load(){
   try{
-    await SB.init();
-    const offices = seedOffices();
-
-    const [visits, progs, offs, prefs, users] = await Promise.all([
-      SB.select('app_mo_visits', 'select=beat,serial_no,visits,updated_by,updated_at_ms').catch(() => []),
-      SB.select('app_programmes', 'select=id,beat,date,details,author,created_at,updated_at_ms,deleted').catch(() => []),
-      SB.getDataset('OFFICES').catch(() => null),
-      SB.select('app_prefs', 'select=key,value').catch(() => []),
-      SB.getUsers ? SB.getUsers().catch(() => []) : Promise.resolve([])
-    ]);
-
-    // Cloud visit rows replace the seed's list for that (beat, serial).
-    const byKey = new Map(offices.map(o => [o.beat + ':' + o.serial, o]));
-    for (const v of (visits || [])){
-      const o = byKey.get(cln(v.beat) + ':' + Number(v.serial_no));
-      if (!o) continue;
-      o.visits = cln(v.visits).split(',').map(s => s.trim()).filter(Boolean).sort();
-      o.updatedBy = cln(v.updated_by);
-      o.updatedAt = v.updated_at_ms ? Number(v.updated_at_ms) : null;
-    }
-    state.offices = offices;
-    state.programmes = (progs || []).filter(p => !p.deleted);
-
-    const offList = (offs && offs.data) || [];
-    state.master = new Map(offList.map(o => [cln(o.office_id), o]));
-
-    // The two overseers are tagged by an admin as app_prefs usernames.
-    const prefMap = {}; for (const p of (prefs || [])) prefMap[cln(p.key)] = cln(p.value);
-    const nameOf = {}; for (const u of (users || [])) nameOf[cln(u.username)] = cln(u.display_name || u.displayName);
-    state.moNames = {};
-    if (prefMap['mo_i_username'])  state.moNames[MO_I]  = nameOf[prefMap['mo_i_username']]  || prefMap['mo_i_username'];
-    if (prefMap['mo_ii_username']) state.moNames[MO_II] = nameOf[prefMap['mo_ii_username']] || prefMap['mo_ii_username'];
-
-    render();
+    SB.init();
+    const [got, offs] = await Promise.all([ MoDash.load(), SB.getDataset('OFFICES').catch(() => null) ]);
+    st = got;
+    state.master = new Map(((offs && offs.data) || []).map(o => [cln(o.office_id), o]));
+    route();
   }catch(err){
     console.error(err);
-    $('#app').innerHTML = '<div class="state"><div class="big">&#9888;</div><div class="t">Could not load the register</div><div>' +
-      esc(err.message) + '</div></div>';
+    $('#app').innerHTML = '<div class="state"><div class="big">&#9888;</div><div class="t">Could not load the register</div><div>Check the connection and try again.</div>' +
+      '<p><button class="ip-btn main" id="again">Try again</button></p></div>';
+    $('#again').onclick = load;
   }
 }
 
-/* ═════════════════════════ render ═════════════════════════ */
+/* ═════════════════════════ screens ═════════════════════════ */
+let shown = null;
 function render(){
-  const v = state.view;
-  if (v.name === 'beat')   return renderBeat(v.beat);
-  if (v.name === 'office') return renderOffice(v.beat, v.serial);
-  renderHome();
+  const h = decodeURIComponent(location.hash.slice(1)); let m;
+  if ((m = /^(MO_I|MO_II)(\/next)?$/.exec(h))) renderMo(m[1], !!m[2]);
+  else if ((m = /^office=(MO_I|MO_II):(\d+)$/.exec(h)) && st.offices.some(o => o.beat === m[1] && o.serial === +m[2])) renderOffice(m[1], +m[2]);
+  else renderHome();
 }
-function go(view){ state.view = view; render(); window.scrollTo({top:0, behavior:'smooth'}); }
-
-function dueChip(r){
-  let extra = '';
-  const today = todayIso();
-  if (r.status === STATUS.OVERDUE && r.nextDue)  extra = ' ' + daysBetween(r.nextDue, today) + 'd';
-  if (r.status === STATUS.DUE_SOON && r.nextDue){ const d = daysBetween(today, r.nextDue); if (d > 0) extra = ' ' + d + 'd'; }
-  return '<span class="pill ' + r.status.cls + '">' + r.status.label + extra + '</span>';
+function route(){
+  if (!st) return;
+  const h = decodeURIComponent(location.hash.slice(1)), key = h.replace('/next','');
+  if (key !== shown){ state.filter = ''; state.q = ''; }
+  render();
+  if (shown !== null && key !== shown) window.scrollTo(0, 0);
+  shown = key;
+  const f = /^fix=(\d{4}H[12])$/.exec(h);
+  if (f){ history.replaceState(null, '', location.pathname); shown = ''; openFix(f[1]); }
 }
+const offline = () => st.offline ? '<div class="mo-note" style="margin:0 0 16px"><b>Offline. Showing the last saved copy; changes are paused.</b></div>' : '';
 
 function renderHome(){
-  const today = todayIso();
-  const rI = rowsOf(MO_I), rII = rowsOf(MO_II);
-  const all = rI.concat(rII);
-  const over = countBy(all,'OVERDUE'), soon = countBy(all,'DUE_SOON'), ok = countBy(all,'ON_TRACK');
+  const now = todayIso(), xs = MoDash.rows(st, MOS, now);
+  $('#app').innerHTML = offline() +
+    '<section class="ip-home mo-home">' + MoDash.top(MoDash.headline(xs), 'Visits, ' + thisTerm().label, xs) + MoDash.notice(st, now) +
+      '<div class="mo-pair">' + MOS.map(m => MoDash.panel(st, m, now)).join('') + '</div>' +
+      '<div class="ip-home-foot">' + MoDash.legend() + '</div></section>' +
+    '<div class="mo-sec"><h2>Six-month beats</h2><span>Beats I and II may be interchanged between the two Mail Overseers every six months.</span></div>' +
+    '<section class="mo-fix">' + termCard(thisTerm(), true) + termCard(nextTerm(), false) + '</section>';
+  wireFix();
+}
 
-  const beatCard = (beat, rows) => {
-    const nm = state.moNames[beat];
-    return '<div class="beat" data-beat="' + beat + '">' +
-      '<span class="go">Open &rarr;</span>' +
-      '<div class="bt"><span>&#128508;</span>' + BEAT_TITLE[beat] + '</div>' +
-      '<div class="bn">' + (nm ? esc(nm) + ' &middot; ' : '') + rows.length + ' branch offices on this beat</div>' +
-      '<div class="bgrid">' +
-        '<div class="bstat"><div class="v">' + countBy(rows,'OVERDUE')  + '</div><div class="k">Overdue</div></div>' +
-        '<div class="bstat"><div class="v">' + countBy(rows,'DUE_SOON') + '</div><div class="k">Due soon</div></div>' +
-        '<div class="bstat"><div class="v">' + countBy(rows,'ON_TRACK') + '</div><div class="k">On track</div></div>' +
-      '</div></div>';
+/* ── one six-month period: which overseer has which beat ───────────── */
+function termCard(p, current){
+  const fix = st.fix[p.id];
+  const line = b => {
+    const h = fix || current ? MoDash.holder(st, b, p.id) : null, nm = h && MoDash.nameIn(st, h.mo, p.id);
+    return '<div class="mo-asg"><span><b>' + BEAT[b] + '</b>' + st.offices.filter(o => o.beat === b).length + ' offices</span>' +
+      (h ? '<span class="mo-dot ' + h.mo + '">' + MoDash.SHORT[h.mo].slice(3) + '</span><div><b>' + esc(nm) + '</b>' + POST[h.mo] + (h.mo !== b ? ', interchanged' : '') + '</div>' : '<div>Not fixed</div>') + '</div>';
   };
-
-  $('#app').innerHTML =
-    '<div class="tiles">' +
-      tile('t-over','Overdue for a visit',over,'across both beats') +
-      tile('t-soon','Due within ' + DUE_SOON_DAYS + ' days',soon,'plan these next') +
-      tile('t-ok','On track',ok,'visited inside the cycle') +
-      tile('t-all','Beat offices',all.length,'MO I ' + rI.length + ' &middot; MO II ' + rII.length) +
-    '</div>' +
-    '<div class="beats">' + beatCard(MO_I, rI) + beatCard(MO_II, rII) + '</div>' +
-    progrCard(MO_I) + progrCard(MO_II);
-
-  $$('#app .beat').forEach(el => el.onclick = () => go({name:'beat', beat:el.dataset.beat}));
-  wireProgramme();
+  const how = fix ? 'Fixed' + (fix.by ? ' by ' + esc(fix.by) : '') + (fix.at ? ' on ' + dmy(new Date(fix.at + 198e5).toISOString().slice(0,10)) : '')
+    : !current ? 'Not fixed yet'
+    : MOS.some(b => MoDash.holder(st, b, p.id).how === 'records') ? 'Not fixed. Shown as the visit register has it.' : 'Not fixed. Shown as in the period before.';
+  return '<article class="mo-term"><header><div><h3>' + p.label + '</h3><p>' + how + '</p></div>' +
+    (MoDash.canFix() ? '<button class="ip-btn' + (fix ? '' : ' main') + '" data-fix="' + p.id + '">' + (fix ? 'Change' : 'Fix the beats') + '</button>' : '') + '</header>' +
+    MOS.map(line).join('') + '</article>';
 }
-function tile(cls,label,num,foot){
-  return '<div class="tile ' + cls + '"><div class="bar"></div><div class="l">' + label + '</div>' +
-         '<div class="n">' + num + '</div><div class="f">' + foot + '</div></div>';
-}
+function wireFix(){ $$('#app [data-fix]').forEach(b => b.onclick = () => openFix(b.dataset.fix)); }
 
-/* ── programme card (one per beat) ─────────────────────────────────── */
-function progrCard(beat){
+/* ── dialog: fix the beats ─────────────────────────────────────────── */
+function openFix(id){
+  if (!MoDash.canFix()) return toast('Only the Sub Divisional Office can fix the beats.', true);
+  const ids = [thisTerm().id, nextTerm().id, MoDash.shift(thisTerm().id, 2)];
+  if (!ids.includes(id)) id = ids[0];
+  $('#fixTerm').innerHTML = ids.map(i => '<option value="' + i + '">' + MoDash.period(i).label + '</option>').join('');
+  $('#fixTerm').value = id;
+  $('#fixPicks').innerHTML = MOS.map(b => '<fieldset class="mo-pick"><legend>' + BEAT[b] + ' <span>' + st.offices.filter(o => o.beat === b).length + ' offices, looked after by</span></legend><div>' +
+    MOS.map(m => '<label class="mo-opt ' + m + '"><input type="radio" name="fix-' + b + '" value="' + m + '"><span class="mo-dot ' + m + '">' + MoDash.SHORT[m].slice(3) + '</span><span><b>' + esc(st.names[m]) + '</b>' + POST[m] + '</span></label>').join('') + '</div></fieldset>').join('');
+  $$('#fixPicks input').forEach(i => i.onchange = saySel);
+  fillFix(); $('#fixOvl').classList.add('on'); $('#fixTerm').focus();
+}
+const picked = b => { const i = $('#fixPicks input[name="fix-' + b + '"]:checked'); return i ? i.value : ''; };
+function setFix(i, ii){ $$('#fixPicks input').forEach(x => { x.checked = x.value === (x.name === 'fix-MO_I' ? i : ii); }); saySel(); }
+function fillFix(){ const f = st.fix[$('#fixTerm').value]; setFix(f ? f.MO_I : '', f ? f.MO_II : ''); }
+function saySel(){
+  const a = picked('MO_I'), b = picked('MO_II');
+  $('#fixSay').textContent = !a || !b ? 'Choose who looks after each beat.' : a === b ? st.names[a] + ' looks after both beats, ' + st.offices.length + ' offices.'
+    : a === 'MO_I' ? 'Each Mail Overseer looks after their own beat.' : 'The beats are interchanged.';
+}
+$('#fixTerm').onchange = fillFix;
+$$('[data-quick]').forEach(b => b.onclick = () => b.dataset.quick === 'own' ? setFix('MO_I', 'MO_II') : setFix('MO_II', 'MO_I'));
+$('#fixSave').onclick = async () => {
+  const id = $('#fixTerm').value, a = picked('MO_I'), b = picked('MO_II'), btn = $('#fixSave');
+  if (!a || !b) return toast('Choose who looks after each beat.', true);
+  if (st.offline) return toast('You are offline. Connect to fix the beats.', true);
+  btn.disabled = true;
+  try{ await MoDash.saveFix(st, id, a, b); $('#fixOvl').classList.remove('on'); render(); toast('Beats fixed for ' + MoDash.period(id).label + '.'); }
+  catch(e){ toast('Not saved. Check the connection and try again.', true); }
+  btn.disabled = false;
+};
+
+/* ── one overseer's dashboard ──────────────────────────────────────── */
+function renderMo(mo, next){
+  const now = todayIso(), p = next ? nextTerm() : thisTerm(), known = !next || !!st.fix[p.id];
+  const bs = known ? MoDash.beatsOf(st, mo, p.id) : [], xs = MoDash.rows(st, bs, now), f = MoDash.figures(xs, p);
+  const other = MOS.find(m => m !== mo), tab = (t, on, href) => '<a class="ip-btn' + (on ? ' main' : '') + '" style="display:inline-flex;align-items:center;text-decoration:none" href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + t.short + '</a>';
+  $('#app').innerHTML = offline() +
+    '<div class="mo-bar"><a class="backlink" href="#">&larr; Both Mail Overseers</a>' + tab(thisTerm(), !next, '#' + mo) + tab(nextTerm(), next, '#' + mo + '/next') +
+      '<a class="ip-btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#' + other + '">See ' + esc(st.names[other]) + '</a></div>' + (next ? '' : MoDash.notice(st, now).replace('mo-note', 'mo-note mo-lead')) +
+    (!known
+      ? '<section class="mo-term ' + mo + '"><header><div><h3>The beats for ' + p.label + ' are not fixed yet</h3><p>Once they are, the offices of ' + esc(st.names[mo]) + ' for that period appear here.</p></div>' +
+        (MoDash.canFix() ? '<button class="ip-btn main" data-fix="' + p.id + '">Fix the beats</button>' : '') + '</header></section>'
+      : '<section class="mo-panel mo-solo ' + mo + '">' + MoDash.band(st, mo, p, bs) +
+          (!bs.length ? '<p class="mo-none">No beat to look after in ' + p.label + '.</p>'
+            : (next ? '<p style="margin-top:0;margin-bottom:0">Takes charge on ' + dmy(p.start) + ', until ' + dmy(p.end) + '. The dates below are as the visits stand today.</p>' : MoDash.figs(f)) + MoDash.strip(xs, now) + MoDash.legend()) + '</section>' +
+        (bs.length ? '<div class="mo-sec"><h2>Visits due next</h2><span>An office falls due 3 months after its last visit</span></div><div class="ip-rems">' + xs.slice(0, 6).map(MoDash.officeCard).join('') + '</div>' +
+          '<div class="mo-sec"><h2>All offices of ' + MoDash.beatNames(bs) + '</h2><span id="moCount"></span></div>' +
+          '<div class="mo-filter"><input type="text" id="moQ" placeholder="Search an office" aria-label="Search an office" value="' + esc(state.q) + '">' +
+          [['', 'All', xs.length], ['bad', 'Overdue', f.bad], ['due', 'Due in 30 days', f.month], ['ok', 'On track', f.ok]].map(a => '<button class="ip-btn" data-f="' + a[0] + '" aria-pressed="' + (state.filter === a[0]) + '">' + a[1] + ' ' + a[2] + '</button>').join('') + '</div>' +
+          '<div id="moRows"></div>' : '')) +
+    '<div style="height:22px"></div>' + progrCard(mo);
+  if (known && bs.length){
+    paintRows(xs, p, bs);
+    $('#moQ').oninput = e => { state.q = e.target.value; paintRows(xs, p, bs); };
+    $$('#app [data-f]').forEach(b => b.onclick = () => { state.filter = b.dataset.f; $$('#app [data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); paintRows(xs, p, bs); });
+  }
+  wireFix(); wireProgramme();
+}
+function paintRows(xs, p, bs){
+  const q = cln(state.q).toLowerCase(), f = state.filter;
+  const ys = xs.filter(x => (!q || x.o.name.toLowerCase().includes(q)) && (!f || x.tone === f || (f === 'due' && x.tone === 'warn')));
+  $('#moCount').textContent = ys.length === xs.length ? 'Soonest due first' : ys.length + ' of ' + xs.length + ' offices';
+  $('#moRows').innerHTML = !ys.length ? '<div class="ip-none">No office matches. Clear the search or choose All.</div>' :
+    '<div class="mo-list"><div class="mo-row head"><span>Sl.</span><span>Office</span><span>Last visit</span><span>Next visit due</span><span>Visits, ' + p.short + '</span><span>Position</span></div>' +
+    ys.map(x => {
+      const m = state.master.get(cln(x.o.officeId)), so = m ? cln(m.so_name || m.ho_name) : '', n = x.o.visits.filter(d => d >= p.start && d <= p.end).length;
+      const sub = [bs.length > 1 ? BEAT[x.o.beat] : '', so ? 'under ' + esc(so) : ''].filter(Boolean).join(', ');
+      return '<a class="mo-row" href="#office=' + x.o.beat + ':' + x.o.serial + '"><span class="sl">' + x.o.serial + '</span><span class="of"><b>' + esc(x.o.name) + '</b><span>' + sub + '</span></span>' +
+        '<span data-l="Last visit">' + (dmy(x.last) || 'None') + '</span><span data-l="Next visit due">' + (dmy(x.due) || 'Not known') + '</span><span class="vis">' + (n > 2 ? n + ' visits' : n + ' of 2') + '</span>' + tag(x) + '</a>';
+    }).join('') + '</div>';
+}
+const tag = x => { const w = dueWords(x); return '<span class="mo-tag ' + x.tone + '">' + w[0].toUpperCase() + w.slice(1) + '</span>'; };
+
+/* ── tour programme of one overseer ────────────────────────────────── */
+function progrCard(mo){
   const today = todayIso();
-  const mine = state.programmes.filter(p => p.beat === beat);
+  const mine = st.programmes.filter(p => MoDash.owner(st, p) === mo);
   const upcoming = mine.filter(p => p.date >= today).sort((a,b) => a.date.localeCompare(b.date));
   const past = mine.filter(p => p.date < today).sort((a,b) => b.date.localeCompare(a.date));
-  const nm = state.moNames[beat];
+  // A Mail Overseer enters their own programme; the office enters either.
+  const u = AuthSession.user() || {}, own = String(u.role).toUpperCase() !== 'MO' || who() === st.names[mo];
 
   const row = p => '<div class="prow' + (p.date === today ? ' today' : '') + '">' +
-    '<div class="pdate">' + fmtDate(p.date) + '<small>' + dayName(p.date) + (p.date === today ? ' &middot; TODAY' : '') + '</small></div>' +
+    '<div class="pdate">' + fmtDate(p.date) + '<small>' + dayName(p.date) + (p.date === today ? ', today' : '') + '</small></div>' +
     '<div class="pbody"><div class="ptext">' + esc(p.details) + '</div>' +
-      '<div class="pmeta">' + (p.author ? 'Entered by ' + esc(p.author) : 'Entered by &mdash;') +
+      '<div class="pmeta">' + (p.author ? 'Entered by ' + esc(p.author) : '') +
       (p.updated_at_ms ? ' &middot; ' + fmtStamp(p.updated_at_ms) : '') + '</div></div>' +
-    '<div class="pacts">' +
-      '<button class="btn tiny ghost" data-pedit="' + esc(p.id) + '">&#9998;</button>' +
-      '<button class="btn tiny danger" data-pdel="' + esc(p.id) + '">&#128465;</button>' +
-    '</div></div>';
+    (own ? '<div class="pacts">' +
+      '<button class="btn tiny ghost" data-pedit="' + esc(p.id) + '" aria-label="Edit programme of ' + fmtDate(p.date) + '">&#9998;</button>' +
+      '<button class="btn tiny danger" data-pdel="' + esc(p.id) + '" aria-label="Delete programme of ' + fmtDate(p.date) + '">&#128465;</button>' +
+    '</div>' : '') + '</div>';
 
-  return '<div class="card" data-pcard="' + beat + '">' +
-    '<h2><span>&#128197;</span>' + BEAT_TITLE[beat] + ' &mdash; Tour programme' +
-      '<span class="sp">' +
-        '<button class="btn tiny" data-pdf="' + beat + '">&#128196; Report</button>' +
-        '<button class="btn tiny primary" data-padd="' + beat + '">&plus; Add programme</button>' +
+  return '<div class="card">' +
+    '<h2>Tour programme<span class="sp">' +
+        '<button class="btn tiny" data-pdf="' + mo + '">Report (PDF)</button>' +
+        (own ? '<button class="btn tiny primary" data-padd="' + mo + '">Add programme</button>' : '') +
       '</span></h2>' +
-    '<div class="hint">' + (nm ? esc(nm) + ' &middot; ' : '') +
-      upcoming.length + ' current &amp; upcoming, ' + past.length + ' past</div>' +
+    '<div class="hint">' + esc(st.names[mo]) + ', ' + upcoming.length + ' current and upcoming, ' + past.length + ' past</div>' +
     (upcoming.length
       ? upcoming.map(row).join('')
-      : '<div style="font-size:13px;color:var(--muted)">No current or upcoming programme. Use <b>Add programme</b> to plan a tour date.</div>') +
+      : '<div style="font-size:13px;color:var(--lg-ink-2)">Nothing entered from today on.</div>') +
     (past.length
-      ? '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--indigo)">' +
+      ? '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--ip-due-ink)">' +
         'Show ' + past.length + ' past entr' + (past.length === 1 ? 'y' : 'ies') + '</summary><div style="margin-top:6px">' +
         past.map(row).join('') + '</div></details>'
       : '') +
   '</div>';
 }
 
-/* ── beat office list ──────────────────────────────────────────────── */
-function renderBeat(beat){
-  const rows = sortByDue(rowsOf(beat));
-  const due = countBy(rows,'OVERDUE') + countBy(rows,'DUE_SOON');
-  const nm = state.moNames[beat];
-  $('#app').innerHTML =
-    '<button class="backlink" id="back">&larr; Back to MO beats</button>' +
-    '<div class="mo-hero"><h2>&#128508; ' + BEAT_TITLE[beat] + '</h2>' +
-      '<div class="hs">' + (nm ? esc(nm) + ' &middot; ' : '') + rows.length + ' offices &middot; ' +
-        due + ' due for a visit &middot; sorted by next visit due</div>' +
-      '<div class="hp">' +
-        '<span class="pill ghost">Overdue ' + countBy(rows,'OVERDUE') + '</span>' +
-        '<span class="pill ghost">Due soon ' + countBy(rows,'DUE_SOON') + '</span>' +
-        '<span class="pill ghost">On track ' + countBy(rows,'ON_TRACK') + '</span>' +
-      '</div></div>' +
-    rows.map(r => {
-      const m = state.master.get(cln(r.o.officeId));
-      const sub = r.last
-        ? ('Last visit ' + fmtDate(r.last) + (r.nextDue ? ' &middot; next due ' + fmtDate(r.nextDue) : ''))
-        : 'No visit recorded';
-      return '<div class="orow" data-serial="' + r.o.serial + '">' +
-        '<div class="sn">' + r.o.serial + '</div>' +
-        '<div class="mid"><div class="on">' + esc(r.o.name) +
-          (m ? ' <span style="font-weight:600;color:var(--muted);font-size:12px">' + esc(cln(m.office_name)) + '</span>' : '') +
-          '</div><div class="om">' + sub + '</div></div>' +
-        dueChip(r) + '</div>';
-    }).join('');
-  $('#back').onclick = () => go({name:'home'});
-  $$('#app .orow').forEach(el => el.onclick = () => go({name:'office', beat, serial:+el.dataset.serial}));
-}
-
 /* ── single office ─────────────────────────────────────────────────── */
 function renderOffice(beat, serial){
-  const o = state.offices.find(x => x.beat === beat && x.serial === serial);
-  if (!o) return go({name:'beat', beat});
-  const r = buildRow(o, todayIso());
-  const m = state.master.get(cln(o.officeId));
+  const o = st.offices.find(x => x.beat === beat && x.serial === serial), x = MoDash.look(o, todayIso());
+  const mo = MoDash.holder(st, beat, thisTerm().id).mo, m = state.master.get(cln(o.officeId));
 
-  $('#app').innerHTML =
-    '<button class="backlink" id="back">&larr; Back to ' + BEAT_TITLE[beat] + '</button>' +
-    '<div class="mo-hero"><h2>&#127970; ' + esc(o.name) + '</h2>' +
-      '<div class="hs">' + BEAT_TITLE[beat] + ' &middot; beat serial ' + o.serial +
-        (m ? ' &middot; ' + esc(cln(m.office_name)) + (cln(m.pincode) ? ' &middot; ' + esc(cln(m.pincode)) : '') : '') + '</div>' +
-      '<div class="hp"><span class="pill ' + r.status.cls + '">' + r.status.label + '</span>' +
-        (r.last ? '<span class="pill ghost">Last ' + fmtDate(r.last) + '</span>' : '') +
-        (r.nextDue ? '<span class="pill ghost">Due ' + fmtDate(r.nextDue) + '</span>' : '') +
-      '</div></div>' +
+  $('#app').innerHTML = offline() +
+    '<a class="backlink" href="#' + mo + '">&larr; ' + esc(st.names[mo]) + '</a>' +
+    '<section class="ip-home mo-off ' + ({bad:'bad', warn:'warn', due:'due'}[x.tone] || 'far') + '">' + MoDash.officeCard(x).match(/<span class="ip-cd.*?<\/small><\/span>/)[0] +
+      '<div><h2>' + esc(o.name) + ' BO</h2><p>' + (x.last ? 'Last visit ' + dmy(x.last) + '. Next visit ' + (x.left < 0 ? 'was due ' : 'due ') + dmy(x.due) + '.' : 'No visit recorded.') + '</p>' +
+      '<p>' + BEAT[beat] + ', Sl. No. ' + o.serial + '. Looked after by ' + esc(st.names[mo]) + ', ' + POST[mo] + '.</p></div></section>' +
 
-    '<div class="card"><h2><span>&#128197;</span>Record a visit</h2>' +
-      '<div class="hint">Adding a visit moves the next due date ' + VISIT_CYCLE_MONTHS +
-        ' months on, here and on the phone.</div>' +
-      '<div class="frow"><div><label class="fl">Date of visit</label>' +
+    '<div class="card"><h2>Record a visit</h2>' +
+      '<div class="hint">The next visit falls due 3 months after the latest one.</div>' +
+      '<div class="frow"><div><label class="fl" for="visitDate">Date of visit</label>' +
         '<input type="date" id="visitDate" max="' + todayIso() + '" value="' + todayIso() + '" /></div>' +
-        '<div style="flex:0 0 auto"><button class="btn primary" id="addVisit">&plus; Add visit</button></div></div></div>' +
+        '<div style="flex:0 0 auto"><button class="btn primary" id="addVisit">Add visit</button></div></div></div>' +
 
-    '<div class="card"><h2><span>&#128221;</span>Visit history &middot; ' + r.visits.length + '</h2>' +
-      (o.updatedAt ? '<div class="hint">Last updated by ' + esc(o.updatedBy || '&mdash;') + ' &middot; ' + fmtStamp(o.updatedAt) + '</div>' : '') +
-      (r.visits.length
-        ? r.visits.slice().reverse().map(d =>
-            '<div class="vrow"><span style="opacity:.7">&#128197;</span>' +
-            '<span class="vd">' + fmtDate(d) + '</span>' +
-            (d === r.last ? '<span class="vt">Most recent</span>' : '') +
+    '<div class="card"><h2>Visits made, ' + o.visits.length + '</h2>' +
+      (o.updatedAt ? '<div class="hint">Last updated by ' + esc(o.updatedBy || 'someone not recorded') + ' &middot; ' + fmtStamp(o.updatedAt) + '</div>' : '') +
+      (o.visits.length
+        ? o.visits.slice().reverse().map(d =>
+            '<div class="vrow"><span class="vd">' + fmtDate(d) + '</span>' +
+            (d === x.last ? '<span class="vt">Most recent</span>' : '') +
             '<button class="btn tiny danger" data-rm="' + d + '">Remove</button></div>').join('')
-        : '<div style="font-size:13px;color:var(--muted)">No visits recorded yet.</div>') +
+        : '<div style="font-size:13px;color:var(--lg-ink-2)">No visits recorded yet.</div>') +
     '</div>' +
 
-    (m ? '<div class="card"><h2><span>&#127970;</span>Office record</h2>' +
+    (m ? '<div class="card"><h2>Office record</h2>' +
       '<div class="hint">From the Karur Sub Division office master.</div>' +
       kv('Office name', m.office_name) + kv('Office ID', m.office_id) + kv('Pincode', m.pincode) +
       kv('Account office', m.so_name || m.ho_name) + kv('Head office', m.ho_name) +
@@ -690,7 +686,6 @@ function renderOffice(beat, serial){
       '<div style="margin-top:11px"><a class="btn tiny" href="/office-management">Open in Office Management &rarr;</a></div>' +
     '</div>' : '');
 
-  $('#back').onclick = () => go({name:'beat', beat});
   $('#addVisit').onclick = () => {
     const d = cln($('#visitDate').value);
     if (!d) return toast('Pick the date of the visit first.', true);
@@ -701,7 +696,7 @@ function renderOffice(beat, serial){
   $$('#app [data-rm]').forEach(b => b.onclick = () => {
     const d = b.dataset.rm;
     if (!confirm('Remove the visit on ' + fmtDate(d) + ' from ' + o.name + '?\n\nThis also removes it on the Android app.')) return;
-    saveVisits(o, o.visits.filter(x => x !== d), 'Visit on ' + fmtDate(d) + ' removed.');
+    saveVisits(o, o.visits.filter(v => v !== d), 'Visit on ' + fmtDate(d) + ' removed.');
   });
 }
 function kv(label, value){
@@ -713,6 +708,7 @@ function kv(label, value){
 
 /* ═════════════════════════ writes ═════════════════════════ */
 async function saveVisits(o, dates, okMsg){
+  if (st.offline) return toast('You are offline. Connect to change visits.', true);
   const prevVisits = o.visits, prevBy = o.updatedBy, prevAt = o.updatedAt;
   const visits = [...new Set(dates)].sort();
   const now = Date.now(), by = who();
@@ -731,13 +727,14 @@ async function saveVisits(o, dates, okMsg){
 }
 
 async function saveProgramme(rows, okMsg){
+  if (st.offline) return toast('You are offline. Connect to change the programme.', true);
   try{
     await SB.upsert('app_programmes', rows);
     for (const r of rows){
-      const i = state.programmes.findIndex(p => p.id === r.id);
-      if (r.deleted){ if (i >= 0) state.programmes.splice(i,1); }
-      else if (i >= 0) state.programmes[i] = r;
-      else state.programmes.push(r);
+      const i = st.programmes.findIndex(p => p.id === r.id);
+      if (r.deleted){ if (i >= 0) st.programmes.splice(i,1); }
+      else if (i >= 0) st.programmes[i] = r;
+      else st.programmes.push(r);
     }
     render(); toast(okMsg);
   }catch(e){ toast('Could not save: ' + e.message, true); }
@@ -764,23 +761,22 @@ function parseProgramme(stored){
   const [p,d] = split(s); return {kind:'OTHER', place:p, details:d};
 }
 
-/** Every beat office, offices due for a visit first, de-duplicated by name. */
-function boOptions(){
-  const today = todayIso();
-  return state.offices.map(o => ({ name:o.name, beat:o.beat, status:buildRow(o, today).status }))
-    .sort((a,b) => STATUS_RANK[a.status.key] - STATUS_RANK[b.status.key] || a.name.localeCompare(b.name))
-    .filter((o,i,arr) => arr.findIndex(x => x.name.toLowerCase() === o.name.toLowerCase()) === i);
+/** Every beat office: the overseer's own first, the soonest due first. */
+function boOptions(beats){
+  const mine = x => beats.includes(x.o.beat) ? 0 : 1;
+  return MoDash.rows(st, MOS, todayIso()).sort((a,b) => mine(a) - mine(b));
 }
+const dueWords = x => x.left === null ? 'no visit yet' : x.left < 0 ? 'overdue ' + days(-x.left) : x.left === 0 ? 'due today' : 'due in ' + days(x.left);
 
-function openProgDialog(beat, existing){
+function openProgDialog(mo, existing){
   const parsed = existing ? parseProgramme(existing.details) : {kind:'BO', place:'', details:''};
-  state.dlg = { beat, existing, kind:parsed.kind, dates: existing ? [existing.date] : [] };
+  state.dlg = { mo, existing, kind:parsed.kind, dates: existing ? [existing.date] : [] };
 
-  $('#progTitle').textContent = (existing ? 'Edit programme — ' : 'Add programme — ') + BEAT_TITLE[beat];
+  $('#progTitle').textContent = (existing ? 'Edit programme — ' : 'Add programme — ') + st.names[mo];
   $('#progDetails').value = parsed.details;
   $('#progPlace').value = parsed.kind === 'OTHER' ? parsed.place : '';
-  $('#progBo').innerHTML = boOptions().map(o =>
-    '<option value="' + esc(o.name) + '">' + esc(o.name) + ' — ' + o.status.label + ' (' + BEAT_SHORT[o.beat] + ')</option>'
+  $('#progBo').innerHTML = boOptions(MoDash.beatsOf(st, mo, MoDash.periodOf(todayIso()).id)).map(x =>
+    '<option value="' + esc(x.o.name) + '">' + esc(x.o.name) + ' — ' + dueWords(x) + ' (' + BEAT[x.o.beat] + ')</option>'
   ).join('');
   if (parsed.kind === 'BO' && parsed.place) $('#progBo').value = parsed.place;
   $('#progDate').value = existing ? existing.date : todayIso();
@@ -808,11 +804,11 @@ function drawDateChips(){
 function wireProgramme(){
   $$('#app [data-padd]').forEach(b => b.onclick = () => openProgDialog(b.dataset.padd, null));
   $$('#app [data-pedit]').forEach(b => b.onclick = () => {
-    const p = state.programmes.find(x => x.id === b.dataset.pedit);
-    if (p) openProgDialog(p.beat, p);
+    const p = st.programmes.find(x => x.id === b.dataset.pedit);
+    if (p) openProgDialog(MoDash.owner(st, p), p);
   });
   $$('#app [data-pdel]').forEach(b => b.onclick = () => {
-    const p = state.programmes.find(x => x.id === b.dataset.pdel);
+    const p = st.programmes.find(x => x.id === b.dataset.pdel);
     if (!p) return;
     if (!confirm('Delete the programme for ' + fmtDate(p.date) + '?\n\n' + p.details +
                  '\n\nThis also removes it on the Android app.')) return;
@@ -822,7 +818,7 @@ function wireProgramme(){
 }
 
 /* ═════════════════════════ PDF report ═════════════════════════ */
-let pdfLoad = null, pdfBeat = null;
+let pdfLoad = null, pdfMo = null;
 const loadScript = src => new Promise((res, rej) => {
   const s = document.createElement('script'); s.src = src; s.onload = res;
   s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s);
@@ -834,23 +830,23 @@ function ensurePdf(){
     .catch(e => { pdfLoad = null; throw e; });
   return pdfLoad;
 }
-function openPdfDialog(beat){
-  pdfBeat = beat;
+function openPdfDialog(mo){
+  pdfMo = mo;
   const t = todayIso();
-  $('#pdfBeatLbl').innerHTML = BEAT_TITLE[beat] + (state.moNames[beat] ? ' &middot; <b>' + esc(state.moNames[beat]) + '</b>' : '');
+  $('#pdfMoLbl').innerHTML = POST[mo] + ' &middot; <b>' + esc(st.names[mo]) + '</b>';
   $('#pdfFrom').value = t.slice(0,8) + '01';          // 1st of the current month
   $('#pdfTo').value = addDays(addMonths(t.slice(0,8) + '01', 1), -1);  // last day of it
   $('#pdfOvl').classList.add('on');
 }
-function buildPdf(beat, from, to){
-  const rows = state.programmes
-    .filter(p => p.beat === beat && p.date >= from && p.date <= to)
+function buildPdf(mo, from, to){
+  const rows = st.programmes
+    .filter(p => p.date >= from && p.date <= to && MoDash.owner(st, p) === mo)
     .sort((a,b) => a.date.localeCompare(b.date));
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation:'portrait', unit:'pt', format:'a4' });
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 40;
-  const moName = state.moNames[beat] || '';
+  const moName = st.names[mo];
 
   // Letterhead band (navy, matching the Android report).
   doc.setFillColor(22,49,92); doc.rect(0,0,W,96,'F');
@@ -859,7 +855,7 @@ function buildPdf(beat, from, to){
   doc.setFontSize(20); doc.setTextColor(255,255,255);
   doc.text('Mail Overseer — Tour Programme', M, 60);
   doc.setFont('times','normal'); doc.setFontSize(11); doc.setTextColor(220,228,245);
-  doc.text(BEAT_TITLE[beat] + (moName ? '  ·  ' + moName : ''), M, 79);
+  doc.text(POST[mo] + (moName !== POST[mo] ? '  ·  ' + moName : ''), M, 79);
 
   // Meta strip: period, entry count, generated-at.
   doc.setFont('times','bold'); doc.setFontSize(8.5); doc.setTextColor(91,100,114);
@@ -888,11 +884,11 @@ function buildPdf(beat, from, to){
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++){
     doc.setPage(i); doc.setFont('times','normal'); doc.setFontSize(9); doc.setTextColor(91,100,114);
-    doc.text('Generated from the Karur SDO portal · ' + BEAT_TITLE[beat], M, H - 20);
+    doc.text('Generated from the Karur SDO portal · ' + POST[mo], M, H - 20);
     const pg = 'Page ' + i + ' of ' + n;
     doc.text(pg, W - M - doc.getTextWidth(pg), H - 20);
   }
-  doc.save(('MO-Tour-Programme_' + BEAT_SHORT[beat] + '_' + from + '_to_' + to)
+  doc.save(('MO-Tour-Programme_' + MoDash.SHORT[mo] + '_' + from + '_to_' + to)
     .replace(/[^A-Za-z0-9._-]+/g,'-') + '.pdf');
   return rows.length;
 }
@@ -923,12 +919,20 @@ $('#progSave').onclick = async () => {
 
   const details = composeProgramme(d.kind, place, $('#progDetails').value);
   const now = Date.now(), author = who();
+  // The beat the office belongs to if this overseer looks after it then, else their first beat.
+  const beatFor = date => {
+    const bs = MoDash.beatsOf(st, d.mo, MoDash.periodOf(date).id), o = d.kind === 'BO' && st.offices.find(x => x.name === place);
+    return o && bs.includes(o.beat) ? o.beat : bs[0] || d.mo;
+  };
   const rows = d.existing
-    ? [Object.assign({}, d.existing, { date:dates[0], details, updated_at_ms:now })]
+    ? [Object.assign({}, d.existing, { beat: dates[0] === d.existing.date ? d.existing.beat : beatFor(dates[0]), date:dates[0], details, updated_at_ms:now })]
     : dates.map(date => ({
-        id: uuid(), beat: d.beat, date, details, author,
+        id: uuid(), beat: beatFor(date), date, details, author,
         created_at: now, updated_at_ms: now, deleted: false
       }));
+  // An entry shows under whoever looks after its beat on the day; say so if that is not this overseer.
+  const stray = rows.find(r => MoDash.owner(st, r) !== d.mo);
+  if (stray) return toast(st.names[d.mo] + ' has no beat on ' + fmtDate(stray.date) + '. Fix the beats for that period first.', true);
   $('#progOvl').classList.remove('on');
   await saveProgramme(rows, d.existing ? 'Programme updated.'
     : rows.length + ' programme ' + (rows.length === 1 ? 'entry' : 'entries') + ' saved.');
@@ -941,7 +945,7 @@ $('#pdfGo').onclick = async () => {
   btn.disabled = true; btn.textContent = 'Preparing…';
   try{
     await ensurePdf();
-    const n = buildPdf(pdfBeat, from, to);
+    const n = buildPdf(pdfMo, from, to);
     $('#pdfOvl').classList.remove('on');
     toast(n ? 'Tour programme report downloaded — ' + n + ' entries.' : 'Report downloaded — no entries in that period.');
   }catch(e){ toast('PDF failed: ' + e.message, true); }
@@ -956,6 +960,7 @@ function uuid(){
   });
 }
 
+window.addEventListener('hashchange', route);
 load();
 </script>
 </body>

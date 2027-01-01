@@ -38,6 +38,10 @@
       "destination": "/Leave Orders/homepage.html"
     },
     {
+      "source": "/inspection-programme",
+      "destination": "/Leave Orders/inspection-programme.html"
+    },
+    {
       "source": "/ir-library",
       "destination": "/Leave Orders/ir-library.html"
     },
@@ -120,6 +124,22 @@
     {
       "source": "/update-mobile",
       "destination": "/Leave Orders/update-mobile.html"
+    },
+    {
+      "source": "/thermal",
+      "destination": "/Leave Orders/thermal.html"
+    },
+    {
+      "source": "/thermal/",
+      "destination": "/Leave Orders/thermal.html"
+    },
+    {
+      "source": "/thermal/admin",
+      "destination": "/Leave Orders/thermal-admin.html"
+    },
+    {
+      "source": "/thermal/admin/",
+      "destination": "/Leave Orders/thermal-admin.html"
     },
     {
       "source": "/deliveryareas",

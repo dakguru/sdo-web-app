@@ -66,6 +66,7 @@
     { key: 'office-management', icon: '🏤', title: 'Office Management',      paths: ['/office-management', '/leave-orders/office-management.html'] },
     { key: 'arrangements',  icon: '🔄', title: 'Temporary Arrangements',     paths: ['/arrangements', '/leave-orders/arrangements.html'] },
     { key: 'ir-builder',    icon: '📝', title: 'Inspection Reports',         paths: ['/ir-builder', '/ir-builder/', '/ir-builder/index.html'] },
+    { key: 'inspection-programme', icon: '🧭', title: 'ASP Inspection Programme 2027', paths: ['/inspection-programme', '/leave-orders/inspection-programme.html'] },
     { key: 'ir-library',    icon: '📚', title: 'IR / VR Library',            paths: ['/ir-library', '/leave-orders/ir-library.html'] },
     { key: 'high-value-memos', icon: '💰', title: 'High Value Memos',        paths: ['/high-value-memos', '/leave-orders/hmvm.html'] },
     { key: 'verification',  icon: '🛡️', title: 'Verification',              paths: ['/verification', '/leave-orders/verification.html'] },
