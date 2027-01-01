@@ -59,6 +59,13 @@ const SB = (() => {
     return m ? +m[1] : 0;
   }
 
+  // Call a database function that returns nothing.
+  async function rpc(fn, args) {
+    const res = await fetch(`${REST}/rpc/${fn}`, { method: 'POST', headers: headers(), body: JSON.stringify(args || {}), keepalive: true });
+    if (!res.ok) throw new Error(`SB.rpc ${fn}: ${res.status} ${await res.text()}`);
+    return true;
+  }
+
   // Partial UPDATE of existing rows matched by `filter` (e.g. `id=eq.<uuid>`).
   // Use this instead of upsert() when sending only some columns — upsert is an
   // INSERT..ON CONFLICT and would fail NOT NULL checks on the omitted columns.
@@ -250,5 +257,5 @@ const SB = (() => {
   }
   async function init() { if (_ready) return true; try { const ok = await ping(); _ready = ok; if(ok) console.log('%c☁ Supabase connected','color:#4ade80;font-weight:bold'); else console.warn('⚠ Supabase unreachable'); _updateBadge(ok); return ok; } catch(e) { _ready=false; _updateBadge(false); return false; } }
 
-  return { init, ping, get ready(){return _ready}, select, upsert, patch, del, count, getDataset, putDataset, getAllDatasets, getPhoneEdits, putPhoneEdit, getUsers, getNotes, getFavorites, getActivity, getMessages, postMessage, SUPABASE_URL, REST };
+  return { init, ping, get ready(){return _ready}, select, upsert, patch, rpc, del, count, getDataset, putDataset, getAllDatasets, getPhoneEdits, putPhoneEdit, getUsers, getNotes, getFavorites, getActivity, getMessages, postMessage, SUPABASE_URL, REST };
 })();
