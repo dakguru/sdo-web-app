@@ -320,6 +320,26 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .diff > div.new{background:var(--ok-50);border-color:#abefc6}
 .diff small{display:block;font:800 10px/1 var(--font);letter-spacing:1.2px;color:var(--faint);text-transform:uppercase;margin-bottom:6px}
 
+/* report form */
+#v-report .form label{font:700 14.5px/1.35 var(--font);letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:7px}
+#v-report .form label .opt{font-weight:500;font-size:13px;color:var(--muted)}
+#v-report .form .field{margin-bottom:20px}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.kinds button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 10px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font:700 14px/1.25 var(--font);color:var(--ink-2);transition:border-color .15s,background .15s}
+.kinds button:hover{border-color:#c9cfd9}
+.kinds button.on{border-color:var(--navy);background:var(--blue-50);color:var(--navy)}
+.repmore{margin:0 0 20px;border:1px solid var(--line);border-radius:13px}
+.repmore summary{cursor:pointer;padding:13px 14px;font:700 14px/1.3 var(--font);color:var(--navy)}
+.repmore summary .opt{font-weight:500;color:var(--muted)}
+.repmore > div{padding:6px 14px 0}
+.repmore textarea.inp,#v-report textarea.inp{min-height:76px}
+.sendas{display:flex;align-items:center;gap:10px;margin-bottom:20px;font:500 14px/1.4 var(--font);color:var(--muted)}
+.sendas b{color:var(--ink)}
+.linkb{border:0;background:transparent;padding:8px;font:700 14px/1 var(--font);color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.field.err .inp{border-color:var(--bad);background:#fff}
+.field .ferr{display:block;margin:-2px 0 7px;font:600 13px/1.35 var(--font);color:var(--bad)}
+@media (max-width:560px){.kinds{grid-template-columns:1fr}.kinds button{justify-content:flex-start;min-height:46px;padding:8px 14px}}
+
 /* tables */
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .tbl th{text-align:left;font:800 10.5px/1.2 var(--font);letter-spacing:.9px;text-transform:uppercase;color:var(--muted);padding:10px 12px;background:#f8f9fb;border-bottom:1px solid var(--line);position:sticky;top:0}
@@ -410,9 +430,9 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
 .tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:12px;font:700 13px/1 var(--font);color:var(--ink-2);display:inline-flex;gap:7px;align-items:center}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tabs button .n{background:var(--red);color:#fff;border-radius:8px;padding:2px 6px;font-size:11px}
-.req{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--sh-1);display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left}
-.req + .req{margin-top:9px}
-.req:hover{border-color:#cdd3dd}
+div.req{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--sh-1);display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left}
+div.req + div.req{margin-top:9px}
+div.req:hover{border-color:#cdd3dd}
 .check{width:22px;height:22px;accent-color:var(--ok)}
 .vrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line-2)}
 .vrow:last-child{border-bottom:0}
@@ -664,39 +684,42 @@ footer .f-link{background:none;border:0;padding:0;cursor:pointer;font:600 12.5px
   <!-- ===================== REPORT ===================== -->
   <section class="view" id="v-report">
     <div class="wrap" style="max-width:720px">
-      <div class="page-head"><div class="crumb"><a href="#/">Home</a><svg class="i sm"><use href="#i-chev"/></svg>Submit</div><h1 id="repTitle">Add/Modify Area</h1><p>Your submission goes to the Division / Office Administrator. Nothing in the directory changes until it is verified and approved.</p></div>
+      <div class="page-head"><div class="crumb"><a href="#/">Home</a><svg class="i sm"><use href="#i-chev"/></svg>Submit</div><h1 id="repTitle">Add a New Area</h1><p>An administrator checks every request before the directory changes.</p></div>
       <div class="card pad form" style="margin-top:12px">
-        <div class="field">
-          <label>What would you like to do?</label>
-          <div class="seg" id="repKind" style="display:flex">
-            <button data-v="correction" class="on">Correct a mapping</button>
-            <button data-v="new">Add new locality</button>
-            <button data-v="missing">Report missing area</button>
-            <button data-v="alias">Add alternative name</button>
+        <div class="kinds" id="repKind" role="group" aria-label="What would you like to do?">
+          <button type="button" data-v="new" class="on"><svg class="i sm"><use href="#i-plus"/></svg>Add a new area</button>
+          <button type="button" data-v="correction"><svg class="i sm"><use href="#i-flag"/></svg>Fix a wrong office</button>
+          <button type="button" data-v="alias"><svg class="i sm"><use href="#i-log"/></svg>Add another name</button>
+        </div>
+        <div id="repMain">
+          <div class="field"><label for="rLoc">Area, street or village name</label><input class="inp" id="rLoc" maxlength="120" placeholder="e.g. Kaliyappanur" autocomplete="off" /></div>
+          <div class="field" id="fCur">
+            <label for="rCur"><span id="lblCur">Post Office shown now</span> <span class="opt">(optional)</span></label>
+            <div class="picker" data-pick="cur"><input class="inp" id="rCur" placeholder="Type office name or PIN" autocomplete="off" /><div class="drop"></div></div>
+            <div class="hint" id="rCurHint"></div>
+          </div>
+          <div class="field" id="fNew">
+            <label for="rNew" id="lblNew">Which Post Office delivers there?</label>
+            <div class="picker" data-pick="new"><input class="inp" id="rNew" placeholder="Type office name or PIN, then choose" autocomplete="off" /><div class="drop"></div></div>
+            <div class="hint" id="rNewHint"></div>
           </div>
         </div>
-        <div class="field"><label for="rLoc">Locality / Area / Village name <span class="req">*</span></label><input class="inp" id="rLoc" maxlength="120" placeholder="e.g. Kaliyappanur" /></div>
-        <div class="field" id="fCur">
-          <label>Currently shown under <span class="opt">(as in the directory)</span></label>
-          <div class="picker" data-pick="cur"><input class="inp" id="rCur" placeholder="Search office…" autocomplete="off" /><div class="drop"></div></div>
-          <div class="hint" id="rCurHint"></div>
+        <details class="repmore" id="repMore">
+          <summary>Add more details <span class="opt">(optional)</span></summary>
+          <div id="repMoreBox">
+            <div class="field" id="fAlias"><label for="rAlias">Other names people use</label><input class="inp" id="rAlias" maxlength="200" placeholder="e.g. Kaliyapanoor, K.Nur" /><div class="hint">Separate names with a comma.</div></div>
+            <div class="field" id="fCat"><label for="rCat">Type of place</label>
+              <select class="inp" id="rCat"><option value="">Select…</option><option>Village</option><option>Town</option><option>Street</option><option>Residential Area</option><option>Colony</option><option>Landmark / Institution</option><option>Other</option></select>
+            </div>
+            <div class="field" id="fWhy"><label for="rWhy" id="lblWhy">Note for the administrator</label><textarea class="inp" id="rWhy" maxlength="1000" placeholder="e.g. Delivered by Karur Collectorate S.O beat 1, not by Emur B.O."></textarea></div>
+          </div>
+        </details>
+        <div class="sendas" id="repMe" style="display:none"><span>Sending as <b id="repMeTxt"></b></span><button type="button" class="linkb" id="repMeEdit">Change</button></div>
+        <div class="grid g2" id="repMeForm">
+          <div class="field"><label for="rName">Your name</label><input class="inp" id="rName" maxlength="80" autocomplete="name" /></div>
+          <div class="field"><label for="rMine">Your office</label><div class="picker" data-pick="mine"><input class="inp" id="rMine" placeholder="Type office name" autocomplete="off" /><div class="drop"></div></div></div>
         </div>
-        <div class="field" id="fNew">
-          <label><span id="lblNew">Correct Post Office</span> <span class="req">*</span></label>
-          <div class="picker" data-pick="new"><input class="inp" id="rNew" placeholder="Search office by name or PIN…" autocomplete="off" /><div class="drop"></div></div>
-          <div class="hint" id="rNewHint">The PIN Code is taken from the office you choose.</div>
-        </div>
-        <div class="field" id="fAlias"><label for="rAlias">Alternative / local names <span class="opt">(comma separated)</span></label><input class="inp" id="rAlias" maxlength="200" placeholder="e.g. Kaliyapanoor, K.Nur" /></div>
-        <div class="field" id="fCat"><label for="rCat">Locality category</label>
-          <select class="inp" id="rCat"><option value="">Select…</option><option>Village</option><option>Town</option><option>Street</option><option>Residential Area</option><option>Colony</option><option>Landmark / Institution</option><option>Other</option></select>
-        </div>
-        <div class="field"><label for="rWhy">Explanation <span class="req">*</span></label><textarea class="inp" id="rWhy" maxlength="1000" placeholder="e.g. Kaliyappanur is delivered by Karur Collectorate S.O beat 1, not by Emur B.O."></textarea></div>
-        <div class="grid g2">
-          <div class="field"><label for="rName">Your name <span class="req">*</span></label><input class="inp" id="rName" maxlength="80" autocomplete="name" /></div>
-          <div class="field"><label>Your office <span class="req">*</span></label><div class="picker" data-pick="mine"><input class="inp" id="rMine" placeholder="Search office…" autocomplete="off" /><div class="drop"></div></div></div>
-        </div>
-        <div class="alert info" style="margin-bottom:16px"><svg class="i"><use href="#i-info"/></svg><div>Submissions are reviewed by an authorised administrator before anything is published. You will get a reference number to track the status.</div></div>
-        <button class="btn pri block" id="rSubmit"><svg class="i"><use href="#i-mail"/></svg>Submit for verification</button>
+        <button class="btn pri block" id="rSubmit"><svg class="i"><use href="#i-mail"/></svg>Send request</button>
       </div>
     </div>
   </section>
@@ -1439,15 +1462,34 @@ function recordItem(r){
 /* =====================================================================
    5. report / submit
    ===================================================================== */
-let repKind = 'correction'; const picked = { cur:null, new:null, mine:null };
+let repKind = 'new'; const picked = { cur:null, new:null, mine:null };
 function setRepKind(k){
   repKind = k;
-  $('repKind').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
-  $('repTitle').textContent = { correction:'Add/Modify Area', new:'Suggest a New Locality', missing:'Report a Missing Area', alias:'Add an Alternative Name' }[k];
-  $('fCur').style.display = (k === 'correction' || k === 'alias') ? '' : 'none';
-  $('fNew').style.display = k === 'alias' ? 'none' : '';
-  $('fCat').style.display = k === 'alias' || k === 'correction' ? 'none' : '';
-  $('lblNew').textContent = k === 'correction' ? 'Correct Post Office' : 'Post Office that delivers it';
+  const tab = k === 'missing' ? 'new' : k;   // "missing" links open the same form as "new"
+  $('repKind').querySelectorAll('button').forEach(b => { const on = b.dataset.v === tab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('repTitle').textContent = { correction:'Fix a Wrong Post Office', new:'Add a New Area', alias:'Add Another Name' }[tab];
+  $('fCur').style.display = tab === 'new' ? 'none' : '';
+  $('fNew').style.display = tab === 'alias' ? 'none' : '';
+  $('fCat').style.display = tab === 'new' ? '' : 'none';
+  $('lblCur').textContent = tab === 'alias' ? 'Post Office' : 'Post Office shown now';
+  $('lblNew').textContent = tab === 'correction' ? 'Correct Post Office' : 'Which Post Office delivers there?';
+  $('lblWhy').textContent = tab === 'correction' ? 'What is wrong?' : 'Note for the administrator';
+  // what this request needs sits in the main form; everything else stays under "more details"
+  if (tab === 'alias') $('repMain').append($('fAlias')); else $('repMoreBox').prepend($('fAlias'));
+  if (tab === 'correction') $('repMain').append($('fWhy')); else $('repMoreBox').append($('fWhy'));
+  clearRepErr();
+}
+function clearRepErr(){ document.querySelectorAll('#v-report .field.err').forEach(f => { f.classList.remove('err'); f.querySelector('.ferr').remove(); }); }
+function repErr(id, msg){
+  clearRepErr();
+  const inp = $(id), f = inp.closest('.field');
+  f.classList.add('err'); f.querySelector('label').insertAdjacentHTML('afterend', `<span class="ferr" role="alert">${esc(msg)}</span>`);
+  inp.focus({ preventScroll:true }); f.scrollIntoView({ block:'center', behavior:'smooth' });
+}
+function showMe(edit){
+  const known = !edit && clean($('rName').value) && picked.mine;
+  $('repMe').style.display = known ? '' : 'none'; $('repMeForm').style.display = known ? 'none' : '';
+  if (known) $('repMeTxt').textContent = clean($('rName').value) + ', ' + picked.mine.n;
 }
 function pickerInit(el){
   const which = el.dataset.pick, inp = el.querySelector('input'), drop = el.querySelector('.drop');
@@ -1468,15 +1510,16 @@ function pickerInit(el){
   });
   drop.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b){ e.preventDefault(); choose(items[+b.dataset.i]); } });
   inp.addEventListener('blur', () => setTimeout(() => drop.classList.remove('show'), 120));
-  function choose(o){ picked[which] = o; inp.value = o.n; drop.classList.remove('show'); hintFor(which); }
+  function choose(o){ picked[which] = o; inp.value = o.n; drop.classList.remove('show'); hintFor(which); if (el.closest('.field.err')) clearRepErr(); }
   el._set = o => { picked[which] = o; inp.value = o ? o.n : ''; hintFor(which); };
 }
 function hintFor(which){
   if (which === 'cur'){ const o = picked.cur; $('rCurHint').innerHTML = o ? `PIN <b class="pin" style="font-size:13px">${fmtPin(o.p)}</b> · ${typeLabel[o.t]}` : ''; }
-  if (which === 'new'){ const o = picked.new; $('rNewHint').innerHTML = o ? `PIN Code <b class="pin" style="font-size:13px">${fmtPin(o.p)}</b> · ${typeLabel[o.t]}${o.pa&&OFF.get(o.pa)?' · a/w '+esc(OFF.get(o.pa).n):''}` : 'The PIN Code is taken from the office you choose.'; }
+  if (which === 'new'){ const o = picked.new; $('rNewHint').innerHTML = o ? `PIN Code <b class="pin" style="font-size:13px">${fmtPin(o.p)}</b> · ${typeLabel[o.t]}${o.pa&&OFF.get(o.pa)?' · a/w '+esc(OFF.get(o.pa).n):''}` : ''; }
 }
 function openReport(params){
-  setRepKind(params.get('kind') || 'correction');
+  const k = params.get('kind'); setRepKind(['correction','new','missing','alias'].includes(k) ? k : 'new');
+  $('repMore').open = false;
   const loc = params.get('loc') || ''; $('rLoc').value = loc;
   const o = params.get('o') && OFF.get(params.get('o'));
   document.querySelector('[data-pick="cur"]')._set(null); document.querySelector('[data-pick="new"]')._set(null);
@@ -1486,24 +1529,27 @@ function openReport(params){
   const saved = JSON.parse(localStorage.getItem('loc_me') || '{}');
   $('rName').value = (ME && ME.displayName) || saved.name || '';
   if (saved.office && OFF.get(saved.office)) document.querySelector('[data-pick="mine"]')._set(OFF.get(saved.office));
+  showMe();
 }
 async function submitReport(){
+  const usesCur = repKind === 'correction' || repKind === 'alias';   // offices picked under another option are not sent
   const loc = clean($('rLoc').value), why = clean($('rWhy').value), name = clean($('rName').value);
   const aliases = $('rAlias').value.split(',').map(clean).filter(Boolean).slice(0, 10);
-  if (!loc) return toast('Enter the locality / area name', 'err');
-  if (repKind !== 'alias' && !picked.new) return toast('Choose the post office from the list', 'err');
-  if (repKind === 'alias' && !aliases.length) return toast('Enter at least one alternative name', 'err');
-  if (repKind === 'correction' && picked.cur && picked.new && picked.cur.id === picked.new.id) return toast('The correct office is the same as the current one', 'err');
-  if (why.length < 8) return toast('Please explain in a few words', 'err');
-  if (!name) return toast('Enter your name', 'err');
-  if (!picked.mine) return toast('Choose your office from the list', 'err');
+  if (!loc) return repErr('rLoc', 'Enter the area name');
+  if (repKind !== 'alias' && !picked.new) return repErr('rNew', 'Choose the Post Office from the list');
+  if (repKind === 'correction' && picked.cur && picked.cur.id === picked.new.id) return repErr('rNew', 'This is the same office as the one shown now');
+  if (repKind === 'alias' && !aliases.length) return repErr('rAlias', 'Enter at least one other name');
+  if (repKind === 'correction' && why.length < 8) return repErr('rWhy', 'Explain in a few words');
+  if (!name) return repErr('rName', 'Enter your name');
+  if (!picked.mine) return repErr('rMine', 'Choose your office from the list');
+  clearRepErr();
   try{ localStorage.setItem('loc_me', JSON.stringify({ name, office: picked.mine.id })); }catch(_){}
   const now = Date.now();
   const row = {
     id: uid('LR'), kind: repKind, locality: loc, loc_key: key(loc),
-    current_office_id: picked.cur ? picked.cur.id : null, current_pin: picked.cur ? picked.cur.p : null,
-    proposed_office_id: picked.new ? picked.new.id : null, proposed_pin: picked.new ? picked.new.p : null,
-    aliases, category: $('rCat').value || null, details: why,
+    current_office_id: usesCur && picked.cur ? picked.cur.id : null, current_pin: usesCur && picked.cur ? picked.cur.p : null,
+    proposed_office_id: repKind !== 'alias' && picked.new ? picked.new.id : null, proposed_pin: repKind !== 'alias' && picked.new ? picked.new.p : null,
+    aliases, category: (repKind === 'new' || repKind === 'missing') && $('rCat').value || null, details: why || null,
     submitted_by: name, submitter_office: picked.mine.n, submitter_user: ME ? ME.username : null,
     status: 'Submitted', created_at_ms: now, updated_at_ms: now,
   };
@@ -2879,6 +2925,8 @@ $('offType').onclick = e => { const b = e.target.closest('button'); if (!b) retu
 $('offSd').onclick = e => { const b = e.target.closest('button'); if (!b) return; offSd = b.dataset.v; $('offSd').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderOffices(); };
 $('pinQ').oninput = () => renderPins();
 $('repKind').onclick = e => { const b = e.target.closest('button'); if (b) setRepKind(b.dataset.v); };
+$('repMeEdit').onclick = () => { showMe(true); $('rName').focus(); };
+$('v-report').addEventListener('input', e => { const f = e.target.closest('.field.err'); if (f) clearRepErr(); });
 document.querySelectorAll('.picker').forEach(pickerInit);
 $('rSubmit').onclick = submitReport;
 $('trackGo').onclick = trackOne;
