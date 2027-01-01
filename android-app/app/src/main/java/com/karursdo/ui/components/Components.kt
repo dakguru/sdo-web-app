@@ -35,10 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -206,7 +206,7 @@ fun SegmentedToggle(
                         .clip(CircleShape)
                         .background(
                             if (selected) Brush.linearGradient(
-                                listOf(Brand.Indigo, Brand.Violet, Brand.Pink)
+                                listOf(Brand.Indigo, Brand.Violet)
                             ) else Brush.linearGradient(listOf(bg, bg))
                         )
                         .clickable { onSelect(i) }
@@ -216,7 +216,7 @@ fun SegmentedToggle(
                     counts.getOrNull(i)?.let { c ->
                         Text(
                             "  $c",
-                            color = if (selected) Color.White.copy(alpha = .85f) else Brand.CntFg,
+                            color = if (selected) Color.White.copy(alpha = .85f) else MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -321,7 +321,7 @@ fun PressableCard(
         color = if (selected) Brand.BadgeDsBg.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
         shadowElevation = if (pressed) 0.dp else 1.dp,
         modifier = modifier
-            .scale(scale)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(14.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     ) { content() }

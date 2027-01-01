@@ -3,23 +3,18 @@ package com.karursdo.ui.theme
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-/**
- * Brand tokens sampled from the existing web app (the Leave Orders HTML pages' :root variables).
- * Do not tweak — these must match the web tool exactly.
- */
+/** Brand tokens shared by every screen. Accent hues are all dark enough to carry white text. */
 object Brand {
-    // Rich dark navy blue used across banners, primary actions and nav (no gradients).
     val PrimaryDark = Color(0xFF16315C)   // deep navy blue
     val PrimaryDarker = Color(0xFF0E2244) // darker navy for accents/top bars
     val ScreenBg = Color(0xFFF4F6FA)      // light app background
 
     val Navy = Color(0xFF1E3A5F)          // header gradient start / hero gradient start
     val NavyDeep = Color(0xFF1F3864)      // report letterhead navy
-    // Former accent hues now map to the single uniform dark (per design: no gradients, uniform dark).
-    val Indigo = PrimaryDark
-    val Violet = PrimaryDark
+    val Indigo = Color(0xFF4338CA)
+    val Violet = Color(0xFF7C3AED)
     val Pink = Color(0xFFEC4899)
-    val Teal = PrimaryDark
+    val Teal = Color(0xFF0F766E)
     val Emerald = Color(0xFF059669)
     val Amber = Color(0xFFF59E0B)
     val Rose = Color(0xFFE11D48)
@@ -53,11 +48,10 @@ object Brand {
     val IndiaPostRed = Color(0xFFE4181C)
     val IndiaPostGold = Color(0xFFFDB913)
 
-    // Solid fills (single colour at both stops) so nothing renders as a gradient.
-    val HeaderGradient = Brush.linearGradient(0f to PrimaryDark, 1f to PrimaryDark)
-    val BrandGradient = Brush.linearGradient(0f to PrimaryDark, 1f to PrimaryDark)
-    val HeroGradient = Brush.linearGradient(0f to PrimaryDark, 1f to PrimaryDark)
-    val EarnGradient = Brush.linearGradient(0f to Color(0xFF0F766E), 1f to Color(0xFF0F766E)) // solid teal-dark
-    val DedGradient = Brush.linearGradient(0f to Color(0xFF9F1239), 1f to Color(0xFF9F1239))  // solid rose-dark
-    val NetGradient = Brush.linearGradient(0f to PrimaryDark, 1f to PrimaryDark)
+    val HeaderGradient = Brush.linearGradient(listOf(Color(0xFF0F2A5C), Color(0xFF2B3FA8), Color(0xFF5B34C4)))
+    val BrandGradient = HeaderGradient
+    val HeroGradient = HeaderGradient
+    val EarnGradient = Brush.linearGradient(listOf(Color(0xFF0F766E), Color(0xFF047857)))
+    val DedGradient = Brush.linearGradient(listOf(Color(0xFF9F1239), Color(0xFFBE123C)))
+    val NetGradient = HeaderGradient
 }

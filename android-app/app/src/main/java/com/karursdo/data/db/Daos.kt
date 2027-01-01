@@ -517,23 +517,12 @@ interface ChatDao {
 /** Mail Overseer tour programmes (per beat, per date). */
 @Dao
 interface MoProgrammeDao {
-    @Query("SELECT * FROM mo_programmes WHERE deleted = 0 AND beat = :beat AND date >= :fromDate ORDER BY date ASC")
-    fun upcomingForBeat(beat: String, fromDate: String): Flow<List<MoProgrammeEntity>>
-
-    @Query("SELECT * FROM mo_programmes WHERE deleted = 0 AND date = :date ORDER BY beat ASC")
-    fun byDate(date: String): Flow<List<MoProgrammeEntity>>
-
-    /** All non-deleted programmes for a beat from [fromDate] onward (recent history + upcoming). */
-    @Query("SELECT * FROM mo_programmes WHERE deleted = 0 AND beat = :beat AND date >= :fromDate ORDER BY date ASC")
-    fun historyForBeat(beat: String, fromDate: String): Flow<List<MoProgrammeEntity>>
-
-    /** Date-wise programmes for a beat within an inclusive range — drives the PDF report. */
-    @Query("SELECT * FROM mo_programmes WHERE deleted = 0 AND beat = :beat AND date BETWEEN :from AND :to ORDER BY date ASC")
-    suspend fun rangeForBeat(beat: String, from: String, to: String): List<MoProgrammeEntity>
+    @Query("SELECT * FROM mo_programmes WHERE deleted = 0 ORDER BY date ASC")
+    fun allActive(): Flow<List<MoProgrammeEntity>>
 
     /** Edit an existing programme's date/details in place (keeps id, author, createdAt). */
-    @Query("UPDATE mo_programmes SET date = :date, details = :details, updatedAt = :at, syncState = 'P' WHERE id = :id")
-    suspend fun edit(id: String, date: String, details: String, at: Long)
+    @Query("UPDATE mo_programmes SET beat = :beat, date = :date, details = :details, updatedAt = :at, syncState = 'P' WHERE id = :id")
+    suspend fun edit(id: String, beat: String, date: String, details: String, at: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: MoProgrammeEntity)

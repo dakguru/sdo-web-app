@@ -33,8 +33,8 @@ android {
         applicationId = "com.karursdo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "2.19.1"
+        versionCode = 39
+        versionName = "2.20.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", "\"${secret("SUPABASE_URL")}\"")
@@ -73,6 +73,8 @@ android {
         compose = true
         buildConfig = true
     }
+    // The screen tests draw the real Compose screens on this PC.
+    testOptions { unitTests.isIncludeAndroidResources = true }
     packaging {
         resources {
             excludes += setOf(
@@ -133,6 +135,9 @@ dependencies {
     implementation(libs.firebase.messaging)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

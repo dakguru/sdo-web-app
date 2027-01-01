@@ -16,7 +16,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -50,11 +49,11 @@ private data class Seed(
 )
 
 private fun seedOf(p: AppPalette): Seed = when (p) {
-    AppPalette.ROYAL_NAVY -> Seed(Color(0xFF16315C), Color(0xFF16315C), Color(0xFFA5B4FC), Color(0xFFE0E7FF), Color(0xFF3730A3), Color(0xFF283563))
+    AppPalette.ROYAL_NAVY -> Seed(Color(0xFF16315C), Color(0xFF3343B8), Color(0xFFA5B4FC), Color(0xFFE0E7FF), Color(0xFF3730A3), Color(0xFF283563))
     AppPalette.EMERALD    -> Seed(Color(0xFF065F46), Color(0xFF047857), Color(0xFF6EE7B7), Color(0xFFD1FAE5), Color(0xFF065F46), Color(0xFF124F3E))
     AppPalette.AMETHYST   -> Seed(Color(0xFF5B21B6), Color(0xFF7C3AED), Color(0xFFC4B5FD), Color(0xFFEDE9FE), Color(0xFF5B21B6), Color(0xFF3B2A63))
-    AppPalette.SUNSET     -> Seed(Color(0xFF9A3412), Color(0xFFEA580C), Color(0xFFFDBA74), Color(0xFFFFEDD5), Color(0xFF9A3412), Color(0xFF5A2E1A))
-    AppPalette.OCEAN      -> Seed(Color(0xFF0E5A6E), Color(0xFF0891B2), Color(0xFF7DD3FC), Color(0xFFCFFAFE), Color(0xFF155E75), Color(0xFF124454))
+    AppPalette.SUNSET     -> Seed(Color(0xFF9A3412), Color(0xFFC2410C), Color(0xFFFDBA74), Color(0xFFFFEDD5), Color(0xFF9A3412), Color(0xFF5A2E1A))
+    AppPalette.OCEAN      -> Seed(Color(0xFF0E5A6E), Color(0xFF0E7490), Color(0xFF7DD3FC), Color(0xFFCFFAFE), Color(0xFF155E75), Color(0xFF124454))
 }
 
 private fun lightSchemeFor(p: AppPalette): ColorScheme {
@@ -63,6 +62,7 @@ private fun lightSchemeFor(p: AppPalette): ColorScheme {
         primary = s.accentLight, onPrimary = Color.White,
         primaryContainer = s.containerL, onPrimaryContainer = s.onContainerL,
         secondary = s.accentLight, onSecondary = Color.White,
+        secondaryContainer = s.containerL, onSecondaryContainer = s.onContainerL,
         tertiary = Brand.Pink,
         background = Brand.Bg, onBackground = Brand.Ink,
         surface = Brand.Card, onSurface = Brand.Ink,
@@ -77,6 +77,7 @@ private fun darkSchemeFor(p: AppPalette): ColorScheme {
         primary = s.accentDark, onPrimary = Color(0xFF0B1120),
         primaryContainer = s.containerD, onPrimaryContainer = Color(0xFFE2E8F0),
         secondary = s.accentDark, onSecondary = Color(0xFF0B1120),
+        secondaryContainer = s.containerD, onSecondaryContainer = Color(0xFFE2E8F0),
         tertiary = Color(0xFFF9A8D4),
         background = Color(0xFF0B1120), onBackground = Color(0xFFE2E8F0),
         surface = Color(0xFF111A2E), onSurface = Color(0xFFE2E8F0),
@@ -85,11 +86,16 @@ private fun darkSchemeFor(p: AppPalette): ColorScheme {
     )
 }
 
-/** Header / hero fill for the active palette — a subtle premium two-tone of the deep chrome colour. */
-private fun headerBrushFor(p: AppPalette): Brush {
-    val d = seedOf(p).headerDeep
-    return Brush.linearGradient(listOf(lerp(d, Color.Black, 0.14f), d, lerp(d, Color.White, 0.10f)))
-}
+/** Header / hero fill for the active palette. Every stop is dark enough for white text. */
+private fun headerBrushFor(p: AppPalette): Brush = Brush.linearGradient(
+    when (p) {
+        AppPalette.ROYAL_NAVY -> listOf(Color(0xFF0F2A5C), Color(0xFF2B3FA8), Color(0xFF5B34C4))
+        AppPalette.EMERALD -> listOf(Color(0xFF065F46), Color(0xFF0F766E), Color(0xFF0369A1))
+        AppPalette.AMETHYST -> listOf(Color(0xFF4C1D95), Color(0xFF7E22CE), Color(0xFFBE185D))
+        AppPalette.SUNSET -> listOf(Color(0xFF9A3412), Color(0xFFC2410C), Color(0xFFBE123C))
+        AppPalette.OCEAN -> listOf(Color(0xFF0E5A6E), Color(0xFF0E7490), Color(0xFF1D4ED8))
+    }
+)
 
 /** The active palette's header fill, provided down the tree so every top bar / hero recolours with
  *  the selected theme. Screens read it as `LocalHeaderBrush.current` in place of `Brand.HeaderGradient`. */

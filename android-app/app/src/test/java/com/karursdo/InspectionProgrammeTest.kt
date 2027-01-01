@@ -25,8 +25,6 @@ class InspectionProgrammeTest {
 
     @Test
     fun `status follows the calendar and the noted dates`() {
-        assertEquals("The 2027 programme begins in 2 days", Insp.headline(items("2026-12-30"), d("2026-12-30")))
-        assertEquals(3, Insp.reminders(items("2026-12-30"), d("2026-12-30")).size)
         assertEquals(Status.DUE, items("2027-01-31")[0].status)
         assertEquals(Status.OVERDUE, items("2027-02-01")[0].status)
         val seen = 1 to Record(doi = "2027-01-05")
@@ -42,5 +40,33 @@ class InspectionProgrammeTest {
         assertNotNull(Insp.check(Record(dor = "2027-08-10"), on))
         assertNotNull(Insp.check(Record(doi = "2027-08-21"), on))
         assertNotNull(Insp.check(Record(doi = "2027-08-10", doi2 = "2027-08-11", dor = "2027-08-10"), on))
+    }
+
+    private fun first(on: String, vararg r: Pair<Int, Record>) = Insp.reminders(items(on, *r), d(on))[0]
+    private fun block(r: Insp.Reminder) = listOf(r.above, r.number, r.below)
+
+    @Test
+    fun `the countdown reads in days and shows the DLI`() {
+        val r = first("2026-12-31")
+        assertEquals("Melapalayam BO", r.item.office.label)
+        assertEquals(listOf("Due in", "2", "days"), block(r))
+        assertEquals("DLI 02.01.2026", r.dli)
+        assertEquals("Inspection due 02.01.2027", r.text)
+        assertEquals("Melapalayam BO inspection due in 2 days", Insp.headline(items("2026-12-31"), d("2026-12-31")))
+        assertEquals(listOf("Due in", "1", "day"), block(first("2027-01-01")))
+        assertEquals(listOf("Due", "Today", ""), block(first("2027-01-02")))
+        assertEquals(listOf("Due", "3", "days ago"), block(first("2027-01-05")))
+        assertEquals(listOf("Overdue", "30", "days"), block(first("2027-02-01")))
+        assertEquals(listOf("IR pending", "3", "days"), block(first("2027-01-05", 1 to Record(doi = "2027-01-02"))))
+        assertTrue(Insp.reminders(items("2026-12-31"), d("2026-12-31")).size >= 6)
+    }
+
+    @Test
+    fun `due dates stay inside the programmed month`() {
+        fun due(n: String) = Insp.dueOn(Insp.OFFICES.first { it.name == n }).toString()
+        assertEquals("2027-04-01", due("Emur"))
+        assertEquals("2027-06-30", due("Vedichipalayam"))
+        assertEquals("2027-09-30", due("Punnam"))
+        assertTrue(Insp.OFFICES.all { Insp.dueOn(it).monthValue == it.month })
     }
 }

@@ -1,12 +1,12 @@
 package com.karursdo.ui.inspection
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,8 +25,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -45,10 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -63,9 +60,21 @@ import com.karursdo.data.repo.EventsRepository
 import com.karursdo.data.repo.SessionManager
 import com.karursdo.data.repo.UserDataRepository
 import com.karursdo.data.sync.SyncEngine
+import com.karursdo.ui.components.Countdown
+import com.karursdo.ui.components.CountdownRow
+import com.karursdo.ui.components.Dash
+import com.karursdo.ui.components.DashCard
+import com.karursdo.ui.components.DashHeader
 import com.karursdo.ui.components.EmptyState
 import com.karursdo.ui.components.KsdSearchField
-import com.karursdo.ui.theme.Brand
+import com.karursdo.ui.components.MonthStrip
+import com.karursdo.ui.components.Ring
+import com.karursdo.ui.components.SoftChip
+import com.karursdo.ui.components.StripLegend
+import com.karursdo.ui.components.StripMark
+import com.karursdo.ui.components.StripMonth
+import com.karursdo.ui.components.inkOf
+import com.karursdo.ui.components.rememberToday
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -78,8 +87,6 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -111,169 +118,118 @@ class InspectionViewModel @Inject constructor(
     }
 }
 
-private val LEAF_MONTH = DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH)
-
-private fun toneColor(t: Tone, accent: Color): Color = when (t) {
-    Tone.BAD -> Brand.Bad
-    Tone.WARN -> Brand.Warn
-    Tone.DUE -> accent
-    Tone.NEXT -> Brand.Muted
+private fun brushOf(t: Tone) = when (t) {
+    Tone.BAD -> Dash.BadBrush
+    Tone.WARN -> Dash.WarnBrush
+    Tone.DUE -> Dash.DueBrush
+    Tone.NEXT -> Dash.FarBrush
 }
 
-private fun statusTone(i: Item): Tone? = when (i.status) {
-    Status.OVERDUE -> Tone.BAD
-    Status.IR -> if (i.late) Tone.BAD else Tone.WARN
-    Status.DUE -> Tone.DUE
-    Status.NEXT -> Tone.NEXT
-    Status.DONE -> null
+private fun colorOf(s: Status) = when (s) {
+    Status.OVERDUE -> Dash.Bad
+    Status.DUE -> Dash.Due
+    Status.IR -> Dash.Warn
+    Status.DONE -> Dash.Done
+    Status.NEXT -> Color(0xFF64748B)
 }
 
-/** The accent as readable text on the current surface, light or dark. */
+/** The year at a glance: one mark per office under its month. Inspected offices are filled. */
 @Composable
-private fun inkOf(c: Color): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) lerp(c, Color.White, 0.5f) else lerp(c, Color.Black, 0.2f)
+private fun YearStrip(items: List<Item>, today: LocalDate) {
+    val ink = Status.entries.associateWith { inkOf(colorOf(it)) }
+    val months = (1..12).map { m ->
+        val xs = items.filter { it.office.month == m }
+        val done = xs.count { it.rec.doi.isNotBlank() }
+        StripMonth(
+            label = InspectionProgramme.monthName(m).take(3), sub = null,
+            marks = xs.sortedByDescending { it.rec.doi.isNotBlank() }
+                .map { StripMark(ink.getValue(it.status), it.rec.doi.isNotBlank()) },
+            now = today.year == InspectionProgramme.YEAR && today.monthValue == m,
+            spoken = "${InspectionProgramme.monthName(m)}: $done of ${xs.size} inspected"
+        )
+    }
+    MonthStrip(months, perRow = 2)
+    Spacer(Modifier.height(8.dp))
+    StripLegend(
+        listOf(
+            "IR released" to StripMark(ink.getValue(Status.DONE), true),
+            "IR pending" to StripMark(ink.getValue(Status.IR), true),
+            "Due this month" to StripMark(ink.getValue(Status.DUE), false),
+            "Overdue" to StripMark(ink.getValue(Status.OVERDUE), false),
+            "Upcoming" to StripMark(ink.getValue(Status.NEXT), false)
+        )
+    )
+}
 
 /** Dashboard card: what needs the ASP's attention in the 2027 inspection programme. */
 @Composable
 fun InspectionHomeCard(onOpen: (Int) -> Unit, vm: InspectionViewModel = hiltViewModel()) {
     val rows by vm.rows.collectAsState()
-    val loaded = rows ?: return
-    val today = LocalDate.now()
-    val items = remember(loaded, today) { InspectionProgramme.items(loaded, today) }
+    InspectionCard(rows ?: return, rememberToday(), onOpen)
+}
+
+@Composable
+fun InspectionCard(rows: Map<String, String>, today: LocalDate, onOpen: (Int) -> Unit) {
+    val items = remember(rows, today) { InspectionProgramme.items(rows, today) }
     val reminders = remember(items, today) { InspectionProgramme.reminders(items, today) }
     val inspected = items.count { it.rec.doi.isNotBlank() }
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth()
+        shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().background(Dash.DueBrush).clickable { onOpen(0) }.padding(18.dp)
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         "ASP Inspection Programme ${InspectionProgramme.YEAR}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.88f)
                     )
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         InspectionProgramme.headline(items, today),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = MaterialTheme.typography.titleLarge, color = Color.White
                     )
                 }
                 Spacer(Modifier.width(12.dp))
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        "$inspected",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        "of ${items.size} inspected",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Ring(inspected, items.size, "inspected")
+            }
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 14.dp)) {
+                reminders.take(4).forEachIndexed { i, r ->
+                    if (i > 0) Spacer(Modifier.height(8.dp))
+                    ReminderRow(r) { onOpen(r.item.office.sl) }
                 }
-            }
-            Spacer(Modifier.height(12.dp))
-            LinearProgressIndicator(
-                progress = { inspected.toFloat() / items.size },
-                color = Brand.Good,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth().clip(CircleShape)
-            )
-            Spacer(Modifier.height(4.dp))
-            reminders.take(4).forEach { r ->
-                Spacer(Modifier.height(8.dp))
-                ReminderRow(r) { onOpen(r.item.office.sl) }
-            }
-            TextButton(onClick = { onOpen(0) }, modifier = Modifier.align(Alignment.End)) {
-                Text(if (reminders.size > 4) "See all ${reminders.size} reminders" else "Open the programme")
+                Spacer(Modifier.height(14.dp))
+                YearStrip(items, today)
+                Spacer(Modifier.height(10.dp))
+                FilledTonalButton(onClick = { onOpen(0) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (reminders.size > 6) "See all ${reminders.size} reminders" else "Open the programme")
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ReminderRow(r: Reminder, onClick: () -> Unit) {
-    val tone = toneColor(r.tone, MaterialTheme.colorScheme.primary)
-    val ink = inkOf(tone)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(10.dp)
-    ) {
-        // A tear-off calendar leaf: the month band carries the urgency.
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .width(46.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
-        ) {
-            Text(
-                r.leaf.format(LEAF_MONTH),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = ink,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().background(tone.copy(alpha = 0.2f)).padding(vertical = 2.dp)
-            )
-            Text(
-                "${r.leaf.dayOfMonth}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(vertical = 3.dp)
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    r.item.office.label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    r.chip,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = ink,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(tone.copy(alpha = 0.16f))
-                        .padding(horizontal = 9.dp, vertical = 3.dp)
-                )
-            }
-            Text(
-                r.text,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
+private fun ReminderRow(r: Reminder, onClick: () -> Unit) =
+    CountdownRow(r.above, r.number, r.below, brushOf(r.tone), r.item.office.label, r.text, r.dli, onClick = onClick)
 
 /** The full programme, month by month. [openSl] opens that office for noting dates. */
 @Composable
 fun InspectionProgrammeScreen(openSl: Int, onBack: () -> Unit, vm: InspectionViewModel = hiltViewModel()) {
     val rows by vm.rows.collectAsState()
     val canEdit by vm.canEdit.collectAsState()
-    val today = LocalDate.now()
+    InspectionProgrammeContent(rows, canEdit, rememberToday(), openSl, onBack, vm::save)
+}
+
+@Composable
+fun InspectionProgrammeContent(
+    rows: Map<String, String>?, canEdit: Boolean, today: LocalDate, openSl: Int,
+    onBack: () -> Unit, onSave: (Int, Record) -> Unit
+) {
     val all = remember(rows, today) { InspectionProgramme.items(rows.orEmpty(), today) }
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf<Status?>(null) }
@@ -285,84 +241,105 @@ fun InspectionProgrammeScreen(openSl: Int, onBack: () -> Unit, vm: InspectionVie
         if (!opened && openSl > 0 && rows != null && canEdit) { opened = true; editing = openSl }
     }
 
-    val q = query.trim()
-    val shown = all.filter {
-        (filter == null || it.status == filter) &&
-            (q.isEmpty() || it.office.label.contains(q, true) || it.office.ao.contains(q, true))
+    val shown = remember(all, query, filter) {
+        val q = query.trim()
+        all.filter {
+            (filter == null || it.status == filter) &&
+                (q.isEmpty() || it.office.label.contains(q, true) || it.office.ao.contains(q, true))
+        }.groupBy { it.office.month }
     }
 
     editing?.let { sl ->
         all.firstOrNull { it.office.sl == sl }?.let { item ->
-            NoteDatesDialog(item, today, onDismiss = { editing = null }) { rec -> vm.save(sl, rec); editing = null }
+            NoteDatesDialog(item, today, onDismiss = { editing = null }) { rec -> onSave(sl, rec); editing = null }
         }
     }
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        modifier = Modifier.fillMaxSize()
     ) {
-        item { TextButton(onClick = onBack) { Text("← Back") } }
-        item {
-            Text("Inspection Programme ${InspectionProgramme.YEAR}", style = MaterialTheme.typography.headlineSmall)
-            Text(
-                InspectionProgramme.headline(all, today),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        item { KsdSearchField(query, { query = it }, "Office or account office") }
-        item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(rememberScrollState())
+        item(key = "head", contentType = "head") {
+            DashHeader(
+                title = "Inspection Programme ${InspectionProgramme.YEAR}", over = "ASP, Karur Sub Division",
+                brush = Dash.DueBrush, onBack = onBack
             ) {
-                FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("All ${all.size}") })
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        InspectionProgramme.headline(all, today), style = MaterialTheme.typography.titleMedium,
+                        color = Color.White, modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Ring(all.count { it.rec.doi.isNotBlank() }, all.size, "inspected")
+                }
+            }
+        }
+        item(key = "year", contentType = "year") { DashCard { YearStrip(all, today) } }
+        item(key = "search", contentType = "search") { KsdSearchField(query, { query = it }, "Office or account office") }
+        item(key = "filters", contentType = "filters") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("All ${all.size}") }, shape = CircleShape)
                 Status.entries.forEach { s ->
                     FilterChip(
                         selected = filter == s,
                         onClick = { filter = if (filter == s) null else s },
-                        label = { Text("${s.label} ${all.count { it.status == s }}") }
+                        label = { Text("${s.label} ${all.count { it.status == s }}") },
+                        leadingIcon = { Box(Modifier.size(9.dp).clip(CircleShape).background(inkOf(colorOf(s)))) },
+                        shape = CircleShape
                     )
                 }
             }
         }
-        if (shown.isEmpty()) item { EmptyState("🧭", "No office matches this search.") }
-        shown.groupBy { it.office.month }.forEach { (month, group) ->
-            item(key = "m$month") {
-                Text(
-                    "${InspectionProgramme.monthName(month)} ${InspectionProgramme.YEAR}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 10.dp)
-                )
+        if (shown.isEmpty()) item(key = "none") { EmptyState("🧭", "No office matches this search.") }
+        shown.forEach { (month, group) ->
+            item(key = "m$month", contentType = "month") {
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 10.dp).animateItem()) {
+                    Text(
+                        "${InspectionProgramme.monthName(month)} ${InspectionProgramme.YEAR}",
+                        style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        if (group.size == 1) "1 office" else "${group.size} offices",
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-            items(group, key = { it.office.sl }) { item ->
-                OfficeCard(item, if (canEdit) ({ editing = item.office.sl }) else null)
+            items(group, key = { it.office.sl }, contentType = { "office" }) { item ->
+                OfficeCard(item, today, if (canEdit) ({ editing = item.office.sl }) else null, Modifier.animateItem())
             }
         }
-        item { Spacer(Modifier.height(24.dp)) }
     }
 }
 
 @Composable
-private fun OfficeCard(item: Item, onEdit: (() -> Unit)?) {
+private fun OfficeCard(item: Item, today: LocalDate, onEdit: (() -> Unit)?, modifier: Modifier) {
     val o = item.office
     val r = item.rec
-    val tone = statusTone(item)?.let { toneColor(it, MaterialTheme.colorScheme.primary) } ?: Brand.Good
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 1.dp,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Text("${o.sl}. ${o.label}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(
-                "${o.type} under ${o.ao}, ${InspectionProgramme.days(o.days.toLong())}. Last inspected ${InspectionProgramme.dmy(o.dli)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(10.dp))
+    DashCard(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val rem = if (item.status == Status.DONE) null else InspectionProgramme.reminder(item, today)
+            if (rem == null) Countdown("Inspection", "Done", "", Dash.DoneBrush)
+            else Countdown(rem.above, rem.number, rem.below, brushOf(rem.tone))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("${o.sl}. ${o.label}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "${o.type} under ${o.ao}, ${InspectionProgramme.days(o.days.toLong())}",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (rem != null) Text(rem.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SoftChip("DLI ${InspectionProgramme.dmy(o.dli)}", MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.weight(1f))
+                    if (onEdit != null) TextButton(onClick = onEdit) { Text(if (r.doi.isBlank()) "Note dates" else "Edit dates") }
+                }
+            }
+        }
+        if (r.doi.isNotBlank()) {
+            Spacer(Modifier.height(12.dp))
             Row {
                 DateCell(
                     "Date of inspection",
@@ -371,20 +348,9 @@ private fun OfficeCard(item: Item, onEdit: (() -> Unit)?) {
                 )
                 DateCell("IR released on", InspectionProgramme.dmy(r.dor), Modifier.weight(1f))
             }
-            if (r.irno.isNotBlank()) Text("IR No. ${r.irno}", style = MaterialTheme.typography.bodySmall)
-            if (r.remarks.isNotBlank()) Text(r.remarks, style = MaterialTheme.typography.bodySmall)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(tone))
-                Spacer(Modifier.width(7.dp))
-                Text(
-                    item.status.label + if (item.status == Status.IR) ", ${InspectionProgramme.days(item.wait)}" else "",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = inkOf(tone),
-                    modifier = Modifier.weight(1f)
-                )
-                if (onEdit != null) TextButton(onClick = onEdit) { Text(if (r.doi.isBlank()) "Note dates" else "Edit") }
-            }
         }
+        if (r.irno.isNotBlank()) Text("IR No. ${r.irno}", style = MaterialTheme.typography.bodySmall)
+        if (r.remarks.isNotBlank()) Text(r.remarks, style = MaterialTheme.typography.bodySmall)
     }
 }
 

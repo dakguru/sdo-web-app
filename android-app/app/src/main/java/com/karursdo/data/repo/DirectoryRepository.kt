@@ -363,13 +363,6 @@ class DirectoryRepository @Inject constructor(
     }
 
     // ---- Mail Overseer tour programmes ----
-    /** Upcoming programme entries for a beat (today onward). */
-    fun programmesForBeat(beat: String, fromDate: String = LocalDate.now().toString()) =
-        moProgrammeDao.upcomingForBeat(beat, fromDate)
-
-    /** All programme entries (both beats) for a given date. */
-    fun programmesForDate(date: String) = moProgrammeDao.byDate(date)
-
     /** Add a programme entry for one or more dates; one row per date, stamped with the author. */
     suspend fun addProgramme(beat: String, dates: List<String>, details: String) =
         withContext(Dispatchers.IO) {
@@ -391,18 +384,10 @@ class DirectoryRepository @Inject constructor(
         moProgrammeDao.softDelete(id, System.currentTimeMillis())
     }
 
-    /** Edit a previously entered programme (date and/or details). */
-    suspend fun editProgramme(id: String, date: String, details: String) = withContext(Dispatchers.IO) {
-        moProgrammeDao.edit(id, date, details, System.currentTimeMillis())
+    /** Edit a previously entered programme (date, details and the beat it counts for). */
+    suspend fun editProgramme(id: String, beat: String, date: String, details: String) = withContext(Dispatchers.IO) {
+        moProgrammeDao.edit(id, beat, date, details, System.currentTimeMillis())
     }
-
-    /** Recent history + upcoming programmes for a beat (from [fromDate] onward), for editing. */
-    fun programmeHistoryForBeat(beat: String, fromDate: String) =
-        moProgrammeDao.historyForBeat(beat, fromDate)
-
-    /** Date-wise programmes for a beat within an inclusive [from]..[to] range, for the PDF report. */
-    suspend fun programmesInRange(beat: String, from: String, to: String) =
-        withContext(Dispatchers.IO) { moProgrammeDao.rangeForBeat(beat, from, to) }
 
     /** Wipe all data (the "clear data" security action). */
     suspend fun clearAll() = withContext(Dispatchers.IO) {

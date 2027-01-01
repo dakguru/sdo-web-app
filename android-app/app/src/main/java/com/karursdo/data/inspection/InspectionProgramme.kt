@@ -47,7 +47,13 @@ object InspectionProgramme {
 
     enum class Tone { BAD, WARN, DUE, NEXT }
 
-    data class Reminder(val item: Item, val tone: Tone, val text: String, val chip: String, val leaf: LocalDate)
+    /** The countdown block reads [above] [number] [below], e.g. "Due in / 2 / days". */
+    data class Reminder(
+        val item: Item, val tone: Tone, val text: String,
+        val above: String, val number: String, val below: String
+    ) {
+        val dli: String get() = "DLI ${dmy(item.office.dli)}"
+    }
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     private val DMY = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.ENGLISH)
@@ -80,83 +86,84 @@ object InspectionProgramme {
         }
     }
 
+    /** One year from the date of last inspection, kept inside the programmed month. */
+    fun dueOn(o: Office): LocalDate {
+        val first = LocalDate.of(YEAR, o.month, 1)
+        return LocalDate.parse(o.dli).plusYears(YEAR - LocalDate.parse(o.dli).year.toLong()).coerceIn(first, monthEnd(o.month))
+    }
+
     fun headline(items: List<Item>, today: LocalDate): String {
-        val start = LocalDate.of(YEAR, 1, 1)
-        if (today < start) {
-            val d = ChronoUnit.DAYS.between(today, start)
-            return "The $YEAR programme begins " + if (d == 1L) "tomorrow" else "in ${days(d)}"
-        }
         fun part(s: Status, one: String, many: String): String? {
             val c = items.count { it.status == s }
             return if (c == 0) null else "$c ${if (c == 1) one else many}"
         }
-        val parts = listOfNotNull(
+        val pressing = listOfNotNull(
             part(Status.OVERDUE, "inspection overdue", "inspections overdue"),
-            part(Status.IR, "IR to release", "IRs to release"),
-            part(Status.DUE, "inspection due this month", "inspections due this month")
+            part(Status.IR, "IR to release", "IRs to release")
         )
-        return when {
-            parts.isNotEmpty() -> parts.joinToString(", ")
-            items.any { it.status == Status.NEXT } -> "All inspections are up to date"
-            else -> "The $YEAR programme is complete"
+        if (pressing.isNotEmpty()) {
+            return (pressing + listOfNotNull(part(Status.DUE, "inspection due this month", "inspections due this month")))
+                .joinToString(", ")
+        }
+        val next = items.filter { it.status == Status.DUE || it.status == Status.NEXT }.minByOrNull { dueOn(it.office) }
+            ?: return "The $YEAR programme is complete"
+        val left = ChronoUnit.DAYS.between(today, dueOn(next.office))
+        return next.office.label + when {
+            left < 0 -> " inspection was due ${days(-left)} ago"
+            left == 0L -> " inspection due today"
+            else -> " inspection due in ${days(left)}"
         }
     }
 
-    /** Most pressing first: late IRs, overdue inspections, pending IRs, this month's offices, then what is next. */
-    fun reminders(items: List<Item>, today: LocalDate): List<Reminder> {
+    /**
+     * Most pressing first. Everything overdue, awaiting its IR, due this month or due within
+     * 30 days; the offices after those fill the list up to [least].
+     */
+    fun reminders(items: List<Item>, today: LocalDate, least: Int = 6): List<Reminder> {
         fun rank(i: Item) = when {
             i.late -> 0
             i.status == Status.OVERDUE -> 1
             i.status == Status.IR -> 2
             else -> 3
         }
-        val out = items.filter { it.status == Status.IR || it.status == Status.OVERDUE || it.status == Status.DUE }
-            .sortedWith(
-                compareBy<Item> { rank(it) }
-                    .thenByDescending { it.wait }
-                    .thenBy { if (it.status == Status.DUE) it.rec.planned.ifBlank { "9" } else "" }
-                    .thenBy { it.office.sl }
-            )
-            .map { i ->
-                val end = monthEnd(i.office.month)
-                when (i.status) {
-                    Status.IR -> Reminder(
-                        i, if (i.late) Tone.BAD else Tone.WARN, "Inspected on ${dmy(i.rec.lastDay)}. Release the IR.",
-                        if (i.wait == 0L) "Today" else "${days(i.wait)} since", LocalDate.parse(i.rec.lastDay)
-                    )
-                    Status.OVERDUE -> Reminder(
-                        i, Tone.BAD, "Programmed for ${monthName(i.office.month)}, not yet inspected.",
-                        "${days(ChronoUnit.DAYS.between(end, today))} over", date(i.rec.planned) ?: end
-                    )
-                    else -> {
-                        val left = ChronoUnit.DAYS.between(today, end)
-                        tour(i, today) ?: Reminder(
-                            i, Tone.DUE, "Inspect this month. Last inspected ${dmy(i.office.dli)}.",
-                            if (left == 0L) "Last day" else "${days(left)} left", end
-                        )
-                    }
-                }
-            }
-        val next = items.firstOrNull { it.status == Status.NEXT }?.office?.month ?: return out
-        val start = LocalDate.of(YEAR, next, 1)
-        if (ChronoUnit.DAYS.between(today, start) > 10 && out.isNotEmpty()) return out
-        return out + items.filter { it.status == Status.NEXT && it.office.month == next }.map { i ->
-            tour(i, today) ?: Reminder(
-                i, Tone.NEXT, "Coming up in ${monthName(next)}. Last inspected ${dmy(i.office.dli)}.",
-                "From ${start.format(DMY).take(5)}", start
-            )
-        }
+        fun left(i: Item) = ChronoUnit.DAYS.between(today, dueOn(i.office))
+        val open = items.filter { it.status != Status.DONE }.sortedWith(
+            compareBy<Item> { rank(it) }.thenByDescending { it.wait }.thenBy { dueOn(it.office) }.thenBy { it.office.sl }
+        )
+        val must = open.count { it.status != Status.NEXT || left(it) <= 30 }
+        return open.take(maxOf(must, least)).map { reminder(it, left(it), today) }
     }
 
-    private fun tour(i: Item, today: LocalDate): Reminder? {
-        val p = date(i.rec.planned) ?: return null
-        val d = ChronoUnit.DAYS.between(today, p)
-        if (d < 0) return Reminder(i, Tone.WARN, "Tour date ${p.format(DMY)} has passed. Note the date of inspection.", "${days(-d)} ago", p)
-        val chip = when (d) { 0L -> "Today"; 1L -> "Tomorrow"; else -> "In ${days(d)}" }
-        return Reminder(
-            i, if (i.status == Status.DUE) Tone.DUE else Tone.NEXT,
-            "Tour date ${p.format(DMY)}. Last inspected ${dmy(i.office.dli)}.", chip, p
-        )
+    /** The countdown for one office that is not completed yet. */
+    fun reminder(i: Item, today: LocalDate): Reminder = reminder(i, ChronoUnit.DAYS.between(today, dueOn(i.office)), today)
+
+    private fun reminder(i: Item, n: Long, today: LocalDate): Reminder {
+        fun unit(k: Long) = if (k == 1L) "day" else "days"
+        if (i.status == Status.IR) {
+            val tone = if (i.late) Tone.BAD else Tone.WARN
+            val text = "Inspected ${dmy(i.rec.lastDay)}. Release the IR."
+            return if (i.wait > 0) Reminder(i, tone, text, "IR pending", "${i.wait}", unit(i.wait))
+            else Reminder(i, tone, text, "Inspected", "Today", "")
+        }
+        val due = dueOn(i.office).format(DMY)
+        val tour = date(i.rec.planned)
+        val text = when {
+            tour == null -> "Inspection ${if (n < 0) "was due" else "due"} $due"
+            tour < today -> "Tour date ${tour.format(DMY)} has passed. Note the inspection."
+            else -> "Tour date ${tour.format(DMY)}, due $due"
+        }
+        val tone = when {
+            i.status == Status.OVERDUE -> Tone.BAD
+            n <= 7 -> Tone.WARN
+            n <= 30 -> Tone.DUE
+            else -> Tone.NEXT
+        }
+        return when {
+            n < 0 && i.status == Status.OVERDUE -> Reminder(i, tone, text, "Overdue", "${-n}", unit(-n))
+            n < 0 -> Reminder(i, tone, text, "Due", "${-n}", "${unit(-n)} ago")
+            n == 0L -> Reminder(i, tone, text, "Due", "Today", "")
+            else -> Reminder(i, tone, text, "Due in", "$n", unit(n))
+        }
     }
 
     /** What is wrong with the entry, or null when it can be saved. */

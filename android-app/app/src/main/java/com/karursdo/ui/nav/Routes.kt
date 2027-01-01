@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 @Serializable object UserAdminRoute
 @Serializable object EventsAdminRoute
 @Serializable object MoRoute
-@Serializable data class MoBeatListRoute(val beat: String)
+@Serializable data class MoOverseerRoute(val mo: String)
 @Serializable data class MoOfficeDetailRoute(val moOfficeId: Long)
 @Serializable object CpvRoute
 @Serializable data class CpvDetailRoute(val officeKey: String, val title: String)

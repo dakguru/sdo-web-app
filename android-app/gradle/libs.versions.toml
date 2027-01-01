@@ -21,6 +21,7 @@ coroutines = "1.10.1"
 documentfile = "1.0.1"
 work = "2.9.1"
 junit = "4.13.2"
+robolectric = "4.14.1"
 androidxJunit = "1.2.1"
 espresso = "3.6.1"
 googleServices = "4.4.2"
@@ -73,6 +74,7 @@ firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.r
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 

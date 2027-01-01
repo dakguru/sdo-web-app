@@ -105,8 +105,8 @@ class AppNotifier @Inject constructor(
     }
 
     private fun beatLabel(beat: String): String = when (beat) {
-        MoBeatSeed.MO_I -> "MO I"
-        MoBeatSeed.MO_II -> "MO II"
+        MoBeatSeed.MO_I -> "Beat I"
+        MoBeatSeed.MO_II -> "Beat II"
         else -> beat
     }
 }

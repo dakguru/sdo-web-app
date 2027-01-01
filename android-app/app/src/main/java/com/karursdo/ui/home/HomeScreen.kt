@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,13 +17,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Cake
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.MarkunreadMailbox
+import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -31,7 +43,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,76 +53,70 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
-import com.karursdo.data.db.MoProgrammeEntity
-import com.karursdo.data.db.UserAccountDao
-import com.karursdo.data.repo.DirectoryRepository
-import com.karursdo.data.repo.MoBeatSeed
-import com.karursdo.data.repo.UserDataRepository
-import com.karursdo.data.repo.UserDataRepository.Companion.PREF_MO_I_USER
-import com.karursdo.data.repo.UserDataRepository.Companion.PREF_MO_II_USER
-import com.karursdo.ui.components.SectionCard
-import com.karursdo.ui.components.StatCard
-import com.karursdo.ui.mo.moBeatShort
-import com.karursdo.ui.mo.moOverdueCount
 import androidx.lifecycle.viewModelScope
+import com.karursdo.data.db.EventEntity
+import com.karursdo.data.db.MoProgrammeEntity
+import com.karursdo.data.mo.MoVisits
+import com.karursdo.data.mo.MoVisitsRepository
+import com.karursdo.data.repo.DirectoryRepository
+import com.karursdo.data.repo.SessionManager
+import com.karursdo.ui.components.Dash
+import com.karursdo.ui.components.DashHeader
+import com.karursdo.ui.components.SectionCard
+import com.karursdo.ui.components.isTight
+import com.karursdo.ui.components.pressable
+import com.karursdo.ui.components.rememberToday
+import com.karursdo.ui.inspection.InspectionHomeCard
+import com.karursdo.ui.mo.BeatNotice
+import com.karursdo.ui.mo.OverseerPanel
+import com.karursdo.ui.people.BirthdayPerson
+import com.karursdo.ui.people.RetirementPerson
+import com.karursdo.ui.people.buildBirthdays
+import com.karursdo.ui.people.buildRetirements
+import com.karursdo.ui.theme.AppPalette
 import com.karursdo.ui.theme.Brand
 import com.karursdo.ui.theme.LocalHeaderBrush
+import com.karursdo.ui.theme.ThemeController
+import com.karursdo.ui.theme.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 
-private val HOME_DATE_FMT = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", Locale.ENGLISH)
+private val HOME_DATE_FMT = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH)
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     repo: DirectoryRepository,
-    userRepo: UserDataRepository,
-    userAccountDao: UserAccountDao,
     eventsRepo: com.karursdo.data.repo.EventsRepository,
-    val themeController: com.karursdo.ui.theme.ThemeController
+    moVisits: MoVisitsRepository,
+    session: SessionManager,
+    val themeController: ThemeController
 ) : ViewModel() {
+    val user = session.current
+    val mo: StateFlow<MoVisits.State?> = moVisits.state
+
     // Karur Sub Division events & announcements shown on the dashboard banner.
     val events = eventsRepo.events()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList<com.karursdo.data.db.EventEntity>())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList<EventEntity>())
 
-    // Mail Overseer OVERDUE-office counts, recomputed whenever visits change.
-    val moIOverdue = repo.moBeatDao.byBeat(MoBeatSeed.MO_I).map { moOverdueCount(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-    val moIIOverdue = repo.moBeatDao.byBeat(MoBeatSeed.MO_II).map { moOverdueCount(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    // Today's Mail Overseer programme (both beats).
-    val todayProgrammes = repo.programmesForDate(LocalDate.now().toString())
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList<MoProgrammeEntity>())
-
-    // Today's birthdays (DS/GDS/OUT) and retirements (DS/GDS) — computed from staff DOB.
+    // Today's birthdays (DS/GDS/OUT) and retirements (DS/GDS), worked out from the staff DOB off the main thread.
     val todayBirthdays = combine(repo.employeeDao.allFlow(), repo.outsiderDao.all()) { emps, outs ->
-        com.karursdo.ui.people.buildBirthdays(emps, outs).filter { it.days == 0 }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        buildBirthdays(emps, outs).filter { it.days == 0 }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val todayRetirements = repo.employeeDao.allFlow().map { emps ->
-        com.karursdo.ui.people.buildRetirements(emps).filter { it.days == 0 }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    // beat -> admin-tagged Mail Overseer display name, for the programme banner.
-    val moNames: StateFlow<Map<String, String>> = combine(
-        userRepo.globalPrefFlow(PREF_MO_I_USER),
-        userRepo.globalPrefFlow(PREF_MO_II_USER),
-        userAccountDao.all()
-    ) { pI, pII, users ->
-        val nameOf = users.associateBy({ it.username }, { it.displayName })
-        buildMap {
-            pI?.value?.ifBlank { null }?.let { u -> nameOf[u]?.let { put(MoBeatSeed.MO_I, it) } }
-            pII?.value?.ifBlank { null }?.let { u -> nameOf[u]?.let { put(MoBeatSeed.MO_II, it) } }
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+        buildRetirements(emps).filter { it.days == 0 }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 }
 
 @Composable
@@ -116,7 +124,9 @@ fun HomeScreen(
     onOpenImport: () -> Unit,
     onOpenDirectory: () -> Unit,
     onOpenArrangements: () -> Unit,
-    onOpenMoBeat: (String) -> Unit,
+    onOpenMailOverseers: () -> Unit,
+    onOpenOverseer: (String) -> Unit,
+    onOpenMoOffice: (Long) -> Unit,
     onOpenCpv: () -> Unit = {},
     onOpenSb46: () -> Unit = {},
     onOpenBirthdays: () -> Unit = {},
@@ -126,199 +136,110 @@ fun HomeScreen(
     onOpenInspection: (Int) -> Unit = {},
     vm: HomeViewModel = hiltViewModel()
 ) {
+    val user by vm.user.collectAsState()
+    val mo by vm.mo.collectAsState()
     val events by vm.events.collectAsState()
-    val moIOverdue by vm.moIOverdue.collectAsState()
-    val moIIOverdue by vm.moIIOverdue.collectAsState()
-    val todayProgrammes by vm.todayProgrammes.collectAsState()
-    val moNames by vm.moNames.collectAsState()
-    val todayBirthdays by vm.todayBirthdays.collectAsState()
-    val todayRetirements by vm.todayRetirements.collectAsState()
-    val todayLabel = remember { LocalDate.now().format(HOME_DATE_FMT) }
+    val birthdays by vm.todayBirthdays.collectAsState()
+    val retirements by vm.todayRetirements.collectAsState()
+    val mode by vm.themeController.mode.collectAsState()
+    val palette by vm.themeController.palette.collectAsState()
+    val actions = remember {
+        listOf(
+            QuickAction(Icons.Rounded.Explore, "Inspection Programme", Dash.DueBrush) { onOpenInspection(0) },
+            QuickAction(Icons.Rounded.Route, "Mail Overseers", Dash.MoIBrush, onOpenMailOverseers),
+            QuickAction(Icons.Rounded.EmojiEvents, "Delivery Performance", Dash.DoneBrush, onOpenPerformance),
+            QuickAction(Icons.Rounded.Badge, "Staff Directory", Dash.MoIIBrush, onOpenDirectory),
+            QuickAction(Icons.Rounded.Call, "Phone Directory", Dash.FarBrush, onOpenPhoneDirectory),
+            QuickAction(Icons.Rounded.SwapHoriz, "Arrange\u00ADments", Dash.WarnBrush, onOpenArrangements),
+            QuickAction(Icons.Rounded.Verified, "Cent % Verification", Dash.MoIBrush, onOpenCpv),
+            QuickAction(Icons.Rounded.MarkunreadMailbox, "SB-46 Notices", Dash.BadBrush, onOpenSb46),
+            QuickAction(Icons.Rounded.Cake, "Birthdays", Dash.MoIIBrush, onOpenBirthdays),
+            QuickAction(Icons.Rounded.EventAvailable, "Retirements", Dash.WarnBrush, onOpenRetirements),
+            QuickAction(Icons.Rounded.CloudUpload, "Update data", Dash.DueBrush, onOpenImport)
+        )
+    }
+    HomeContent(
+        name = user?.let { it.displayName.ifBlank { it.username } }.orEmpty(),
+        now = LocalTime.now(), today = rememberToday(), actions = actions,
+        inspection = { InspectionHomeCard(onOpen = onOpenInspection) },
+        mo = mo, events = events, birthdays = birthdays, retirements = retirements,
+        onOpenMailOverseers = onOpenMailOverseers, onOpenOverseer = onOpenOverseer, onOpenMoOffice = onOpenMoOffice,
+        onOpenBirthdays = onOpenBirthdays, onOpenRetirements = onOpenRetirements,
+        mode = mode, palette = palette,
+        onMode = { vm.themeController.setMode(it) }, onPalette = { vm.themeController.setPalette(it) }
+    )
+}
 
+private fun greeting(t: LocalTime) = when {
+    t.hour < 12 -> "Good morning"
+    t.hour < 16 -> "Good afternoon"
+    else -> "Good evening"
+}
+
+@Composable
+fun HomeContent(
+    name: String, now: LocalTime, today: LocalDate, actions: List<QuickAction>,
+    inspection: @Composable () -> Unit,
+    mo: MoVisits.State?, events: List<EventEntity>,
+    birthdays: List<BirthdayPerson>, retirements: List<RetirementPerson>,
+    onOpenMailOverseers: () -> Unit, onOpenOverseer: (String) -> Unit, onOpenMoOffice: (Long) -> Unit,
+    onOpenBirthdays: () -> Unit, onOpenRetirements: () -> Unit,
+    mode: ThemeMode, palette: AppPalette, onMode: (ThemeMode) -> Unit, onPalette: (AppPalette) -> Unit
+) {
+    val tours = remember(mo, today) { mo?.programmes?.filter { it.date == today.toString() }.orEmpty() }
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        modifier = Modifier.fillMaxSize()
     ) {
-        item {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(LocalHeaderBrush.current)
-                    .padding(18.dp)
-            ) {
+        item(key = "hero") {
+            DashHeader(title = name.ifBlank { "Karur Sub Division" }, over = greeting(now)) {
+                Spacer(Modifier.height(4.dp))
+                Text(today.format(HOME_DATE_FMT), style = MaterialTheme.typography.bodyMedium, color = Color.White)
                 Text(
-                    "Karur Sub Division",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = Color.White
-                )
-                Text(
-                    "Staff directory · Office management · Mail Overseer beats",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.85f)
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Department of Posts · Karur Sub Division",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.8f)
+                    "Department of Posts, Karur Sub Division",
+                    style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f)
                 )
             }
         }
-        // ---- ASP Inspection Programme reminders ----
-        item { com.karursdo.ui.inspection.InspectionHomeCard(onOpen = onOpenInspection) }
-
-        // ---- Events & announcements banner (replaces the old stat counts) ----
-        item { EventsBanner(events = events) }
-
-        // ---- Today's birthdays & retirements (shown ABOVE the MO programme) ----
-        item {
-            TodayPeopleCard(
-                birthdays = todayBirthdays,
-                retirements = todayRetirements,
-                onOpenBirthdays = onOpenBirthdays,
-                onOpenRetirements = onOpenRetirements
-            )
-        }
-
-        // ---- Today's Mail Overseer programme (shown ABOVE the due-office counts) ----
-        item {
-            SectionCard("Today's MO Programme · $todayLabel") {
-                if (todayProgrammes.isEmpty()) {
-                    Text(
-                        "No Mail Overseer programme set for today.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    todayProgrammes.forEach { p ->
-                        // Show the admin-tagged MO's name; fall back to "MO I/II" if untagged.
-                        ProgrammeLine(label = moNames[p.beat] ?: moBeatShort(p.beat), p = p)
+        item(key = "quick") {
+            val across = if (isTight()) 3 else 4
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                actions.chunked(across).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { QuickTile(it, Modifier.weight(1f)) }
+                        repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
         }
+        // ---- ASP Inspection Programme countdowns ----
+        item(key = "inspection") { inspection() }
 
-        // ---- Mail Overseer due offices ----
-        item {
-            Text(
-                "Mail Overseer — Overdue Offices",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+        // ---- Mail Overseer visits ----
+        if (mo != null) {
+            item(key = "moHead") {
+                val all = remember(mo, today) { mo.rows(MoVisits.MOS, today) }
+                Column(Modifier.padding(top = 4.dp)) {
+                    Text("Mail Overseer Visits", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+                    Text(MoVisits.headline(all), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            // The beats are fixed on the Mail Overseers screen, so the notice leads there.
+            item(key = "moNotice") { Box(Modifier.clickable(onClick = onOpenMailOverseers)) { BeatNotice(mo, today, false) {} } }
+            items(MoVisits.MOS, key = { it }, contentType = { "overseer" }) { m ->
+                OverseerPanel(mo, m, today, 2, { onOpenOverseer(m) }, onOpenMoOffice)
+            }
         }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatCard(
-                    "MO - I", moIOverdue, Modifier.weight(1f),
-                    onClick = { onOpenMoBeat(MoBeatSeed.MO_I) }
-                )
-                StatCard(
-                    "MO - II", moIIOverdue, Modifier.weight(1f),
-                    onClick = { onOpenMoBeat(MoBeatSeed.MO_II) }
-                )
+        if (tours.isNotEmpty() && mo != null) item(key = "tours") {
+            SectionCard("Mail Overseers' tour today") {
+                tours.forEach { ProgrammeLine(label = mo.name(mo.owner(it)), p = it) }
             }
         }
 
-        item {
-            SectionCard("Quick access") {
-                val tiles = listOf(
-                    QuickAction("🏅", "Delivery Performance", Brand.Emerald, onOpenPerformance),
-                    QuickAction("🧭", "Inspection Programme", Brand.Indigo) { onOpenInspection(0) },
-                    QuickAction("📇", "Staff Directory", Brand.Indigo, onOpenDirectory),
-                    QuickAction("📞", "Phone Directory", Brand.Teal, onOpenPhoneDirectory),
-                    QuickAction("🔁", "Arrangements", Brand.Teal, onOpenArrangements),
-                    QuickAction("✅", "Cent % Verification", Brand.Pink, onOpenCpv),
-                    QuickAction("📮", "SB-46 Notices", Brand.Orange, onOpenSb46),
-                    QuickAction("🎂", "Birthdays", Brand.Violet, onOpenBirthdays),
-                    QuickAction("🗓️", "Retirements", Brand.Rose, onOpenRetirements),
-                    QuickAction("⬆️", "Update data", Brand.PrimaryDarker, onOpenImport)
-                )
-                tiles.chunked(2).forEach { rowTiles ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        rowTiles.forEach { QuickTile(it, Modifier.weight(1f)) }
-                        if (rowTiles.size == 1) Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-        item {
-            val mode by vm.themeController.mode.collectAsState()
-            val palette by vm.themeController.palette.collectAsState()
-            SectionCard("Appearance") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        com.karursdo.ui.theme.ThemeMode.SYSTEM to "🌗 System",
-                        com.karursdo.ui.theme.ThemeMode.LIGHT to "☀️ Light",
-                        com.karursdo.ui.theme.ThemeMode.DARK to "🌙 Dark"
-                    ).forEach { (m, label) ->
-                        androidx.compose.material3.FilterChip(
-                            selected = mode == m,
-                            onClick = { vm.themeController.setMode(m) },
-                            label = { Text(label) },
-                            colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        )
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    "Theme",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    com.karursdo.ui.theme.AppPalette.values().forEach { p ->
-                        val selected = palette == p
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { vm.themeController.setPalette(p) }
-                                .padding(vertical = 4.dp, horizontal = 2.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(p.swatch)
-                                    .border(
-                                        width = if (selected) 3.dp else 1.dp,
-                                        color = if (selected) MaterialTheme.colorScheme.onSurface
-                                                else MaterialTheme.colorScheme.outline,
-                                        shape = CircleShape
-                                    )
-                            ) {
-                                if (selected) Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = "Selected",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                p.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (selected) MaterialTheme.colorScheme.onSurface
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        item { Spacer(Modifier.height(24.dp)) }
+        item(key = "events") { EventsBanner(events, today) }
+        item(key = "people") { TodayPeopleCard(birthdays, retirements, onOpenBirthdays, onOpenRetirements) }
+        item(key = "look") { AppearanceCard(mode, palette, onMode, onPalette) }
     }
 }
 
@@ -334,8 +255,7 @@ private data class BannerItem(
     val important: Boolean
 )
 
-private fun buildBannerItems(events: List<com.karursdo.data.db.EventEntity>): List<BannerItem> {
-    val today = LocalDate.now()
+private fun buildBannerItems(events: List<EventEntity>, today: LocalDate): List<BannerItem> {
     return events.mapNotNull { e ->
         val date = e.date.trim().takeIf { it.isNotBlank() }
             ?.let { runCatching { LocalDate.parse(it, EVENT_IN_FMT) }.getOrNull() }
@@ -363,16 +283,16 @@ private fun daysLeftLabel(days: Long): String = when {
 }
 
 /**
- * Dashboard events & announcements banner (replaces the old stat counts). A rich navy card
+ * Dashboard events & announcements banner (replaces the old stat counts). A coloured card
  * listing important messages and upcoming Karur Sub Division events with a live day-countdown.
  */
 @Composable
-private fun EventsBanner(events: List<com.karursdo.data.db.EventEntity>) {
-    val items = remember(events) { buildBannerItems(events) }
+private fun EventsBanner(events: List<EventEntity>, today: LocalDate) {
+    val items = remember(events, today) { buildBannerItems(events, today) }
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(26.dp))
             .background(LocalHeaderBrush.current)
             .padding(16.dp)
     ) {
@@ -460,44 +380,95 @@ private fun EventRow(item: BannerItem) {
     }
 }
 
-/** One Quick-access action: emoji icon, label, accent and tap handler. */
-private data class QuickAction(
-    val icon: String,
-    val label: String,
-    val accent: Color,
-    val onClick: () -> Unit
-)
+/** One Quick-access action: icon, label, colour and tap handler. */
+class QuickAction(val icon: ImageVector, val label: String, val brush: Brush, val onClick: () -> Unit)
 
-/** A tappable Quick-access tile: coloured icon chip over a label. */
 @Composable
 private fun QuickTile(action: QuickAction, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = action.onClick)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.pressable(RoundedCornerShape(18.dp), action.onClick).padding(vertical = 4.dp)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(13.dp))
-                    .background(action.accent.copy(alpha = 0.14f))
-            ) { Text(action.icon, fontSize = 22.sp) }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                action.label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(19.dp)).background(action.brush)
+        ) { Icon(action.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(27.dp)) }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            action.label, style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp, lineHeight = 15.sp, fontSize = if (isTight()) 10.sp else 12.sp),
+            color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, minLines = 2, maxLines = 2
+        )
+    }
+}
+
+@Composable
+private fun AppearanceCard(mode: ThemeMode, palette: AppPalette, onMode: (ThemeMode) -> Unit, onPalette: (AppPalette) -> Unit) {
+    SectionCard("Appearance") {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                ThemeMode.SYSTEM to "System",
+                ThemeMode.LIGHT to "Light",
+                ThemeMode.DARK to "Dark"
+            ).forEach { (m, label) ->
+                androidx.compose.material3.FilterChip(
+                    selected = mode == m,
+                    onClick = { onMode(m) },
+                    label = { Text(label) },
+                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            "Theme",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            AppPalette.entries.forEach { p ->
+                val selected = palette == p
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onPalette(p) }
+                        .padding(vertical = 4.dp, horizontal = 2.dp)
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(p.swatch)
+                            .border(
+                                width = if (selected) 3.dp else 1.dp,
+                                color = if (selected) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.outline,
+                                shape = CircleShape
+                            )
+                    ) {
+                        if (selected) Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = "Selected",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        p.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (selected) MaterialTheme.colorScheme.onSurface
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1
+                    )
+                }
+            }
         }
     }
 }
@@ -505,12 +476,12 @@ private fun QuickTile(action: QuickAction, modifier: Modifier = Modifier) {
 /** Dashboard card summarising today's birthdays and retirements. */
 @Composable
 private fun TodayPeopleCard(
-    birthdays: List<com.karursdo.ui.people.BirthdayPerson>,
-    retirements: List<com.karursdo.ui.people.RetirementPerson>,
+    birthdays: List<BirthdayPerson>,
+    retirements: List<RetirementPerson>,
     onOpenBirthdays: () -> Unit,
     onOpenRetirements: () -> Unit
 ) {
-    SectionCard("Today · Birthdays & Retirements") {
+    SectionCard("Birthdays & retirements today") {
         // Birthdays
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -529,7 +500,7 @@ private fun TodayPeopleCard(
                         maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        "${birthdays.size} birthday${if (birthdays.size == 1) "" else "s"} today · tap to view all",
+                        "${birthdays.size} birthday${if (birthdays.size == 1) "" else "s"} today",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -555,7 +526,7 @@ private fun TodayPeopleCard(
                         maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        "${retirements.size} retiring today · tap to view all",
+                        "${retirements.size} retiring today",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
